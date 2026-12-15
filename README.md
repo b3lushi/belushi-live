@@ -2,7 +2,7 @@
 
 Static site for [belushi.live](https://belushi.live). There is no build step and no bundler. Do not add one.
 
-`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes`, `GET /api/markets`, `GET /api/featured`, the shop and booking posts, and the `/bootcamp/enroll/` redirect. A cron trigger refreshes the featured show every 10 minutes. Every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
+`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes`, `GET /api/markets`, `GET /api/featured`, `GET /api/hero-shows`, the shop and booking posts, and the `/bootcamp/enroll/` redirect. A cron trigger refreshes the featured show and the hero slides every 10 minutes. Every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
 
 Colors, type, and spacing live in [`css/theme.css`](css/theme.css). Playfair Display and Montserrat are self-hosted under `fonts/` (SIL Open Font License; see the OFL files in that folder).
 
@@ -35,11 +35,17 @@ To hide the banner even during a scheduled slot, set `forceOff` to `true`.
 }
 ```
 
-The committed slots are the recurring windows used when Rumble does not list a live or upcoming video: Fireside Lounge Tuesday 6:00–8:00pm, Off the Rails Thursday 8:00–11:00pm, Open Lines Friday 7:00–11:00pm, Saturday Grab Bag Saturday 5:00–7:30pm, all in `America/New_York`. Days come from recent episode dates (Open Lines is Friday because the 22 May 2026 episode fell on a Friday; the newer upload has no date on the page). End times follow the length of recent episodes. `forceOff: true` in `data/live.json` hides the banner and stops the hero from calling one of these windows live.
+The committed slots are the recurring windows used when Rumble does not list a live or upcoming video: Fireside Lounge Tuesday 6:00–8:00pm, Off the Rails Thursday 8:00–11:00pm, Open Lines Friday 7:00–11:00pm, Saturday Grab Bag Saturday 5:00–7:30pm, all in `America/New_York`. Days come from recent episode dates (Open Lines is Friday because the 22 May 2026 episode fell on a Friday; the newer upload has no date on the page). End times follow the length of recent episodes. `forceOff: true` in `data/live.json` hides the banner. The homepage hero does not use these windows.
+
+## Homepage hero
+
+The homepage hero rotates three shows from `GET /api/hero-shows`. The Worker reads the public Rumble channel pages (`/c/Belushi/livestreams`, `/c/Belushi`, and `/c/Belushi/videos`) and uses the `rum-videos-grid` listing: real titles, video URLs, thumbnails, and Rumble’s `live_datetime` / `live_streamed_on` times. The first slide is a stream that is live now, or else the next upcoming placeholder. The next two are the most recent past shows before it. With no upcoming or live stream, the three most recent past shows are used. Show names (Fireside Lounge, Off the Rails, Open Lines, Saturday Grab Bag) are matched from the title. A live slide uses the red LIVE badge. The response is cached at the edge for 8 minutes. If those pages do not return videos, the hero stays on the static slide in `index.html`.
+
+In the browser the slides crossfade and advance every 30 seconds. Hover, focus, and a hidden tab pause that timer. `prefers-reduced-motion` turns the timer and the fade off; the dots still change slides. Upcoming times are shown in the viewer’s local time with a zone name.
 
 ## How to feature a video
 
-The homepage hero picks a Rumble video in this order: a pin in `data/featured.json`, a show that is live, the next scheduled show, then the newest episode in `data/catalog.json`.
+`GET /api/featured` still picks one video in this order: a pin in `data/featured.json`, a show that is live, the next scheduled show, then the newest episode in `data/catalog.json`. That response does not drive the homepage hero.
 
 To pin a video, edit [`data/featured.json`](data/featured.json) on GitHub:
 
@@ -58,7 +64,7 @@ To pin a video, edit [`data/featured.json`](data/featured.json) on GitHub:
 
 Leave `url` as `""` for automatic mode. The Worker bundles `data/featured.json`, `data/live.json`, `data/schedule.json`, and `data/catalog.json` when it deploys, so a commit is what publishes a pin. It reads the title and thumbnail from Rumble’s oEmbed endpoint, caches the result for about three minutes, and a cron job refreshes it every 10 minutes. Channel pages are only a best-effort check. If Rumble blocks them, the schedule and the episode list are the fallback.
 
-`data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. That also makes the hero say LIVE NOW when `featured.json` has no URL. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded.
+`data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded. The homepage LIVE badge comes from `/api/hero-shows` when Rumble marks a stream live.
 
 ## Markets
 

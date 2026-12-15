@@ -4,6 +4,7 @@ import scheduleData from "../data/schedule.json";
 import catalogData from "../data/catalog.json";
 import siteData from "../data/site.json";
 import { handleSubscribe } from "./subscribe.js";
+import { heroShowsResponse, refreshHeroShows } from "./hero.js";
 import {
   handleCheckout,
   handleShippingQuote,
@@ -43,7 +44,7 @@ var FEATURED_CACHE = "https://belushi.live/api/featured";
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.all([refreshFeatured(env), retryFailedOrders(env, undefined, ctx)]));
+    ctx.waitUntil(Promise.all([refreshFeatured(env), refreshHeroShows(), retryFailedOrders(env, undefined, ctx)]));
   },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
@@ -69,6 +70,12 @@ export default {
     }
     if (url.pathname === "/api/featured" && request.method === "GET") {
       return featuredResponse(request, env, ctx);
+    }
+    if (url.pathname === "/api/hero-shows" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors() });
+    }
+    if (url.pathname === "/api/hero-shows" && request.method === "GET") {
+      return heroShowsResponse(ctx);
     }
     if (url.pathname === "/bootcamp/enroll" || url.pathname === "/bootcamp/enroll/") {
       return Response.redirect("https://buy.stripe.com/00waEW5QceXC8ccbuyaMU02", 302);

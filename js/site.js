@@ -23,7 +23,7 @@
 
   bindThumbErrors();
   applyCatalog();
-  loadFeatured();
+  loadHero();
   loadWallet();
 
   function loadWallet() {
@@ -65,43 +65,194 @@
     }).catch(function () {});
   }
 
-  function loadFeatured() {
-    var link = document.getElementById("feature-hero");
-    if (!link) return;
-    fetch("/api/featured", { cache: "no-store" }).then(function (res) {
-      if (!res.ok) throw new Error("featured");
+  function loadHero() {
+    var rotator = document.getElementById("hero-rotator");
+    if (!rotator) return;
+    fetch("/api/hero-shows", { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("hero");
       return res.json();
     }).then(function (data) {
-      if (!data || !data.title) return;
-      if (!/^https:\/\//.test(data.url || "") || !/^https:\/\//.test(data.thumbnail || "")) return;
-      link.href = data.url;
-      var label = document.getElementById("feature-label");
-      var title = document.getElementById("feature-title");
-      var when = document.getElementById("feature-when");
-      var img = document.getElementById("feature-img");
-      if (label) label.textContent = data.label || "LATEST";
-      if (title) title.textContent = data.title;
-      if (img) img.src = data.thumbnail;
-      if (when) when.textContent = data.status === "upcoming" && data.startsAt ? formatFeatureTime(data.startsAt) : "";
+      if (!Array.isArray(data)) return;
+      var slides = data.map(normalizeShow).filter(Boolean).slice(0, 3);
+      if (!slides.length) return;
+      renderHero(rotator, slides);
     }).catch(function () {});
   }
 
-  function formatFeatureTime(iso) {
+  function normalizeShow(item) {
+    if (!item) return null;
+    var url = String(item.url || "");
+    var thumbnail = String(item.thumbnail || "");
+    var title = String(item.title || "").trim();
+    if (!title || !/^https:\/\/rumble\.com\/v/i.test(url) || !/^https:\/\//i.test(thumbnail)) return null;
+    var status = item.status === "live" || item.status === "upcoming" ? item.status : "past";
+    return {
+      title: title,
+      url: url,
+      thumbnail: thumbnail,
+      status: status,
+      startsAt: item.startsAt || "",
+      show: String(item.show || "")
+    };
+  }
+
+  function renderHero(rotator, slides) {
+    var deck = rotator.querySelector(".hero-slides");
+    var dots = document.getElementById("hero-dots");
+    if (!deck) return;
+    deck.textContent = "";
+    if (dots) dots.textContent = "";
+    slides.forEach(function (slide, i) {
+      deck.appendChild(buildSlide(slide, i, slides.length));
+      if (dots && slides.length > 1) dots.appendChild(buildDot(slide, i, slides.length));
+    });
+    if (dots) dots.hidden = slides.length < 2;
+    var index = 0;
+    var timer = 0;
+    var hovering = false;
+    var focused = false;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function show(next) {
+      index = (next + slides.length) % slides.length;
+      var links = deck.querySelectorAll(".feature-hero");
+      links.forEach(function (link, i) {
+        var on = i === index;
+        link.classList.toggle("is-active", on);
+        link.setAttribute("aria-hidden", on ? "false" : "true");
+        if (on) link.removeAttribute("tabindex");
+        else link.setAttribute("tabindex", "-1");
+      });
+      if (dots) {
+        dots.querySelectorAll(".hero-dot").forEach(function (dot, i) {
+          var on = i === index;
+          dot.setAttribute("aria-selected", on ? "true" : "false");
+          dot.tabIndex = on ? 0 : -1;
+        });
+      }
+      var watch = document.getElementById("hero-watch");
+      if (watch) watch.href = slides[index].url;
+    }
+
+    function schedule() {
+      window.clearInterval(timer);
+      timer = 0;
+      if (slides.length < 2 || reduce.matches || hovering || focused || document.hidden) return;
+      timer = window.setInterval(function () { show(index + 1); }, 30000);
+    }
+
+    var zone = rotator.closest(".hero") || rotator;
+    zone.addEventListener("mouseenter", function () {
+      hovering = true;
+      schedule();
+    });
+    zone.addEventListener("mouseleave", function () {
+      hovering = false;
+      schedule();
+    });
+    zone.addEventListener("focusin", function () {
+      focused = true;
+      schedule();
+    });
+    zone.addEventListener("focusout", function (event) {
+      if (zone.contains(event.relatedTarget)) return;
+      focused = false;
+      schedule();
+    });
+    document.addEventListener("visibilitychange", schedule);
+    if (reduce.addEventListener) reduce.addEventListener("change", schedule);
+    if (dots && slides.length > 1) {
+      dots.addEventListener("keydown", function (event) {
+        var buttons = Array.prototype.slice.call(dots.querySelectorAll(".hero-dot"));
+        var current = buttons.indexOf(document.activeElement);
+        if (current < 0) return;
+        var next = current;
+        if (event.key === "ArrowRight") next = (current + 1) % buttons.length;
+        else if (event.key === "ArrowLeft") next = (current - 1 + buttons.length) % buttons.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons[next].focus();
+        show(next);
+        schedule();
+      });
+      dots.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest(".hero-dot") : null;
+        if (!button || !dots.contains(button)) return;
+        show(Number(button.getAttribute("data-index")));
+        schedule();
+      });
+    }
+    show(0);
+    schedule();
+  }
+
+  function buildSlide(slide, i, total) {
+    var link = document.createElement("a");
+    link.className = "feature-hero";
+    link.id = "hero-slide-" + i;
+    link.href = slide.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    if (total > 1) {
+      link.setAttribute("role", "tabpanel");
+      link.setAttribute("aria-labelledby", "hero-dot-" + i);
+    }
+    var media = document.createElement("span");
+    media.className = "feature-hero-media";
+    var img = document.createElement("img");
+    img.src = slide.thumbnail;
+    img.alt = "";
+    media.appendChild(img);
+    var label = document.createElement("span");
+    label.className = "eyebrow eyebrow-inverse" + (slide.status === "live" ? " eyebrow-live" : "");
+    label.textContent = slideLabel(slide);
+    var title = document.createElement("h1");
+    title.className = "hero-slide-title";
+    title.textContent = slide.title;
+    var when = document.createElement("span");
+    when.className = "feature-when";
+    if (slide.status === "upcoming" && slide.startsAt) when.textContent = formatLocalTime(slide.startsAt);
+    link.appendChild(media);
+    link.appendChild(label);
+    link.appendChild(title);
+    link.appendChild(when);
+    return link;
+  }
+
+  function buildDot(slide, i, total) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "hero-dot";
+    button.id = "hero-dot-" + i;
+    button.setAttribute("role", "tab");
+    button.setAttribute("data-index", String(i));
+    button.setAttribute("aria-controls", "hero-slide-" + i);
+    button.setAttribute("aria-label", "Show " + (i + 1) + " of " + total + ": " + slide.title);
+    var mark = document.createElement("span");
+    mark.setAttribute("aria-hidden", "true");
+    button.appendChild(mark);
+    return button;
+  }
+
+  function slideLabel(slide) {
+    if (slide.status === "live") return "LIVE";
+    if (slide.status === "upcoming") return "UPCOMING";
+    return slide.show || "LATEST";
+  }
+
+  function formatLocalTime(iso) {
     var date = new Date(iso);
     if (isNaN(date.getTime())) return "";
-    var local = new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(undefined, {
       weekday: "short",
       month: "short",
       day: "numeric",
       hour: "numeric",
-      minute: "2-digit"
+      minute: "2-digit",
+      timeZoneName: "short"
     }).format(date);
-    var ct = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Chicago",
-      hour: "numeric",
-      minute: "2-digit"
-    }).format(date);
-    return local + " · " + ct + " CT";
   }
 
   function loadLive(el) {
