@@ -86,6 +86,8 @@ The homepage hero reads `cryptoWalletUrl` and `cryptoWalletLabel` from `data/sit
 
 ## Re-enabling Bootcamp
 
+Watch and the Rise Intl buttons on `/shop/` are archived the same way. Steps for Bootcamp, Watch, and that merch link are in [`docs/ARCHIVED-FEATURES.md`](docs/ARCHIVED-FEATURES.md).
+
 Crypto Bootcamp is unpublished. `data/site.json` has `"bootcampEnabled": false`, and `wrangler.jsonc` has `"BOOTCAMP_ENABLED": "false"`. While both are false, public pages keep the Bootcamp links inside `<!-- BOOTCAMP:START -->` … `<!-- BOOTCAMP:END -->` comments, `/bootcamp` and `/bootcamp/*` return the 404 page, and `POST /api/booking` returns 404. The Bootcamp HTML, styles, and Worker code stay in the repo.
 
 To turn it back on:

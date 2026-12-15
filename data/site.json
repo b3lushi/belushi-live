@@ -1,5 +1,7 @@
 {
   "bootcampEnabled": false,
+  "watchEnabled": false,
+  "merchExternalLinkEnabled": false,
   "cryptoWalletUrl": "https://wallet.rumble.com/tip/c/Belushi",
   "cryptoWalletLabel": "Tip on Rumble"
 }
