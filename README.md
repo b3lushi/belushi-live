@@ -2,7 +2,7 @@
 
 Static site for [belushi.live](https://belushi.live). There is no build step and no bundler. Do not add one.
 
-`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes`, `GET /api/featured`, the shop and booking posts, and the `/bootcamp/enroll/` redirect. A cron trigger refreshes the featured show every 10 minutes. Every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
+`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes`, `GET /api/markets`, `GET /api/featured`, the shop and booking posts, and the `/bootcamp/enroll/` redirect. A cron trigger refreshes the featured show every 10 minutes. Every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
 
 Colors, type, and spacing live in [`css/theme.css`](css/theme.css). Playfair Display and Montserrat are self-hosted under `fonts/` (SIL Open Font License; see the OFL files in that folder).
 
@@ -60,11 +60,13 @@ Leave `url` as `""` for automatic mode. The Worker bundles `data/featured.json`,
 
 `data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. That also makes the hero say LIVE NOW when `featured.json` has no URL. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded.
 
-## Price ticker
+## Markets
 
-Crypto prices (BTC, ETH, SOL, XRP, DOGE, XLM, HBAR) load in the browser from CoinGecko. Stocks and metals load from `GET /api/quotes`, which the Worker fills from Yahoo Finance’s public chart endpoint. No API key is required. Each symbol is omitted if its quote fails. The whole line stays hidden only when nothing loads. It refreshes about once a minute.
+`/markets/` shows crypto and the session for stocks, indexes, and metals. Crypto (BTC, ETH, SOL, XRP, DOGE, XLM, HBAR) streams from the Coinbase Exchange public ticker socket and falls back to CoinGecko every 30 seconds. Sparklines come from CoinGecko. Stocks, indexes, and metals come from `GET /api/markets`, which the Worker fills from Yahoo Finance’s public chart endpoint (`range=1d&interval=5m`), cached at the edge for about 30 seconds. The page polls that route every 30 seconds. A symbol that fails shows Unavailable. No API key is required.
 
-SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026). The ticker shows that symbol.
+`GET /api/quotes` is still there for the same Yahoo symbols, without the intraday series.
+
+SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026).
 
 ## Shop requests
 

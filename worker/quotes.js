@@ -14,6 +14,16 @@ var QUOTES = [
   ["SI=F", "SILVER"]
 ];
 
+var MARKETS = [
+  ["SPCX", "SpaceX", "SPCX"],
+  ["DJT", "DJT", "DJT"],
+  ["NVDA", "NVIDIA", "NVDA"],
+  ["^IXIC", "NASDAQ", "^IXIC"],
+  ["^GSPC", "S&P 500", "^GSPC"],
+  ["GC=F", "Gold", "GC=F"],
+  ["SI=F", "Silver", "SI=F"]
+];
+
 var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];
 
 var FEATURED_CACHE = "https://belushi.live/api/featured";
@@ -52,6 +62,15 @@ export default {
     }
     if ((url.pathname === "/api/order" || url.pathname === "/api/waitlist" || url.pathname === "/api/booking") && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors() });
+    }
+    if (url.pathname === "/api/markets") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors() });
+      }
+      if (request.method !== "GET") {
+        return new Response("Not found", { status: 404, headers: cors() });
+      }
+      return marketsResponse(url, ctx);
     }
     if (url.pathname !== "/api/quotes") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
@@ -97,6 +116,71 @@ async function notFoundPage(request, env) {
     }
   } catch (e) {}
   return new Response("Not found", { status: 404 });
+}
+
+async function marketsResponse(url, ctx) {
+  var cacheKey = new Request(url.origin + "/api/markets", { method: "GET" });
+  try {
+    var hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+  } catch (e) {}
+  var quotes = await Promise.all(MARKETS.map(loadMarket));
+  var response = new Response(JSON.stringify({ quotes: quotes.filter(Boolean) }), {
+    headers: Object.assign(cors(), {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=30"
+    })
+  });
+  try {
+    ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+  } catch (e) {}
+  return response;
+}
+
+async function loadMarket(row) {
+  var symbol = row[0];
+  var name = row[1];
+  var label = row[2];
+  try {
+    var endpoint = "https://query1.finance.yahoo.com/v8/finance/chart/" +
+      encodeURIComponent(symbol) + "?range=1d&interval=5m";
+    var res = await fetch(endpoint, {
+      headers: { "user-agent": "BelushiLive/1.0" }
+    });
+    if (!res.ok) return null;
+    var data = await res.json();
+    var result = data && data.chart && data.chart.result && data.chart.result[0];
+    var meta = result && result.meta;
+    if (!meta || typeof meta.regularMarketPrice !== "number") return null;
+    var previous = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose
+      : (typeof meta.previousClose === "number" ? meta.previousClose : null);
+    var change = typeof meta.regularMarketChange === "number" ? meta.regularMarketChange : null;
+    if (change == null && typeof previous === "number") change = meta.regularMarketPrice - previous;
+    var changePercent = typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : null;
+    if (changePercent == null && typeof previous === "number" && previous !== 0 && typeof change === "number") {
+      changePercent = (change / previous) * 100;
+    }
+    var closes = result.indicators && result.indicators.quote && result.indicators.quote[0] && result.indicators.quote[0].close;
+    var points = [];
+    if (Array.isArray(closes)) {
+      for (var i = 0; i < closes.length; i++) {
+        if (typeof closes[i] === "number") points.push(Math.round(closes[i] * 10000) / 10000);
+      }
+    }
+    return {
+      symbol: label,
+      name: name,
+      price: meta.regularMarketPrice,
+      previousClose: previous,
+      change: change,
+      changePercent: changePercent,
+      marketState: typeof meta.marketState === "string" ? meta.marketState : "",
+      points: points,
+      asOf: typeof meta.regularMarketTime === "number" ? meta.regularMarketTime * 1000 : null
+    };
+  } catch (e) {
+    return null;
+  }
 }
 
 async function loadQuote(pair) {
