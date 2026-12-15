@@ -753,6 +753,19 @@ main > .section:first-of-type {
   padding-top: clamp(1.35rem, 3vw, 2.15rem);
 }
 
+main > .page-start.section:first-of-type {
+  padding-top: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.page-start .lead-block > .deck:first-of-type,
+.page-start .section-inner > .deck:first-of-type {
+  margin-top: 0;
+}
+
+.page-start .watch-grid {
+  margin-top: 0;
+}
+
 .sponsors-intro {
   display: flex;
   align-items: center;
@@ -1261,6 +1274,11 @@ stripe-buy-button {
 .link-column {
   width: min(100% - 2rem, 28rem);
   margin: 0 auto 4.5rem;
+  padding-top: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.link-column > .link-group:first-of-type {
+  margin-top: 0;
 }
 
 .links-mark {
@@ -1529,8 +1547,7 @@ stripe-buy-button {
   padding-top: clamp(1.75rem, 4vw, 3rem);
 }
 
-.watch-strip-head,
-.watch-heading {
+.watch-strip-head {
   margin: 0;
   text-align: center;
 }
@@ -1542,8 +1559,7 @@ stripe-buy-button {
   gap: 0.35rem;
 }
 
-.watch-strip-head h2,
-.watch-heading {
+.watch-strip-head h2 {
   font-size: clamp(1.7rem, 3vw, 2.2rem);
   font-weight: 500;
 }
