@@ -43,6 +43,18 @@ Crypto prices (BTC, ETH, SOL, XRP, DOGE, XLM, HBAR) load in the browser from Coi
 
 SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026). The ticker shows that symbol.
 
+## Shop requests
+
+`POST /api/order` and `POST /api/waitlist` accept the shop forms. They validate the fields and ignore a filled honeypot named `company`. To keep the submissions, create a KV namespace in the Cloudflare dashboard (Workers & Pages → KV → Create), then add this to `wrangler.jsonc` and redeploy:
+
+```jsonc
+"kv_namespaces": [
+  { "binding": "SHOP_KV", "id": "YOUR_NAMESPACE_ID" }
+]
+```
+
+Until that binding exists, both endpoints still return success and write the submission to the Worker logs. Nothing on the shop page takes a card payment.
+
 ## Thumbnails and episodes
 
 [`data/catalog.json`](data/catalog.json) lists each show, an optional `thumbnail` URL, and `episodes` (`title`, `url`, `thumbnail`, `meta`). With JavaScript on, episode grids rebuild from that file, and a non-empty show `thumbnail` fills the show image.
