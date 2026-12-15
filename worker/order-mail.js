@@ -62,7 +62,7 @@ function customerPlace(order) {
   return [who, where].filter(Boolean).join(", ");
 }
 
-export function orderAlertMime(from, to, subject, text, html, replyTo) {
+export function orderAlertMime(from, to, subject, text, html, replyTo, extraHeaders) {
   var safeSubject = headerValue(subject);
   var encodedSubject = /^[\u0020-\u007E]*$/.test(safeSubject)
     ? safeSubject
@@ -74,6 +74,9 @@ export function orderAlertMime(from, to, subject, text, html, replyTo) {
     "MIME-Version: 1.0"
   ];
   if (replyTo) head.push("Reply-To: " + headerValue(replyTo));
+  (extraHeaders || []).forEach(function (pair) {
+    if (pair && pair[0] && pair[1]) head.push(headerValue(pair[0]) + ": " + headerValue(pair[1]));
+  });
   var plain = String(text || "").replace(/\r?\n/g, "\r\n");
   if (!html) {
     return head.concat([
@@ -116,6 +119,10 @@ function button(label, href) {
     "<tr><td align=\"center\" bgcolor=\"#2B2B2B\" style=\"background:#2B2B2B;\">" +
     "<a href=\"" + escapeHtml(href) + "\" style=\"display:inline-block;padding:14px 28px;color:#F5F1E8;font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1;text-decoration:none;\">" +
     escapeHtml(label) + "</a></td></tr></table>";
+}
+
+export function brandedHtml(spec) {
+  return shell({}, spec || {});
 }
 
 function shell(order, spec) {
@@ -405,19 +412,20 @@ export function mailForType(type, order) {
 }
 
 export async function sendOrderMail(env, mail) {
-  var from = String(env && env.ORDER_MAIL_FROM || "orders@belushi.live").trim();
+  var from = String((mail && mail.from) || (env && env.ORDER_MAIL_FROM) || "orders@belushi.live").trim();
+  var envelopeFrom = String((mail && mail.envelopeFrom) || from).trim();
   var to = String((mail && mail.to) || (env && env.ORDER_NOTIFY_EMAIL) || "belushi1@protonmail.com").trim();
   try {
     if (!env || !env.ORDER_MAIL || typeof env.ORDER_MAIL.send !== "function") {
       return { ok: false, error: "ORDER_MAIL is not available", code: "E_SEND_FAILED" };
     }
-    var raw = orderAlertMime(from, to, mail.subject, mail.text, mail.html, mail && mail.replyTo);
+    var raw = orderAlertMime(from, to, mail.subject, mail.text, mail.html, mail && mail.replyTo, mail && mail.headers);
     var EmailMessage = env.EmailMessage;
     if (!EmailMessage) {
       var loaded = await import("cloudflare:email");
       EmailMessage = loaded.EmailMessage;
     }
-    await env.ORDER_MAIL.send(new EmailMessage(from, to, raw));
+    await env.ORDER_MAIL.send(new EmailMessage(envelopeFrom, to, raw));
     return { ok: true };
   } catch (e) {
     var error = redactMailText(e && e.message || e || "Email could not be sent");

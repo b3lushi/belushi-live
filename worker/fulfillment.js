@@ -1,4 +1,5 @@
 import shop from "../data/shop.json" with { type: "json" };
+import { buildSupportPreview } from "./support-reply.js";
 import {
   customerConfirmationMail,
   customerSendFailedMail,
@@ -545,6 +546,21 @@ export async function handleNotifyTest(request, env, fetchImpl) {
   var given = request.headers.get("x-admin-token") || "";
   if (given.length !== token.length || !timingSafeEqual(given, token)) return json({ ok: false }, 401);
   var data = await readJson(request);
+  if (data && String(data.type || "") === "support-autoreply") {
+    if (!String(data.to || "").trim()) {
+      return json({ ok: false, sent: [], error: "Pass to for a support auto-reply preview." }, 400);
+    }
+    var preview = await buildSupportPreview(env, {
+      to: String(data.to).trim(),
+      subject: String(data.subject || ""),
+      text: String(data.text || "")
+    });
+    var previewMail = Object.assign({}, preview.mail, { to: String(data.to).trim() });
+    var previewResult = await sendOrderMail(env, previewMail);
+    return json(previewResult.ok
+      ? { ok: true, sent: ["support-autoreply"], error: "", topic: preview.topic }
+      : { ok: false, sent: [], error: previewResult.error || "Email could not be sent", topic: preview.topic });
+  }
   if (!data || !data.order) {
     var test = await sendOrderMail(env, testMail());
     return json(test.ok ? { ok: true, sent: ["test"], error: "" } : { ok: false, sent: [], error: test.error || "Email could not be sent" });

@@ -9,7 +9,8 @@
     "ORDER_NOTIFY_EMAIL": "belushi1@protonmail.com",
     "ORDER_MAIL_FROM": "orders@belushi.live",
     "SUPPORT_EMAIL": "support@belushi.live",
-    "CUSTOMER_EMAILS_ENABLED": "true"
+    "CUSTOMER_EMAILS_ENABLED": "true",
+    "SUPPORT_AUTOREPLY_ENABLED": "true"
   },
   "send_email": [
     { "name": "ORDER_MAIL" }
