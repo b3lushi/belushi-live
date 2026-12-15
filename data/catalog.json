@@ -1,0 +1,42 @@
+{
+  "shows": [
+    {
+      "id": "fireside-lounge",
+      "name": "Fireside Lounge",
+      "thumbnail": "",
+      "episodes": []
+    },
+    {
+      "id": "off-the-rails",
+      "name": "Off the Rails",
+      "thumbnail": "",
+      "episodes": []
+    },
+    {
+      "id": "open-lines",
+      "name": "Open Lines",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/65/s8/1/8/B/s/q/8BsqA.qR4e-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
+      "episodes": [
+        {
+          "title": "OPEN LINES LIVE! CALL-IN SHOW: Joe Rambo, Spaceshot76, Belushi. 7pm EST",
+          "url": "https://rumble.com/v7a8ykc-open-lines-live-call-in-show-joe-rambo-spaceshot76-belushi.-7pm-est.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/65/s8/1/8/B/s/q/8BsqA.qR4e-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
+          "meta": "3:27:17 · Rumble"
+        }
+      ]
+    },
+    {
+      "id": "saturday-grab-bag",
+      "name": "Saturday Grab Bag",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+      "episodes": [
+        {
+          "title": "SATURDAY GRAB BAG LIVE! 5PM EST",
+          "url": "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+          "meta": "2:02:45 · Rumble"
+        }
+      ]
+    }
+  ]
+}

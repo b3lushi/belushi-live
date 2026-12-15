@@ -1,0 +1,244 @@
+(function () {
+  var COINS = [
+    ["bitcoin", "BTC"],
+    ["ethereum", "ETH"],
+    ["solana", "SOL"],
+    ["ripple", "XRP"],
+    ["dogecoin", "DOGE"]
+  ];
+  var nav = document.getElementById("site-nav");
+  var toggle = document.querySelector(".nav-toggle");
+
+  if (nav && toggle) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && nav.classList.contains("is-open")) {
+        nav.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.focus();
+      }
+    });
+  }
+
+  var banner = document.getElementById("live-banner");
+  if (banner) {
+    loadLive(banner);
+  }
+
+  var ticker = document.getElementById("ticker");
+  var tickerTimer = 0;
+  if (ticker) {
+    refreshTicker(ticker);
+    tickerTimer = window.setInterval(function () {
+      if (!document.hidden) refreshTicker(ticker);
+    }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) refreshTicker(ticker);
+    });
+  }
+
+  bindThumbErrors();
+  applyCatalog();
+
+  function loadLive(el) {
+    Promise.all([
+      fetch("/data/live.json", { cache: "no-store" }).then(asJson),
+      fetch("/data/schedule.json", { cache: "no-store" }).then(asJson)
+    ]).then(function (pair) {
+      var live = pair[0];
+      var schedule = pair[1];
+      if (!live || live.forceOff) return;
+      if (live.isLive && live.show && live.rumbleUrl) {
+        showBanner(el, live.show, live.rumbleUrl);
+        return;
+      }
+      var slot = matchSlot(schedule);
+      if (slot) showBanner(el, slot.show, slot.rumbleUrl);
+    }).catch(function () {});
+  }
+
+  function showBanner(el, show, url) {
+    el.innerHTML = "";
+    var p = document.createElement("p");
+    var dot = document.createElement("span");
+    dot.className = "live-dot";
+    dot.setAttribute("aria-hidden", "true");
+    p.appendChild(dot);
+    p.appendChild(document.createTextNode("Live now · " + show + " "));
+    var link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Watch";
+    p.appendChild(link);
+    el.appendChild(p);
+    el.hidden = false;
+  }
+
+  function matchSlot(schedule) {
+    if (!schedule || !Array.isArray(schedule.slots)) return null;
+    var tz = schedule.timezone || "America/New_York";
+    var parts;
+    try {
+      parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        weekday: "long",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date());
+    } catch (e) {
+      return null;
+    }
+    var map = {};
+    parts.forEach(function (part) { map[part.type] = part.value; });
+    var day = String(map.weekday || "").toLowerCase();
+    var now = (parseInt(map.hour, 10) || 0) * 60 + (parseInt(map.minute, 10) || 0);
+    for (var i = 0; i < schedule.slots.length; i++) {
+      var slot = schedule.slots[i];
+      if (!slot || String(slot.day || "").toLowerCase() !== day) continue;
+      if (!slot.show || !slot.rumbleUrl || !slot.start || !slot.end) continue;
+      var start = toMinutes(slot.start);
+      var end = toMinutes(slot.end);
+      if (start == null || end == null) continue;
+      if (now >= start && now < end) return slot;
+    }
+    return null;
+  }
+
+  function toMinutes(value) {
+    var bits = String(value).split(":");
+    if (bits.length < 2) return null;
+    var h = parseInt(bits[0], 10);
+    var m = parseInt(bits[1], 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+
+  function refreshTicker(el) {
+    var ids = COINS.map(function (c) { return c[0]; }).join(",");
+    var url = "https://api.coingecko.com/api/v3/simple/price?ids=" + ids +
+      "&vs_currencies=usd&include_24hr_change=true";
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("price");
+      return res.json();
+    }).then(function (data) {
+      var html = "";
+      for (var i = 0; i < COINS.length; i++) {
+        var row = data[COINS[i][0]];
+        if (!row || typeof row.usd !== "number") throw new Error("missing");
+        var change = "";
+        if (typeof row.usd_24h_change === "number") {
+          var n = row.usd_24h_change;
+          change = " " + (n >= 0 ? "+" : "") + n.toFixed(1) + "%";
+        }
+        html += '<p class="tick"><span class="tick-sym">' + COINS[i][1] +
+          "</span>" + formatUsd(row.usd) + change + "</p>";
+      }
+      el.innerHTML = html;
+      el.hidden = false;
+    }).catch(function () {
+      el.hidden = true;
+      el.innerHTML = "";
+    });
+  }
+
+  function formatUsd(n) {
+    var digits = n >= 100 ? 0 : n >= 1 ? 2 : 4;
+    return n.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function applyCatalog() {
+    fetch("/data/catalog.json", { cache: "no-store" }).then(asJson).then(function (catalog) {
+      if (!catalog || !Array.isArray(catalog.shows)) return;
+      var shows = {};
+      catalog.shows.forEach(function (show) { shows[show.id] = show; });
+
+      document.querySelectorAll("[data-show-thumb]").forEach(function (img) {
+        var show = shows[img.getAttribute("data-show-thumb")];
+        if (show && show.thumbnail) setThumb(img, show.thumbnail);
+      });
+
+      document.querySelectorAll("[data-episode-grid]").forEach(function (grid) {
+        var key = grid.getAttribute("data-episode-grid");
+        var episodes = [];
+        if (key === "latest") {
+          catalog.shows.forEach(function (show) {
+            (show.episodes || []).forEach(function (ep) {
+              episodes.push({ show: show.name, episode: ep });
+            });
+          });
+        } else if (shows[key]) {
+          (shows[key].episodes || []).forEach(function (ep) {
+            episodes.push({ show: shows[key].name, episode: ep });
+          });
+        }
+        if (!episodes.length) return;
+        var markup = episodes.map(function (item) {
+          return episodeCard(item.show, item.episode);
+        }).join("");
+        grid.innerHTML = markup;
+      });
+      bindThumbErrors();
+    }).catch(function () {});
+  }
+
+  function episodeCard(showName, ep) {
+    var thumb = ep.thumbnail
+      ? '<span class="thumb has-image"><img src="' + escapeAttr(ep.thumbnail) +
+        '" alt=""><span class="thumb-fallback">' + escapeHtml(showName) + "</span></span>"
+      : '<span class="thumb"><span class="thumb-fallback">' + escapeHtml(showName) + "</span></span>";
+    var meta = escapeHtml(ep.meta || "Rumble");
+    return '<a class="card" href="' + escapeAttr(ep.url) + '" target="_blank" rel="noopener noreferrer">' +
+      thumb +
+      '<p class="card-kicker">' + escapeHtml(showName) + "</p>" +
+      '<h3 class="card-title">' + escapeHtml(ep.title) + "</h3>" +
+      '<p class="card-meta">' + meta + "</p></a>";
+  }
+
+  function bindThumbErrors() {
+    document.querySelectorAll(".thumb img").forEach(function (img) {
+      if (img.dataset.bound) return;
+      img.dataset.bound = "1";
+      img.addEventListener("error", function () {
+        img.hidden = true;
+        var frame = img.closest(".thumb");
+        if (frame) frame.classList.remove("has-image");
+      });
+    });
+  }
+
+  function setThumb(img, url) {
+    img.src = url;
+    img.hidden = false;
+    var frame = img.closest(".thumb");
+    if (frame) frame.classList.add("has-image");
+    img.addEventListener("error", function () {
+      img.hidden = true;
+      if (frame) frame.classList.remove("has-image");
+    });
+  }
+
+  function asJson(res) {
+    if (!res || !res.ok) throw new Error("fetch");
+    return res.json();
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+    });
+  }
+
+  function escapeAttr(value) {
+    return escapeHtml(value);
+  }
+})();
