@@ -96,7 +96,6 @@ export function checkoutForm(selection) {
     ["shipping_options[0][shipping_rate_data][display_name]", selection.shippingLabel],
     ["payment_intent_data[shipping][name]", address.name],
     ["payment_intent_data[shipping][address][line1]", address.address1],
-    ["payment_intent_data[shipping][address][line2]", address.address2 || ""],
     ["payment_intent_data[shipping][address][city]", address.city],
     ["payment_intent_data[shipping][address][state]", address.stateCode],
     ["payment_intent_data[shipping][address][postal_code]", address.zip],
@@ -107,6 +106,7 @@ export function checkoutForm(selection) {
     ["metadata[size]", variant.size],
     ["metadata[quantity]", String(amount.quantity)]
   ];
+  if (address.address2) pairs.push(["payment_intent_data[shipping][address][line2]", address.address2]);
   if (address.phone) pairs.push(["payment_intent_data[shipping][phone]", address.phone]);
   return pairs.map(function (pair) {
     return encodeURIComponent(pair[0]) + "=" + encodeURIComponent(pair[1]);
@@ -296,6 +296,17 @@ export async function handleShippingQuote(request, env, fetchImpl) {
   });
 }
 
+function redactStripeLog(message) {
+  return String(message || "").replace(/(?:sk_|rk_)[A-Za-z0-9_]*/g, "[redacted]").slice(0, 200);
+}
+
+function stripeDiagField(value) {
+  if (value == null) return value;
+  var text = String(value);
+  if (text.indexOf("sk_") !== -1 || text.indexOf("rk_") !== -1) return undefined;
+  return value;
+}
+
 export async function handleCheckout(request, env, fetchImpl) {
   if (!checkoutEnabled(env)) return json({ ok: false, error: "Checkout is not open yet." }, 503);
   var data = await readJson(request);
@@ -327,8 +338,18 @@ export async function handleCheckout(request, env, fetchImpl) {
   });
   var payload = await res.json().catch(function () { return {}; });
   if (!res.ok || !payload.url || !payload.id) {
-    console.log(JSON.stringify({ shop: "stripe", status: res.status }));
-    return json({ ok: false, error: "Checkout could not start. Please try again." }, 502);
+    var stripeError = payload.error || {};
+    console.log(redactStripeLog(stripeError.message));
+    return json({
+      ok: false,
+      error: "Checkout could not start. Please try again.",
+      stripe: {
+        status: res.status,
+        type: stripeDiagField(stripeError.type),
+        code: stripeDiagField(stripeError.code),
+        param: stripeDiagField(stripeError.param)
+      }
+    }, 502);
   }
   var stored = await rememberCheckout(env, payload.id, variant, amount, address, picked.amountCents);
   if (!stored) return json({ ok: false, error: "Checkout could not start. Please try again." }, 500);
