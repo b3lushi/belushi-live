@@ -1,0 +1,99 @@
+{
+  "currency": "usd",
+  "products": [
+    {
+      "id": "tee",
+      "name": "Belushi Live Tee",
+      "technique": "dtg",
+      "placement": "front",
+      "retailPrice": 39.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-tee-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/tee-black.webp",
+          "sizes": { "S": 11869, "M": 11870, "L": 11871, "XL": 11872, "2XL": 11873, "3XL": 17229 }
+        },
+        {
+          "id": "french-navy",
+          "label": "French Navy",
+          "swatch": "#1C2C4A",
+          "image": "/img/shop/tee-french-navy.webp",
+          "sizes": { "S": 11879, "M": 11880, "L": 11881, "XL": 11882, "2XL": 11883, "3XL": 17231 }
+        },
+        {
+          "id": "anthracite",
+          "label": "Anthracite",
+          "swatch": "#3A3F42",
+          "image": "/img/shop/tee-anthracite.webp",
+          "sizes": { "S": 12424, "M": 12425, "L": 12426, "XL": 12427, "2XL": 12428 }
+        }
+      ]
+    },
+    {
+      "id": "hoodie",
+      "name": "Belushi Live Hoodie",
+      "technique": "dtg",
+      "placement": "front",
+      "retailPrice": 69.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-hoodie-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/hoodie-black.webp",
+          "sizes": { "S": 21038, "M": 21042, "L": 21046, "XL": 21050, "2XL": 21054, "3XL": 21058 }
+        },
+        {
+          "id": "french-navy",
+          "label": "French Navy",
+          "swatch": "#1C2C4A",
+          "image": "/img/shop/hoodie-french-navy.webp",
+          "sizes": { "S": 21039, "M": 21043, "L": 21047, "XL": 21051, "2XL": 21055, "3XL": 21059 }
+        },
+        {
+          "id": "india-ink-grey",
+          "label": "India Ink Grey",
+          "swatch": "#4A4E52",
+          "image": "/img/shop/hoodie-india-ink-grey.webp",
+          "sizes": { "S": 21078, "M": 21079, "L": 21080, "XL": 21081, "2XL": 21082 }
+        }
+      ]
+    },
+    {
+      "id": "hat",
+      "name": "Belushi Live Hat",
+      "technique": "embroidery",
+      "placement": "embroidery_front",
+      "threadColor": "#FFFFFF",
+      "retailPrice": 29.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-hat-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/hat-black.webp",
+          "sizes": { "One size": 7854 }
+        },
+        {
+          "id": "navy",
+          "label": "Navy",
+          "swatch": "#1C2C4A",
+          "image": "/img/shop/hat-navy.webp",
+          "sizes": { "One size": 7857 }
+        },
+        {
+          "id": "dark-grey",
+          "label": "Dark Grey",
+          "swatch": "#3A3F42",
+          "image": "/img/shop/hat-dark-grey.webp",
+          "sizes": { "One size": 12736 }
+        }
+      ]
+    }
+  ]
+}

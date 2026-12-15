@@ -44,20 +44,29 @@
     <section class="section page-start">
       <div class="section-inner lead-block">
         <h1 class="sr-only">Belushi Live tee</h1>
-      <p class="deck">A black crew-neck with BELUSHI in ivory serif and LIVE spaced below. This is a request list, not a checkout.</p>
+      <p class="deck" id="shop-deck">A black crew-neck with BELUSHI in ivory serif and LIVE spaced below. This is a request list, not a checkout.</p>
       <div class="merch-now">
         <p class="cluster"><a class="btn btn-ink" href="https://riseattireusa.com/intl/belushi/" target="_blank" rel="noopener noreferrer">Shop Current Merch</a></p>
       </div>
-      <picture class="tee">
-        <source srcset="/img/shop/belushi-live-tee.webp" type="image/webp">
-        <img src="/img/shop/belushi-live-tee.jpg" width="1152" height="864" alt="Black t-shirt with Belushi Live">
+      <picture class="tee" id="tee-picture">
+        <source id="tee-source" srcset="/img/shop/belushi-live-tee.webp" type="image/webp">
+        <img id="tee-img" src="/img/shop/belushi-live-tee.jpg" width="1152" height="864" alt="Black t-shirt with Belushi Live">
       </picture>
-      <p class="price">TBD</p>
-      <p class="price-note">Placeholder price. Nothing is charged on this page.</p>
+      <div id="product-grid" class="shop-cards" hidden></div>
+      <div id="shop-buy" hidden>
+        <div class="swatches" id="color-swatches" role="radiogroup" aria-label="Color"></div>
+        <div class="sizes" id="size-choices" role="radiogroup" aria-label="Size"></div>
+        <p class="price" id="shop-price"></p>
+        <label class="qty-label">Quantity <input id="shop-qty" type="number" min="1" max="10" value="1"></label>
+        <p class="cluster"><button class="btn btn-ink" id="buy-now" type="button">Buy now</button></p>
+        <p class="form-note" id="buy-note" role="status"></p>
+      </div>
+      <p class="price" id="shop-static-price">TBD</p>
+      <p class="price-note" id="shop-static-note">Placeholder price. Nothing is charged on this page.</p>
     
       </div>
     </section>
-    <section class="section charcoal">
+    <section class="section charcoal" id="shop-order">
       <div class="section-inner">
         <div class="section-head">
           <p class="eyebrow">Request</p>
@@ -86,7 +95,7 @@
         </form>
       </div>
     </section>
-    <section class="section">
+    <section class="section" id="shop-wait">
       <div class="section-inner">
         <div class="section-head">
           <p class="eyebrow">List</p>

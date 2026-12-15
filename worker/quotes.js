@@ -4,6 +4,17 @@ import scheduleData from "../data/schedule.json";
 import catalogData from "../data/catalog.json";
 import siteData from "../data/site.json";
 import { handleSubscribe } from "./subscribe.js";
+import {
+  handleCheckout,
+  handleShippingQuote,
+  handleOrderStatus,
+  handlePrintfulWebhook,
+  handleShopGetWithEnv,
+  handleShopStatus,
+  handleStripeWebhook,
+  handleThanks,
+  retryFailedOrders
+} from "./fulfillment.js";
 
 var QUOTES = [
   ["SPCX", "SPCX"],
@@ -31,7 +42,7 @@ var FEATURED_CACHE = "https://belushi.live/api/featured";
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(refreshFeatured(env));
+    ctx.waitUntil(Promise.all([refreshFeatured(env), retryFailedOrders(env)]));
   },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
@@ -69,6 +80,30 @@ export default {
         return new Response(null, { status: 204, headers: cors() });
       }
       return handleSubscribe(request, env);
+    }
+    if (url.pathname === "/api/shop" && request.method === "GET") {
+      return handleShopGetWithEnv(env);
+    }
+    if (url.pathname === "/api/shop-status" && request.method === "GET") {
+      return handleShopStatus(env);
+    }
+    if (url.pathname === "/api/shipping-quote" && request.method === "POST") {
+      return handleShippingQuote(request, env);
+    }
+    if (url.pathname === "/api/checkout" && request.method === "POST") {
+      return handleCheckout(request, env);
+    }
+    if (url.pathname === "/api/stripe-webhook" && request.method === "POST") {
+      return handleStripeWebhook(request, env);
+    }
+    if (url.pathname === "/api/printful-webhook" && request.method === "POST") {
+      return handlePrintfulWebhook(request, env);
+    }
+    if (url.pathname === "/api/shop/thanks" && request.method === "GET") {
+      return handleThanks(request, env);
+    }
+    if (url.pathname === "/api/order-status" && request.method === "POST") {
+      return handleOrderStatus(request, env);
     }
     if (url.pathname === "/api/markets") {
       if (request.method === "OPTIONS") {

@@ -1,0 +1,692 @@
+import shop from "../data/shop.json" with { type: "json" };
+
+var EXTERNAL_ID_MAX = 32;
+var SHIP_ERROR = "We couldn't price shipping to that address.";
+var STATES = { AL:1, AK:1, AZ:1, AR:1, CA:1, CO:1, CT:1, DE:1, DC:1, FL:1, GA:1, HI:1, ID:1, IL:1, IN:1, IA:1, KS:1, KY:1, LA:1, ME:1, MD:1, MA:1, MI:1, MN:1, MS:1, MO:1, MT:1, NE:1, NV:1, NH:1, NJ:1, NM:1, NY:1, NC:1, ND:1, OH:1, OK:1, OR:1, PA:1, RI:1, SC:1, SD:1, TN:1, TX:1, UT:1, VT:1, VA:1, WA:1, WV:1, WI:1, WY:1 };
+var WINDOW_MS = 10 * 60 * 1000;
+var MAX_LOOKUPS = 8;
+var lookups = new Map();
+var schemaReady = null;
+var scopeCache = { at: 0, ok: false };
+
+export function shopCatalog() {
+  return {
+    currency: shop.currency,
+    products: shop.products.map(function (product) {
+      return {
+        id: product.id,
+        name: product.name,
+        retailPrice: product.retailPrice,
+        colors: product.colors.map(function (color) {
+          return {
+            id: color.id,
+            label: color.label,
+            swatch: color.swatch,
+            image: color.image,
+            sizes: Object.keys(color.sizes)
+          };
+        })
+      };
+    })
+  };
+}
+
+export function findProduct(productId) {
+  return shop.products.filter(function (item) { return item.id === productId; })[0] || null;
+}
+
+export function checkoutEnabled(env) {
+  return !!(secret(env, "STRIPE_SECRET_KEY") && secret(env, "PRINTFUL_API_TOKEN"));
+}
+
+export function findVariant(productId, colorId, size) {
+  var product = findProduct(productId);
+  if (!product) return null;
+  var color = product.colors.filter(function (item) { return item.id === colorId; })[0];
+  if (!color || !color.sizes[size]) return null;
+  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size] };
+}
+
+export function priceCents(value) {
+  var parts = Number(value).toFixed(2).split(".");
+  return Number(parts[0]) * 100 + Number(parts[1]);
+}
+
+export function checkoutAmount(product, quantity) {
+  var qty = normalizeQuantity(quantity);
+  if (!product || !qty) return null;
+  return { quantity: qty, unitCents: priceCents(product.retailPrice) };
+}
+
+export function presentRates(list) {
+  var parsed = (list || []).map(parseRate).filter(Boolean);
+  var standard = parsed.filter(function (rate) { return rate.id === "STANDARD"; })[0] || parsed[0];
+  if (!standard) return [];
+  var chosen = [standard];
+  parsed.forEach(function (rate) {
+    if (rate.id === standard.id) return;
+    var cheaper = rate.amountCents < standard.amountCents;
+    var faster = rate.maxDays && standard.maxDays && rate.maxDays < standard.maxDays;
+    if (cheaper || faster) chosen.push(rate);
+  });
+  return chosen.map(function (rate) {
+    return { id: rate.id, label: rate.label, amountCents: rate.amountCents };
+  });
+}
+
+export function checkoutForm(selection) {
+  var product = findProduct(selection.product);
+  var amount = product && checkoutAmount(product, selection.quantity);
+  var variant = product && findVariant(selection.product, selection.color, selection.size);
+  var address = selection.address;
+  if (!amount || !variant || !address || typeof selection.shippingCents !== "number") return null;
+  var pairs = [
+    ["mode", "payment"],
+    ["success_url", "https://belushi.live/shop/thanks/?session_id={CHECKOUT_SESSION_ID}"],
+    ["cancel_url", "https://belushi.live/shop/"],
+    ["customer_email", address.email],
+    ["line_items[0][quantity]", String(amount.quantity)],
+    ["line_items[0][price_data][currency]", shop.currency],
+    ["line_items[0][price_data][unit_amount]", String(amount.unitCents)],
+    ["line_items[0][price_data][product_data][name]", product.name],
+    ["line_items[0][price_data][product_data][description]", variant.label + " / " + variant.size],
+    ["shipping_options[0][shipping_rate_data][type]", "fixed_amount"],
+    ["shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(selection.shippingCents)],
+    ["shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd"],
+    ["shipping_options[0][shipping_rate_data][display_name]", selection.shippingLabel],
+    ["payment_intent_data[shipping][name]", address.name],
+    ["payment_intent_data[shipping][address][line1]", address.address1],
+    ["payment_intent_data[shipping][address][line2]", address.address2 || ""],
+    ["payment_intent_data[shipping][address][city]", address.city],
+    ["payment_intent_data[shipping][address][state]", address.stateCode],
+    ["payment_intent_data[shipping][address][postal_code]", address.zip],
+    ["payment_intent_data[shipping][address][country]", "US"],
+    ["metadata[product]", product.id],
+    ["metadata[variant_id]", String(variant.variantId)],
+    ["metadata[color]", variant.color],
+    ["metadata[size]", variant.size],
+    ["metadata[quantity]", String(amount.quantity)]
+  ];
+  if (address.phone) pairs.push(["payment_intent_data[shipping][phone]", address.phone]);
+  return pairs.map(function (pair) {
+    return encodeURIComponent(pair[0]) + "=" + encodeURIComponent(pair[1]);
+  }).join("&");
+}
+
+export function sanitizeExternalId(sessionId) {
+  var cleaned = String(sessionId || "").replace(/[^A-Za-z0-9_-]/g, "");
+  if (!cleaned) return "";
+  return cleaned.length <= EXTERNAL_ID_MAX ? cleaned : cleaned.slice(-EXTERNAL_ID_MAX);
+}
+
+export function money(cents) {
+  return (Math.round(cents) / 100).toFixed(2);
+}
+
+export function printfulOrderBody(input) {
+  var qty = input.quantity;
+  var unit = money(input.unitCents);
+  var shipping = money(input.shippingCents);
+  var subtotal = money(input.unitCents * qty);
+  return {
+    external_id: sanitizeExternalId(input.sessionId),
+    recipient: {
+      name: input.recipient.name,
+      address1: input.recipient.address1,
+      address2: input.recipient.address2 || "",
+      city: input.recipient.city,
+      state_code: input.recipient.stateCode,
+      zip: input.recipient.zip,
+      country_code: input.recipient.countryCode,
+      email: input.recipient.email,
+      phone: input.recipient.phone || ""
+    },
+    items: [orderItem(input, unit, qty)],
+    packing_slip: {
+      store_name: "Belushi Live",
+      message: "Thank you for supporting Belushi Live."
+    },
+    retail_costs: {
+      currency: "USD",
+      subtotal: subtotal,
+      discount: "0.00",
+      shipping: shipping,
+      tax: "0.00"
+    }
+  };
+}
+
+function orderItem(input, unit, qty) {
+  var item = {
+    variant_id: input.variantId,
+    quantity: qty,
+    files: [{ type: input.placement || "front", url: input.printFile }],
+    retail_price: unit
+  };
+  if (input.threadColor) item.options = [{ id: "thread_colors", value: [input.threadColor] }];
+  return item;
+}
+
+function parseRate(rate) {
+  if (!rate || rate.rate == null || !rate.id) return null;
+  var cents = priceCents(rate.rate);
+  if (cents < 0) return null;
+  var id = String(rate.id).toUpperCase();
+  var kind = id === "STANDARD" ? "Standard" : (id.indexOf("FAST") !== -1 || id.indexOf("EXPRESS") !== -1 || id.indexOf("PRIORITY") !== -1 ? "Faster" : "Economy");
+  var min = Number(rate.minDeliveryDays) || 0;
+  var max = Number(rate.maxDeliveryDays) || min;
+  var days = min && max ? " (" + min + "\u2013" + max + " business days)" : "";
+  return { id: id, label: kind + days, amountCents: cents, maxDays: max };
+}
+
+export async function verifyStripeSignature(rawBody, header, secret, nowMs) {
+  var parts = {};
+  String(header || "").split(",").forEach(function (piece) {
+    var idx = piece.indexOf("=");
+    if (idx > 0) parts[piece.slice(0, idx)] = piece.slice(idx + 1);
+  });
+  var stamp = Number(parts.t);
+  var given = parts.v1 || "";
+  if (!stamp || !given || !secret) return false;
+  var now = typeof nowMs === "number" ? nowMs : Date.now();
+  if (Math.abs(now - stamp * 1000) > 5 * 60 * 1000) return false;
+  var key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  var mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(stamp + "." + rawBody));
+  var hex = Array.prototype.map.call(new Uint8Array(mac), function (b) {
+    return b.toString(16).padStart(2, "0");
+  }).join("");
+  return timingSafeEqual(hex, given);
+}
+
+export async function shortOrderId(sessionId) {
+  var digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(sessionId)));
+  return Array.prototype.map.call(new Uint8Array(digest).slice(0, 4), function (b) {
+    return b.toString(16).padStart(2, "0");
+  }).join("").toUpperCase();
+}
+
+export function resetFulfillment() {
+  lookups = new Map();
+  schemaReady = null;
+  scopeCache = { at: 0, ok: false };
+}
+
+export function tooManyLookups(ip, now) {
+  var key = ip || "unknown";
+  var stamp = typeof now === "number" ? now : Date.now();
+  var recent = (lookups.get(key) || []).filter(function (time) { return stamp - time < WINDOW_MS; });
+  if (recent.length >= MAX_LOOKUPS) {
+    lookups.set(key, recent);
+    return true;
+  }
+  recent.push(stamp);
+  lookups.set(key, recent);
+  return false;
+}
+
+export async function handleShopGet() {
+  var body = shopCatalog();
+  return json(body);
+}
+
+export async function handleShopGetWithEnv() {
+  return json(shopCatalog());
+}
+
+export async function handleShopStatus(env, fetchImpl, nowMs) {
+  var now = typeof nowMs === "number" ? nowMs : Date.now();
+  return json({
+    printful: await printfulLive(env, fetchImpl || fetch, now),
+    stripe: !!secret(env, "STRIPE_SECRET_KEY"),
+    stripeWebhook: !!secret(env, "STRIPE_WEBHOOK_SECRET"),
+    db: await dbLive(env)
+  });
+}
+
+async function printfulLive(env, doFetch, now) {
+  if (!secret(env, "PRINTFUL_API_TOKEN")) return false;
+  if (scopeCache.at && now - scopeCache.at < 5 * 60 * 1000) return scopeCache.ok;
+  var ok = false;
+  try {
+    var res = await doFetch("https://api.printful.com/oauth/scopes", {
+      headers: { authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN") }
+    });
+    ok = res.status === 200;
+  } catch (e) {
+    ok = false;
+  }
+  scopeCache = { at: now, ok: ok };
+  return ok;
+}
+
+async function dbLive(env) {
+  var db = env && env.SUBSCRIBERS_DB;
+  if (!db || typeof db.prepare !== "function") return false;
+  try {
+    await db.prepare("SELECT 1 AS ok").first();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function handleShippingQuote(request, env, fetchImpl) {
+  if (!secret(env, "PRINTFUL_API_TOKEN")) return json({ ok: false, error: SHIP_ERROR }, 503);
+  var data = await readJson(request);
+  var variant = data && findVariant(data.product, data.color, data.size);
+  var amount = variant && checkoutAmount(variant.product, data.quantity);
+  var address = normalizeAddress(data);
+  if (!variant || !amount || !address) return json({ ok: false, error: "Check the address, color, and size." }, 400);
+  var quoted = await fetchRates(env, variant, amount.quantity, address, fetchImpl || fetch);
+  if (!quoted.ok) return json({ ok: false, error: SHIP_ERROR }, 400);
+  return json({
+    ok: true,
+    rates: quoted.rates,
+    retailCents: amount.unitCents * amount.quantity
+  });
+}
+
+export async function handleCheckout(request, env, fetchImpl) {
+  if (!checkoutEnabled(env)) return json({ ok: false, error: "Checkout is not open yet." }, 503);
+  var data = await readJson(request);
+  var variant = data && findVariant(data.product, data.color, data.size);
+  var amount = variant && checkoutAmount(variant.product, data.quantity);
+  var address = normalizeAddress(data);
+  if (!variant || !amount || !address) return json({ ok: false, error: "Check the address, color, and size." }, 400);
+  var doFetch = fetchImpl || fetch;
+  var quoted = await fetchRates(env, variant, amount.quantity, address, doFetch);
+  if (!quoted.ok) return json({ ok: false, error: SHIP_ERROR }, 400);
+  var picked = quoted.rates.filter(function (rate) { return rate.id === String(data.rateId || "").toUpperCase(); })[0];
+  if (!picked) return json({ ok: false, error: "Choose a shipping option again." }, 400);
+  var form = checkoutForm({
+    product: variant.product.id,
+    color: variant.color,
+    size: variant.size,
+    quantity: amount.quantity,
+    shippingCents: picked.amountCents,
+    shippingLabel: picked.label,
+    address: address
+  });
+  var res = await doFetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + secret(env, "STRIPE_SECRET_KEY"),
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    body: form
+  });
+  var payload = await res.json().catch(function () { return {}; });
+  if (!res.ok || !payload.url || !payload.id) {
+    console.log(JSON.stringify({ shop: "stripe", status: res.status }));
+    return json({ ok: false, error: "Checkout could not start. Please try again." }, 502);
+  }
+  var stored = await rememberCheckout(env, payload.id, variant, amount, address, picked.amountCents);
+  if (!stored) return json({ ok: false, error: "Checkout could not start. Please try again." }, 500);
+  return json({ ok: true, url: payload.url });
+}
+
+export async function handleStripeWebhook(request, env, fetchImpl, nowMs) {
+  var raw = await request.text();
+  var ok = await verifyStripeSignature(raw, request.headers.get("stripe-signature"), secret(env, "STRIPE_WEBHOOK_SECRET"), nowMs);
+  if (!ok) return json({ ok: false }, 400);
+  var event = JSON.parse(raw);
+  if (!event || event.type !== "checkout.session.completed") return json({ ok: true });
+  var session = event.data && event.data.object;
+  if (!session || session.payment_status !== "paid" || !session.id) return json({ ok: true });
+  var placed = await placePaidOrder(session, env, fetchImpl || fetch);
+  return json({ ok: true, status: placed });
+}
+
+export async function placePaidOrder(session, env, doFetch) {
+  var db = await openOrders(env);
+  if (!db) return "no_db";
+  var meta = session.metadata || {};
+  var existing = await db.prepare("SELECT status, printful_order_id, recipient_json, shipping_cents, product FROM orders WHERE session_id = ?").bind(session.id).first();
+  if (existing && existing.printful_order_id) return "exists";
+  var productId = (existing && existing.product) || meta.product;
+  var variant = findVariant(productId, meta.color, meta.size);
+  var quantity = normalizeQuantity(meta.quantity) || 1;
+  if (!variant || String(variant.variantId) !== String(meta.variant_id)) return "bad_variant";
+  var amount = checkoutAmount(variant.product, quantity);
+  var storedRecipient = parseRecipient(existing && existing.recipient_json);
+  var recipient = storedRecipient && storedRecipient.address1 ? storedRecipient : recipientFromSession(session);
+  var shippingCents = existing && existing.shipping_cents != null ? Number(existing.shipping_cents) : sessionShippingCents(session);
+  if (!existing) {
+    try {
+      await insertOrder(db, session.id, variant, amount, recipient, shippingCents, "pending");
+    } catch (e) {
+      existing = await db.prepare("SELECT printful_order_id FROM orders WHERE session_id = ?").bind(session.id).first();
+      if (existing && existing.printful_order_id) return "exists";
+    }
+  }
+  return submitPrintful(db, session.id, orderInput(session.id, variant, amount, recipient, shippingCents), env, doFetch);
+}
+
+export async function retryFailedOrders(env, fetchImpl) {
+  if (!secret(env, "PRINTFUL_API_TOKEN")) return;
+  var db = await openOrders(env);
+  if (!db) return;
+  var rows = await db.prepare(
+    "SELECT session_id, product, color, size, variant_id, quantity, shipping_cents, recipient_json FROM orders WHERE status = 'failed' AND printful_order_id IS NULL AND attempts < 3"
+  ).all();
+  var list = (rows && rows.results) || [];
+  for (var i = 0; i < list.length; i++) {
+    var row = list[i];
+    var variant = findVariant(row.product, row.color, row.size);
+    if (!variant) continue;
+    var amount = checkoutAmount(variant.product, row.quantity);
+    await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch);
+  }
+}
+
+export async function handleThanks(request, env, fetchImpl) {
+  var sessionId = new URL(request.url).searchParams.get("session_id") || "";
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId) || !secret(env, "STRIPE_SECRET_KEY")) {
+    return json({ ok: false }, 404);
+  }
+  var doFetch = fetchImpl || fetch;
+  var res = await doFetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(sessionId), {
+    headers: { authorization: "Bearer " + secret(env, "STRIPE_SECRET_KEY") }
+  });
+  var session = await res.json().catch(function () { return {}; });
+  if (!res.ok || session.payment_status !== "paid") return json({ ok: false }, 404);
+  var name = (session.shipping_details && session.shipping_details.name) || (session.customer_details && session.customer_details.name) || "";
+  return json({ ok: true, name: name, orderNumber: await shortOrderId(session.id || sessionId) });
+}
+
+export async function handleOrderStatus(request, env) {
+  if (tooManyLookups(clientIp(request))) return json({ ok: false, error: "Please wait a few minutes and try again." }, 429);
+  var data = await readJson(request);
+  var email = String(data && data.email || "").trim().toLowerCase();
+  var orderNumber = String(data && data.order || "").trim().toUpperCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^[A-F0-9]{8}$/.test(orderNumber)) {
+    return json({ ok: false, error: "Check the email and order number." }, 400);
+  }
+  var db = await openOrders(env);
+  if (!db) return json({ ok: false, error: "Orders are not available yet." }, 503);
+  var row = await db.prepare(
+    "SELECT status, carrier, tracking_number, tracking_url, color, size, quantity FROM orders WHERE short_id = ? AND email = ?"
+  ).bind(orderNumber, email).first();
+  if (!row) return json({ ok: false, error: "No order matches that email and number." }, 404);
+  return json({
+    ok: true,
+    status: row.status,
+    carrier: row.carrier || "",
+    trackingNumber: row.tracking_number || "",
+    trackingUrl: row.tracking_url || "",
+    color: row.color,
+    size: row.size,
+    quantity: row.quantity
+  });
+}
+
+export function printfulOrderIdFromWebhook(body) {
+  var data = body && body.data;
+  var order = data && (data.order || data);
+  var id = order && (order.id || order.order_id);
+  return /^[0-9]+$/.test(String(id || "")) ? String(id) : "";
+}
+
+export async function handlePrintfulWebhook(request, env, fetchImpl) {
+  var body = await readJson(request);
+  var orderId = printfulOrderIdFromWebhook(body);
+  if (!orderId || !secret(env, "PRINTFUL_API_TOKEN")) return json({ ok: true });
+  var doFetch = fetchImpl || fetch;
+  var res = await doFetch("https://api.printful.com/orders/" + orderId, {
+    headers: { authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN") }
+  });
+  var payload = await res.json().catch(function () { return {}; });
+  if (!res.ok || !payload.result) {
+    console.log(JSON.stringify({ shop: "printful-sync", status: res.status }));
+    return json({ ok: true });
+  }
+  var shipment = (payload.result.shipments && payload.result.shipments[0]) || {};
+  var db = await openOrders(env);
+  if (!db) return json({ ok: true });
+  await db.prepare(
+    "UPDATE orders SET status = ?, carrier = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE printful_order_id = ?"
+  ).bind(
+    String(payload.result.status || "updated"),
+    shipment.carrier || null,
+    shipment.tracking_number || null,
+    shipment.tracking_url || null,
+    new Date().toISOString(),
+    orderId
+  ).run();
+  return json({ ok: true });
+}
+
+async function submitPrintful(db, sessionId, input, env, doFetch) {
+  var res = await doFetch("https://api.printful.com/orders?confirm=true", {
+    method: "POST",
+    headers: {
+      authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN"),
+      "content-type": "application/json"
+    },
+    body: JSON.stringify(printfulOrderBody(input))
+  });
+  var payload = await res.json().catch(function () { return {}; });
+  var now = new Date().toISOString();
+  if (!res.ok || !payload.result || !payload.result.id) {
+    await db.prepare("UPDATE orders SET status = 'failed', attempts = attempts + 1, error = ?, updated_at = ? WHERE session_id = ?").bind(
+      "printful_" + res.status,
+      now,
+      sessionId
+    ).run();
+    console.log(JSON.stringify({ shop: "printful", status: res.status, order: await shortOrderId(sessionId) }));
+    return "failed";
+  }
+  await db.prepare(
+    "UPDATE orders SET status = ?, printful_order_id = ?, error = NULL, updated_at = ? WHERE session_id = ?"
+  ).bind(String(payload.result.status || "pending"), String(payload.result.id), now, sessionId).run();
+  return "submitted";
+}
+
+async function openOrders(env) {
+  var db = env && env.SUBSCRIBERS_DB;
+  if (!db || typeof db.prepare !== "function") return null;
+  if (!schemaReady) {
+    schemaReady = db.prepare(
+      "CREATE TABLE IF NOT EXISTS orders (" +
+      "session_id TEXT PRIMARY KEY, short_id TEXT NOT NULL, email TEXT NOT NULL, name TEXT, " +
+      "product TEXT NOT NULL, color TEXT NOT NULL, size TEXT NOT NULL, quantity INTEGER NOT NULL, variant_id INTEGER NOT NULL, " +
+      "amount_cents INTEGER NOT NULL, shipping_cents INTEGER NOT NULL, currency TEXT NOT NULL, printful_order_id TEXT, status TEXT NOT NULL, " +
+      "carrier TEXT, tracking_number TEXT, tracking_url TEXT, error TEXT, recipient_json TEXT, " +
+      "attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+    ).run().then(function () {
+      return db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS orders_lookup ON orders(short_id, email)").run();
+    }).catch(function () {
+      schemaReady = null;
+      return Promise.reject();
+    });
+  }
+  try {
+    await schemaReady;
+  } catch (e) {
+    console.log(JSON.stringify({ shop: "schema" }));
+    return null;
+  }
+  return db;
+}
+
+async function fetchRates(env, variant, quantity, address, doFetch) {
+  try {
+    var res = await doFetch("https://api.printful.com/shipping/rates", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN"),
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        recipient: {
+          name: address.name,
+          address1: address.address1,
+          address2: address.address2 || "",
+          city: address.city,
+          state_code: address.stateCode,
+          country_code: "US",
+          zip: address.zip,
+          phone: address.phone || ""
+        },
+        items: [{ variant_id: variant.variantId, quantity: quantity }],
+        currency: "USD"
+      })
+    });
+    var payload = await res.json().catch(function () { return {}; });
+    if (!res.ok) return { ok: false };
+    var rates = presentRates(payload.result);
+    return rates.length ? { ok: true, rates: rates } : { ok: false };
+  } catch (e) {
+    return { ok: false };
+  }
+}
+
+function normalizeAddress(data) {
+  if (!data) return null;
+  var stateCode = String(data.state || "").trim().toUpperCase();
+  var zip = String(data.zip || "").trim();
+  var email = String(data.email || "").trim();
+  var name = String(data.name || "").trim().slice(0, 80);
+  var address1 = String(data.address1 || "").trim().slice(0, 120);
+  var city = String(data.city || "").trim().slice(0, 80);
+  if (!name || !address1 || !city || !STATES[stateCode]) return null;
+  if (!/^\d{5}(-\d{4})?$/.test(zip)) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  return {
+    name: name,
+    address1: address1,
+    address2: String(data.address2 || "").trim().slice(0, 120),
+    city: city,
+    stateCode: stateCode,
+    zip: zip,
+    countryCode: "US",
+    email: email,
+    phone: String(data.phone || "").trim().slice(0, 40)
+  };
+}
+
+async function rememberCheckout(env, sessionId, variant, amount, address, shippingCents) {
+  var db = await openOrders(env);
+  if (!db) return false;
+  try {
+    await insertOrder(db, sessionId, variant, amount, address, shippingCents, "unpaid");
+    return true;
+  } catch (e) {
+    console.log(JSON.stringify({ shop: "checkout-store" }));
+    return false;
+  }
+}
+
+async function insertOrder(db, sessionId, variant, amount, recipient, shippingCents, status) {
+  var now = new Date().toISOString();
+  await db.prepare(
+    "INSERT INTO orders (session_id, short_id, email, name, product, color, size, quantity, variant_id, amount_cents, shipping_cents, currency, status, recipient_json, attempts, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'usd', ?, ?, 0, ?, ?)"
+  ).bind(
+    sessionId,
+    await shortOrderId(sessionId),
+    String(recipient.email || "").toLowerCase(),
+    recipient.name,
+    variant.product.id,
+    variant.color,
+    variant.size,
+    amount.quantity,
+    variant.variantId,
+    amount.unitCents * amount.quantity + shippingCents,
+    shippingCents,
+    status,
+    JSON.stringify(recipient),
+    now,
+    now
+  ).run();
+}
+
+function orderInput(sessionId, variant, amount, recipient, shippingCents) {
+  return {
+    sessionId: sessionId,
+    variantId: variant.variantId,
+    quantity: amount.quantity,
+    unitCents: amount.unitCents,
+    shippingCents: shippingCents,
+    placement: variant.product.placement,
+    printFile: variant.product.printFile,
+    threadColor: variant.product.threadColor || "",
+    recipient: recipient
+  };
+}
+
+function parseRecipient(value) {
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch (e) {
+    return null;
+  }
+}
+
+function sessionShippingCents(session) {
+  var cost = session.shipping_cost || {};
+  return Number.isFinite(Number(cost.amount_total)) ? Number(cost.amount_total) : 0;
+}
+
+function recipientFromSession(session) {
+  var ship = session.shipping_details || {};
+  var address = ship.address || {};
+  var customer = session.customer_details || {};
+  return {
+    name: ship.name || customer.name || "",
+    address1: address.line1 || "",
+    address2: address.line2 || "",
+    city: address.city || "",
+    stateCode: address.state || "",
+    zip: address.postal_code || "",
+    countryCode: address.country || "",
+    email: customer.email || session.customer_email || "",
+    phone: customer.phone || ""
+  };
+}
+
+function normalizeQuantity(value) {
+  var qty = Number(value || 1);
+  if (!Number.isInteger(qty) || qty < 1 || qty > 10) return null;
+  return qty;
+}
+
+function secret(env, name) {
+  return String((env && env[name]) || "").trim();
+}
+
+function clientIp(request) {
+  return request.headers.get("cf-connecting-ip") || "unknown";
+}
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": "*",
+      "cache-control": "no-store"
+    }
+  });
+}
