@@ -56,7 +56,7 @@ To pin a video, edit [`data/featured.json`](data/featured.json) on GitHub:
 }
 ```
 
-Leave `url` as `""` for automatic mode. The Worker reads the title and thumbnail from Rumble’s oEmbed endpoint, caches the result for about three minutes, and a cron job refreshes it every 10 minutes. Channel pages are only a best-effort check. If Rumble blocks them, the schedule and the episode list are the fallback.
+Leave `url` as `""` for automatic mode. The Worker bundles `data/featured.json`, `data/live.json`, `data/schedule.json`, and `data/catalog.json` when it deploys, so a commit is what publishes a pin. It reads the title and thumbnail from Rumble’s oEmbed endpoint, caches the result for about three minutes, and a cron job refreshes it every 10 minutes. Channel pages are only a best-effort check. If Rumble blocks them, the schedule and the episode list are the fallback.
 
 `data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. That also makes the hero say LIVE NOW when `featured.json` has no URL. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded.
 

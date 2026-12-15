@@ -1,3 +1,8 @@
+import featuredData from "../data/featured.json";
+import liveData from "../data/live.json";
+import scheduleData from "../data/schedule.json";
+import catalogData from "../data/catalog.json";
+
 var QUOTES = [
   ["SPCX", "SPCX"],
   ["DJT", "DJT"],
@@ -22,7 +27,7 @@ export default {
       return new Response(null, { status: 204, headers: cors() });
     }
     if (url.pathname === "/api/featured" && request.method === "GET") {
-      return featuredResponse(env, ctx);
+      return featuredResponse(request, env, ctx);
     }
     if (url.pathname === "/bootcamp/enroll" || url.pathname === "/bootcamp/enroll/") {
       return Response.redirect("https://buy.stripe.com/00waEW5QceXC8ccbuyaMU02", 302);
@@ -188,7 +193,7 @@ function json(body, status) {
   });
 }
 
-async function featuredResponse(env, ctx) {
+async function featuredResponse(request, env, ctx) {
   var cacheKey = new Request(FEATURED_CACHE);
   var hit = await caches.default.match(cacheKey);
   if (hit) {
@@ -196,7 +201,7 @@ async function featuredResponse(env, ctx) {
     Object.keys(cors()).forEach(function (name) { headers.set(name, cors()[name]); });
     return new Response(hit.body, { status: hit.status, headers: headers });
   }
-  var payload = await buildFeatured(env);
+  var payload = await buildFeatured(env, request);
   var response = new Response(JSON.stringify(payload), {
     headers: Object.assign(cors(), {
       "content-type": "application/json; charset=utf-8",
@@ -218,11 +223,11 @@ async function refreshFeatured(env) {
   await caches.default.put(new Request(FEATURED_CACHE), response);
 }
 
-async function buildFeatured(env) {
-  var featured = await readAsset(env, "/data/featured.json");
-  var live = await readAsset(env, "/data/live.json");
-  var schedule = await readAsset(env, "/data/schedule.json");
-  var catalog = await readAsset(env, "/data/catalog.json");
+async function buildFeatured(env, request) {
+  var featured = await readAsset(env, request, "/data/featured.json") || featuredData;
+  var live = await readAsset(env, request, "/data/live.json") || liveData;
+  var schedule = await readAsset(env, request, "/data/schedule.json") || scheduleData;
+  var catalog = await readAsset(env, request, "/data/catalog.json") || catalogData;
   var rumble = await scrapeRumble();
   var forceOff = !!(live && live.forceOff);
 
@@ -246,7 +251,8 @@ async function buildFeatured(env) {
   if (!forceOff) {
     var onAir = windows.filter(function (item) { return item.start <= now && now < item.end; })[0];
     if (onAir) {
-      return Object.assign(scheduleItem(onAir, catalog, "live", "LIVE NOW"), { rumble: rumble.status });
+      var liveShow = await scheduleItem(onAir, catalog, "live", "LIVE NOW");
+      return Object.assign(liveShow, { rumble: rumble.status });
     }
   }
 
@@ -261,7 +267,7 @@ async function buildFeatured(env) {
 
   var next = windows.filter(function (item) { return item.start > now; })[0];
   if (next) {
-    var upcoming = scheduleItem(next, catalog, "upcoming", "UPCOMING");
+    var upcoming = await scheduleItem(next, catalog, "upcoming", "UPCOMING");
     upcoming.startsAt = next.start.toISOString();
     upcoming.rumble = rumble.status;
     return upcoming;
@@ -312,14 +318,26 @@ async function liveItem(url, showName, catalog, source) {
   };
 }
 
-function scheduleItem(window, catalog, status, label) {
+async function scheduleItem(window, catalog, status, label) {
   var known = newestForShow(catalog, window.show);
+  var url = (known && known.episode.url) || window.rumbleUrl;
+  var fallbackThumb = (known && (known.episode.thumbnail || known.thumb)) || "";
+  var fallbackTitle = (known && known.episode.title) || window.show;
+  if (isRumbleVideo(url)) {
+    var item = await videoItem(url, label, status, "schedule", fallbackTitle);
+    if (item) {
+      if (!item.thumbnail) item.thumbnail = fallbackThumb;
+      item.show = window.show;
+      item.title = window.show;
+      return item;
+    }
+  }
   return {
     status: status,
     label: label,
     title: window.show,
-    url: (known && known.episode.url) || window.rumbleUrl,
-    thumbnail: (known && (known.episode.thumbnail || known.thumb)) || "",
+    url: url,
+    thumbnail: fallbackThumb,
     show: window.show,
     startsAt: null,
     source: "schedule"
@@ -423,10 +441,11 @@ function expired(until) {
   return Date.now() > time;
 }
 
-async function readAsset(env, path) {
+async function readAsset(env, request, path) {
   try {
-    var req = new Request("https://belushi.live" + path);
-    var res = env.ASSETS ? await env.ASSETS.fetch(req) : await fetch(req);
+    if (!env || !env.ASSETS || !request) return null;
+    var assetUrl = new URL(path, request.url);
+    var res = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
