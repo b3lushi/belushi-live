@@ -1,5 +1,17 @@
 @import url("/css/fonts.css");
 
+:root {
+  --page-top: clamp(0.85rem, 2vw, 1.25rem);
+  --fs-body: clamp(1.0625rem, 0.25vw + 1rem, 1.125rem);
+  --fs-small: clamp(0.875rem, 0.15vw + 0.84rem, 0.9375rem);
+  --fs-label: clamp(0.8125rem, 0.2vw + 0.75rem, 0.875rem);
+  --fs-h3: clamp(1.25rem, 0.6vw + 1.1rem, 1.55rem);
+  --fs-h2: clamp(1.7rem, 1.4vw + 1.25rem, 2.45rem);
+  --fs-h1: clamp(2.15rem, 2.8vw + 1.15rem, 3.75rem);
+  --font-tagline: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+  --header-side: 7.25rem;
+}
+
 *,
 *::before,
 *::after {
@@ -20,7 +32,7 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: var(--text-md);
+  font-size: var(--fs-body);
   font-weight: 400;
   line-height: var(--line-height-body);
   text-rendering: optimizeLegibility;
@@ -109,7 +121,7 @@ a:hover {
 
 .live-banner p {
   margin: 0;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -169,7 +181,7 @@ a:hover {
 }
 
 .nav-toggle,
-.header-watch,
+.header-live,
 .site-nav a,
 .eyebrow,
 .btn,
@@ -183,34 +195,67 @@ a:hover {
   text-transform: uppercase;
 }
 
-.nav-toggle,
-.header-watch {
+.nav-toggle {
   background: none;
   border: 0;
   color: var(--color-ink);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   padding: var(--space-2) 0;
   text-decoration: none;
   cursor: pointer;
+}
+
+.header-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.live-pip {
+  width: 0.42rem;
+  height: 0.42rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #8d2c3a;
+  box-shadow: 0 0 6px 1px rgba(141, 44, 58, 0.38);
+}
+
+.header-live {
+  text-shadow: 0 0 8px rgba(141, 44, 58, 0.28);
+}
+
+.header-live:hover {
+  text-decoration: none;
+  color: #8d2c3a;
 }
 
 .site-nav {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.35rem 1.6rem;
+  gap: 0.35rem 1.15rem;
   padding: 0.35rem var(--space-5) 1rem;
 }
 
 .site-nav a {
   color: var(--color-ink);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   text-decoration: none;
   padding: 0.35rem 0;
 }
 
 .site-nav a:hover,
-.header-watch:hover,
 .nav-toggle:hover {
   color: var(--charcoal);
   text-decoration: underline;
@@ -234,7 +279,8 @@ a:hover {
 }
 
 .hero {
-  padding: clamp(4.25rem, 9vw, 7.5rem) var(--space-5) clamp(3.5rem, 7vw, 6rem);
+  margin-top: 0;
+  padding: clamp(3.75rem, 8vw, 6.5rem) var(--space-5);
 }
 
 .hero-inner,
@@ -263,7 +309,7 @@ a:hover {
 .eyebrow {
   margin: 0 0 1rem;
   color: var(--color-ink-soft);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
 }
 
 .eyebrow-inverse {
@@ -273,7 +319,7 @@ a:hover {
 .hero h1 {
   margin: 0.55rem auto 0;
   max-width: 22ch;
-  font-size: clamp(1.7rem, 4vw, 2.75rem);
+  font-size: var(--fs-h2);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -314,7 +360,7 @@ a:hover {
   display: block;
   margin-top: 0.45rem;
   color: var(--color-inverse-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .lede,
@@ -329,7 +375,20 @@ a:hover {
   max-width: 36rem;
   margin: 1.25rem auto 0;
   color: var(--color-inverse-soft);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
+}
+
+.tagline {
+  font-family: var(--font-tagline);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1vw + 1.1rem, 1.7rem);
+  letter-spacing: 0.035em;
+  line-height: 1.25;
+}
+
+.site-footer .tagline {
+  margin: 0.15rem 0 0;
+  color: var(--color-inverse-soft);
 }
 
 .hero-actions,
@@ -347,7 +406,7 @@ a:hover {
   justify-content: center;
   gap: 0.75rem 1.25rem;
   margin: 1.75rem 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
@@ -363,7 +422,7 @@ a:hover {
   min-height: 2.85rem;
   padding: 0.7rem 1.25rem;
   border: 1px solid transparent;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -432,12 +491,12 @@ a:hover {
 .section-head h2,
 .band h2 {
   margin: 0;
-  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  font-size: var(--fs-h2);
   font-weight: 500;
 }
 
 .text-link {
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -515,7 +574,7 @@ a:hover {
   justify-content: center;
   padding: 1rem 1.1rem;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.5vw, 2.1rem);
+  font-size: var(--fs-h3);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.05;
@@ -531,13 +590,13 @@ a:hover {
 .brand-meta {
   margin: 0.85rem 0 0;
   color: var(--color-ink-soft);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
 }
 
 .card-title {
   margin: 0.35rem 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2vw, 1.85rem);
+  font-size: var(--fs-h3);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -631,7 +690,7 @@ a:hover {
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-size: var(--fs-h3);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.15;
@@ -698,7 +757,7 @@ a:hover {
 .footer-brand {
   margin: 0 0 0.75rem;
   font-family: var(--font-display);
-  font-size: 1.7rem;
+  font-size: var(--fs-h3);
   font-weight: 500;
 }
 
@@ -714,7 +773,7 @@ a:hover {
 
 .footer-title {
   margin: 0 0 0.8rem;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
 }
 
 .site-footer ul {
@@ -734,7 +793,7 @@ a:hover {
 .legal {
   margin: 2.5rem 0 0;
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .sr-only {
@@ -750,19 +809,12 @@ a:hover {
 }
 
 main > .section:first-of-type {
-  padding-top: clamp(1.35rem, 3vw, 2.15rem);
+  padding-top: var(--page-top);
 }
 
-main > .page-start.section:first-of-type {
-  padding-top: clamp(0.85rem, 2vw, 1.25rem);
-}
-
-.page-start .lead-block > .deck:first-of-type,
-.page-start .section-inner > .deck:first-of-type {
-  margin-top: 0;
-}
-
-.page-start .watch-grid {
+main > .section:first-of-type .section-inner > .deck:first-of-type,
+main > .section:first-of-type .lead-block > .deck:first-of-type,
+main > .section:first-of-type .watch-grid {
   margin-top: 0;
 }
 
@@ -825,7 +877,7 @@ main > .sponsors-intro.section:first-of-type {
 
 .meet-copy h2 {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: var(--fs-h2);
   font-weight: 500;
 }
 
@@ -876,7 +928,7 @@ main > .sponsors-intro.section:first-of-type {
 .deck {
   max-width: var(--measure);
   margin: 1rem auto 0;
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
 }
 
 .edit-note {
@@ -885,7 +937,7 @@ main > .sponsors-intro.section:first-of-type {
   padding-left: 1rem;
   border-left: var(--rule);
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .feature-media {
@@ -913,13 +965,13 @@ main > .sponsors-intro.section:first-of-type {
 .prose h2,
 .block h2 {
   margin: 2.25rem 0 0.75rem;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-size: var(--fs-h2);
 }
 
 .prose h3 {
   margin: 1.5rem 0 0.4rem;
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -949,7 +1001,7 @@ main > .sponsors-intro.section:first-of-type {
 .price {
   margin: 0.4rem 0;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 6vw, 4.4rem);
+  font-size: var(--fs-h1);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 0.95;
@@ -957,7 +1009,7 @@ main > .sponsors-intro.section:first-of-type {
 
 .price span {
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -975,7 +1027,7 @@ main > .sponsors-intro.section:first-of-type {
 
 .curriculum h3 {
   margin: 0 0 0.4rem;
-  font-size: 1.7rem;
+  font-size: var(--fs-h3);
 }
 
 .curriculum ol li + li {
@@ -990,7 +1042,7 @@ main > .sponsors-intro.section:first-of-type {
 .faq summary {
   cursor: pointer;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-h3);
   font-weight: 500;
 }
 
@@ -1004,7 +1056,7 @@ main > .sponsors-intro.section:first-of-type {
   padding-top: 1.5rem;
   border-top: var(--rule);
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .disclaimer p + p {
@@ -1015,7 +1067,7 @@ main > .sponsors-intro.section:first-of-type {
   border-bottom: var(--rule);
   padding: 0.7rem var(--space-5);
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
   text-align: center;
 }
 
@@ -1024,7 +1076,7 @@ main > .sponsors-intro.section:first-of-type {
   flex-wrap: wrap;
   gap: 0.5rem 1.2rem;
   margin: 1.5rem 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -1036,7 +1088,7 @@ main > .sponsors-intro.section:first-of-type {
 
 .lesson h2 {
   margin: 0 0 0.8rem;
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-size: var(--fs-h2);
 }
 
 .quiz-q {
@@ -1048,7 +1100,7 @@ main > .sponsors-intro.section:first-of-type {
 .quiz-q legend {
   padding: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-h3);
   font-weight: 500;
 }
 
@@ -1216,7 +1268,7 @@ stripe-buy-button {
 .shop-form label {
   display: block;
   margin-top: 1rem;
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .shop-form input,
@@ -1268,13 +1320,13 @@ stripe-buy-button {
 .price-note {
   margin: 0.4rem 0 0;
   color: var(--color-ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .link-column {
   width: min(100% - 2rem, 28rem);
   margin: 0 auto 4.5rem;
-  padding-top: clamp(0.85rem, 2vw, 1.25rem);
+  padding-top: var(--page-top);
 }
 
 .link-column > .link-group:first-of-type {
@@ -1285,13 +1337,13 @@ stripe-buy-button {
   display: block;
   width: 92px;
   height: 92px;
-  margin: 1.35rem auto 0.85rem;
+  margin: 0 auto 0.85rem;
 }
 
 .link-group {
   margin: 1.75rem 0 0.75rem;
   color: var(--color-ink-soft);
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -1388,10 +1440,6 @@ stripe-buy-button {
 }
 
 @media (max-width: 400px) {
-  .hero h1 {
-    font-size: 2.35rem;
-  }
-
   .hero-actions,
   .cluster {
     flex-direction: column;
@@ -1409,7 +1457,9 @@ stripe-buy-button {
   }
 
   .live-dot,
-  .market-price.is-flash {
+  .market-price.is-flash,
+  .header-live,
+  .live-pip {
     animation: none;
   }
 }
@@ -1417,6 +1467,32 @@ stripe-buy-button {
 @media (prefers-reduced-motion: no-preference) {
   .live-dot {
     animation: live-pulse 1.8s ease-in-out infinite;
+  }
+
+  .header-live {
+    animation: live-glow 2.4s ease-in-out infinite;
+  }
+
+  .live-pip {
+    animation: live-pip-glow 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes live-glow {
+  0%, 100% {
+    text-shadow: 0 0 4px rgba(141, 44, 58, 0.14);
+  }
+  50% {
+    text-shadow: 0 0 12px rgba(141, 44, 58, 0.42);
+  }
+}
+
+@keyframes live-pip-glow {
+  0%, 100% {
+    box-shadow: 0 0 4px 0 rgba(141, 44, 58, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 10px 2px rgba(141, 44, 58, 0.48);
   }
 }
 
@@ -1428,7 +1504,7 @@ stripe-buy-button {
 
 .markets-group {
   margin: 2rem 0 1rem;
-  font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  font-size: var(--fs-h2);
   font-weight: 500;
   text-align: center;
 }
@@ -1458,7 +1534,7 @@ stripe-buy-button {
 .market-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-h3);
   font-weight: 500;
 }
 
@@ -1468,9 +1544,9 @@ stripe-buy-button {
   margin: 0.35rem 0 0;
   color: var(--color-ink-soft);
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   font-weight: 500;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -1484,7 +1560,7 @@ stripe-buy-button {
 .market-price {
   margin: 0.55rem 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 2.5vw, 2.15rem);
+  font-size: var(--fs-h3);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   line-height: 1.1;
@@ -1493,7 +1569,7 @@ stripe-buy-button {
 .market-price.is-unavailable {
   margin-top: 0.8rem;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -1503,7 +1579,7 @@ stripe-buy-button {
 .market-change {
   margin: 0.4rem 0 0;
   font-variant-numeric: tabular-nums;
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
 }
 
 .market-change.is-up,
@@ -1535,7 +1611,7 @@ stripe-buy-button {
   max-width: 38rem;
   margin: 2rem auto 0;
   text-align: center;
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .watch-strip {
@@ -1560,7 +1636,7 @@ stripe-buy-button {
 }
 
 .watch-strip-head h2 {
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-size: var(--fs-h2);
   font-weight: 500;
 }
 
@@ -1639,14 +1715,14 @@ stripe-buy-button {
 .watch-name {
   margin: 0.85rem 0 0;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-size: var(--fs-h3);
   font-weight: 500;
   line-height: 1.25;
 }
 
 .watch-out {
   margin: 0.55rem 0 0;
-  font-size: var(--text-xs);
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
@@ -1683,13 +1759,13 @@ stripe-buy-button {
 }
 
 .join-page {
-  padding: clamp(1.5rem, 4vw, 2.75rem) 0 clamp(3rem, 6vw, 4.5rem);
+  padding: var(--page-top) 0 clamp(3rem, 6vw, 4.5rem);
   text-align: center;
 }
 
 .join-page h1 {
   margin: 0.85rem 0 0;
-  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-size: var(--fs-h1);
   font-weight: 500;
 }
 
@@ -1707,7 +1783,7 @@ stripe-buy-button {
 .join-form label {
   display: block;
   margin-top: 1rem;
-  font-size: var(--text-sm);
+  font-size: var(--fs-small);
 }
 
 .join-form input {
@@ -1746,7 +1822,7 @@ stripe-buy-button {
 
 .join-band h2 {
   margin: 0;
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-size: var(--fs-h2);
 }
 
 .join-band p {
