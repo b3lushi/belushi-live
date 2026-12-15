@@ -1941,10 +1941,13 @@ stripe-buy-button {
 
 .shop-card img,
 .product-photo {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   object-fit: contain;
-  background: #FBF9F4;
+  background: #FFFFFF;
+  border: 1px solid #E8E3D8;
+  box-sizing: border-box;
 }
 
 .shop-card h2 {
