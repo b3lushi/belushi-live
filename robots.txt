@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /bootcamp/course/
+
+Sitemap: https://belushi.live/sitemap.xml

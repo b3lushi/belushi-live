@@ -1,0 +1,51 @@
+/* Belushi.live theme tokens.
+   Restyle the site by editing this file only.
+   Headlines use Playfair Display. Navigation, labels, and body use Montserrat.
+   Both families are self-hosted (SIL Open Font License) from css/fonts.css. */
+
+:root {
+  --font-display: "Playfair Display", "Iowan Old Style", Palatino, Georgia, serif;
+  --font-sans: Montserrat, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --color-bg: #f3f0ea;
+  --color-surface: #fbfaf7;
+  --color-ink: #1a1c1f;
+  --color-ink-soft: #4a463f;
+  --color-line: #ddd6cb;
+  --color-inverse: #14171c;
+  --color-inverse-text: #f4f1eb;
+  --color-inverse-soft: #d5cec3;
+  --color-accent: #8d2c3a;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --page: 72rem;
+  --measure: 40rem;
+  --header-side: 5.5rem;
+
+  --text-xs: 0.68rem;
+  --text-sm: 0.875rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+
+  --tracking-label: 0.18em;
+  --tracking-wordmark: 0.22em;
+
+  --line-height-body: 1.65;
+  --line-height-display: 0.92;
+
+  --rule: 1px solid var(--color-line);
+  --radius: 0;
+  --shadow: none;
+
+  --thumb-ratio: 16 / 9;
+  --header-z: 30;
+}
