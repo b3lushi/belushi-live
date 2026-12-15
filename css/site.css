@@ -219,15 +219,25 @@ a:hover {
 }
 
 .ticker {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.35rem;
+  overflow: hidden;
   border-top: var(--rule);
-  padding: 0.45rem var(--space-4) 0.55rem;
+  padding: 0.5rem 0;
   color: var(--color-ink-soft);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
+}
+
+.ticker-track {
+  display: flex;
+  gap: 1.6rem;
+  width: max-content;
+  padding-left: 1.6rem;
+  animation: ticker-marquee 48s linear infinite;
+}
+
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
 }
 
 .tick {
@@ -914,12 +924,26 @@ a:hover {
   }
 }
 
+@keyframes ticker-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .live-dot {
+    animation: none;
+  }
+
+  .ticker {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ticker-track {
     animation: none;
   }
 }

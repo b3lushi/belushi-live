@@ -3,14 +3,53 @@
     {
       "id": "fireside-lounge",
       "name": "Fireside Lounge",
-      "thumbnail": "",
-      "episodes": []
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/bb/s8/1/C/x/l/m/CxlmB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+      "episodes": [
+        {
+          "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT",
+          "url": "https://rumble.com/v7jlgik-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/bb/s8/1/C/x/l/m/CxlmB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+          "meta": "Dec 8, 2026 · 1:54:22 · Rumble",
+          "latest": true,
+          "seq": 30
+        },
+        {
+          "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT",
+          "url": "https://rumble.com/v7i5n0g-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/10/s8/1/a/h/9/c/ah9cB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+          "meta": "Nov 10, 2026 · 2:05:39 · Rumble",
+          "seq": 14
+        },
+        {
+          "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6pm EDT",
+          "url": "https://rumble.com/v7gt3v8-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/8b/s8/1/u/t/u/6/utu6A.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+          "meta": "Oct 13, 2026 · 2:18:57 · Rumble",
+          "seq": 12
+        }
+      ]
     },
     {
       "id": "off-the-rails",
       "name": "Off the Rails",
-      "thumbnail": "",
-      "episodes": []
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/e4/s8/1/k/y/F/k/kyFkB.qR4e-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
+      "episodes": [
+        {
+          "title": "OFF THE RAILS LIVE! PANEL SHOW: TN, Duppy & Belushi | 8PM EDT",
+          "url": "https://rumble.com/v7jbz7u-off-the-rails-live-panel-show-tn-duppy-and-belushi-8pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/e4/s8/1/k/y/F/k/kyFkB.qR4e-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
+          "meta": "Dec 3 · 2:34:47 · Rumble",
+          "latest": true,
+          "seq": 20
+        },
+        {
+          "title": "OFF THE RAILS LIVE! PANEL SHOW: TN, Duppy & Belushi | 8PM EDT",
+          "url": "https://rumble.com/v7ilakw-off-the-rails-live-panel-show-tn-duppy-and-belushi-8pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/2d/s8/1/q/B/V/f/qBVfB.qR4e.1-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
+          "meta": "Nov 19 · 2:53:42 · Rumble",
+          "seq": 16
+        }
+      ]
     },
     {
       "id": "open-lines",
@@ -21,7 +60,9 @@
           "title": "OPEN LINES LIVE! CALL-IN SHOW: Joe Rambo, Spaceshot76, Belushi. 7pm EST",
           "url": "https://rumble.com/v7a8ykc-open-lines-live-call-in-show-joe-rambo-spaceshot76-belushi.-7pm-est.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/65/s8/1/8/B/s/q/8BsqA.qR4e-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
-          "meta": "3:27:17 · Rumble"
+          "meta": "May 22 · 3:27:17 · Rumble",
+          "latest": true,
+          "seq": 10
         }
       ]
     },
@@ -34,7 +75,16 @@
           "title": "SATURDAY GRAB BAG LIVE! 5PM EST",
           "url": "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
-          "meta": "2:02:45 · Rumble"
+          "meta": "Dec 12, 2026 · 2:02:45 · Rumble",
+          "latest": true,
+          "seq": 40
+        },
+        {
+          "title": "SATURDAY GRAB BAG LIVE! 5PM EST",
+          "url": "https://rumble.com/v7hc7h6-saturday-grab-bag-live-5pm-est.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/d7/s8/1/A/3/T/9/A3T9A.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+          "meta": "Oct 24 · 2:12:37 · Rumble",
+          "seq": 13
         }
       ]
     }
