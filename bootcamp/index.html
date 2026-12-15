@@ -4,11 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crypto Bootcamp — Belushi.live</title>
-  <meta name="description" content="Crypto Bootcamp on Belushi.live: $300 for the full first course and one 60-minute session with Belushi, then $17 a month.">
+  <meta name="description" content="Crypto Bootcamp on Belushi.live: $500 once for the full course and one 60-minute live session with Belushi.">
   <link rel="canonical" href="https://belushi.live/bootcamp/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/site.css">
+  <script async src="https://js.stripe.com/v3/buy-button.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": "Crypto Bootcamp",
+    "description": "The full first course and one 60-minute live session with Belushi.",
+    "provider": {
+      "@type": "Organization",
+      "name": "Belushi.live",
+      "url": "https://belushi.live/"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "500",
+      "priceCurrency": "USD",
+      "url": "https://belushi.live/bootcamp/enroll/"
+    }
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -24,7 +44,7 @@
       </div>
     </div>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
-      <a href="/">Home</a><a href="/shows/">Shows</a><a href="/bootcamp/" aria-current="page">Crypto Bootcamp</a><a href="/sponsors/">Sponsors</a><a href="/links/">Links</a>
+      <a href="/">Home</a><a href="/shows/">Shows</a><a href="/frens/">Frens</a><a href="/shop/">Shop</a><a href="/bootcamp/" aria-current="page">Crypto Bootcamp</a><a href="/sponsors/">Sponsors</a><a href="/links/">Links</a>
     </nav>
     <div class="ticker" id="ticker" hidden></div>
   </header>
@@ -35,9 +55,9 @@
       <div class="hero-inner">
         <p class="eyebrow eyebrow-inverse">Crypto Bootcamp</p>
         <h1>A beginner course, taught live.</h1>
-        <p class="lede">$300 once for the full first course and one 60-minute Zoom session with Belushi. Then $17 a month for a new beginner module.</p>
+        <p class="lede">$500 once. The price includes the full course and one 60-minute live session with Belushi.</p>
         <div class="hero-actions">
-          <a class="btn btn-light" href="https://donate.stripe.com/5kA4ike6l5zO1Y46oo" target="_blank" rel="noopener noreferrer">Enroll — $300</a>
+          <a class="btn btn-light" href="/bootcamp/enroll/">Enroll — $500</a>
           <a class="btn btn-line-light" href="#pricing">See pricing</a>
         </div>
       </div>
@@ -47,20 +67,23 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Pricing</p>
-            <h2>Two parts</h2>
+            <h2>One price</h2>
           </div>
         </div>
-        <div class="price-grid">
+        <div class="price-grid price-grid--one">
           <div class="price-col">
-            <p class="card-kicker">First course</p>
-            <p class="price">$300 <span>once</span></p>
-            <p>The full first course and one 60-minute live Zoom Q&A and troubleshooting session with Belushi.</p>
-            <div class="cluster"><a class="btn btn-ink" href="https://donate.stripe.com/5kA4ike6l5zO1Y46oo" target="_blank" rel="noopener noreferrer">Enroll — $300</a></div>
-          </div>
-          <div class="price-col">
-            <p class="card-kicker">Membership</p>
-            <p class="price">$17 <span>a month</span></p>
-            <p>A new beginner-friendly module each month. This is separate from the $300 course. Graham confirms membership after you join. There is not a second checkout link on this page.</p>
+            <p class="card-kicker">Crypto Bootcamp</p>
+            <p class="price">$500 <span>once</span></p>
+            <ul class="offer-list">
+              <li>The full first course, three stages</li>
+              <li>One 60-minute live session with Belushi</li>
+            </ul>
+            <div class="stripe-slot">
+              <stripe-buy-button buy-button-id="buy_btn_1UmnkOAnEGoKPlqWat6zTOcl" publishable-key="pk_live_51J2u0mAnEGoKPlqWMPD8F2qKq8tvtFDgxD4H90VZyVGXU5OOBAlRMR09rd51uztz8XDIYMPI8WcvNYM3sdXbHfk100q9H7b3an"></stripe-buy-button>
+              <p class="enroll-fallback" data-enroll-fallback hidden><a class="btn btn-ink" href="/bootcamp/enroll/">Enroll for $500</a></p>
+              <noscript><p><a class="btn btn-ink" href="/bootcamp/enroll/">Enroll for $500</a></p></noscript>
+            </div>
+            <p class="price-note"><a href="/bootcamp/book/">Already enrolled? Book your session</a></p>
           </div>
         </div>
       </div>
@@ -87,12 +110,25 @@
             <h2>FAQ</h2>
           </div>
         </div>
-        <details class="faq"><summary>What does the $300 include?</summary><p>The full first course — three stages — and one 60-minute live Zoom Q&amp;A and troubleshooting session with Belushi.</p></details><details class="faq"><summary>What is the $17 a month?</summary><p>A membership with a new beginner-friendly module each month. It is separate from the $300 course. The enroll button is the $300 checkout Graham published.</p></details><details class="faq"><summary>Is this financial advice?</summary><p>No. The disclaimer on this page is the rule. Nothing here is financial, investment, tax, or legal advice. Crypto prices move, and you can lose what you put in.</p></details><details class="faq"><summary>How do I enroll?</summary><p>Use the enroll button. It opens the Stripe page at donate.stripe.com/5kA4ike6l5zO1Y46oo.</p></details><details class="faq"><summary>When do I get the course and the Zoom session?</summary><p>Graham follows up after you enroll with access and how to book the 60-minute session. The course does not unlock by itself from this website.</p></details><details class="faq"><summary>Do I have to use a referral link or code?</summary><p>No. If you use Graham’s SoFi link or Kraken code, he may receive a referral reward. That does not change the price you pay. Bonuses are set by those companies and can change.</p></details><details class="faq"><summary>Who is the course for?</summary><p>Beginners who want a careful first setup. The path uses SoFi and Kraken, and availability depends on where you live. Confirm the current terms in those apps before you open an account.</p></details>
+        <details class="faq"><summary>What does the $500 include?</summary><p>The full first course — three stages — and one 60-minute live session with Belushi.</p></details><details class="faq"><summary>Is this financial advice?</summary><p>No. The disclaimer on this page is the rule. Nothing here is financial, investment, tax, or legal advice. Crypto prices move, and you can lose what you put in.</p></details><details class="faq"><summary>How do I enroll?</summary><p>Use Enroll. Checkout is $500 once. If the payment button does not load, the Enroll for $500 link still opens checkout.</p></details><details class="faq"><summary>When do I get the course and the session?</summary><p>After payment, <a href="/bootcamp/book/">book the included session</a>. Graham emails course access, then emails to confirm the time. The course pages do not unlock by themselves from this website.</p></details><details class="faq"><summary>Do I have to use a referral link or code?</summary><p>No. If you use Graham’s SoFi link or Kraken code, he may receive a referral reward. That does not change the price you pay. Bonuses are set by those companies and can change.</p></details><details class="faq"><summary>Who is the course for?</summary><p>Beginners who want a careful first setup. The path uses SoFi and Kraken, and availability depends on where you live. Confirm the current terms in those apps before you open an account.</p></details>
         <div class="disclaimer">
   <h2>Disclaimer and disclosure</h2>
   <p>Educational content only. Nothing in the Crypto Bootcamp is financial, investment, tax, or legal advice, and Graham (Belushi) is not acting as your financial adviser. Crypto prices are volatile and you can lose some or all of what you put in, so only use money you can afford to lose. Crypto held on an exchange is not FDIC-insured; the FDIC coverage SoFi cites applies to cash deposits at SoFi Bank, N.A., within limits. Rates, bonuses, fees, limits, and state availability change; always confirm current terms in the SoFi and Kraken apps and websites.</p>
   <p>Referral disclosure: Graham may receive a referral reward or other compensation if you open a SoFi or Kraken account through his referral link or code (SoFi link: [Graham’s SoFi referral link — TODO: paste the URL]; Kraken code: gk473257). That is a material connection. It does not change the price you pay, and you are never required to use it. Bonuses are set and paid by SoFi and Kraken, are not guaranteed, and can change or end at any time; check each company’s current official terms.</p>
 </div>
+      </div>
+    </section>
+    <section class="band" aria-labelledby="enroll-heading">
+      <div class="band-inner">
+        <p class="eyebrow eyebrow-inverse">Checkout</p>
+        <h2 id="enroll-heading">Enroll for $500</h2>
+        <p>One payment. The course and one 60-minute live session with Belushi are included. After you pay, book the session.</p>
+        <div class="stripe-slot">
+          <stripe-buy-button buy-button-id="buy_btn_1UmnkOAnEGoKPlqWat6zTOcl" publishable-key="pk_live_51J2u0mAnEGoKPlqWMPD8F2qKq8tvtFDgxD4H90VZyVGXU5OOBAlRMR09rd51uztz8XDIYMPI8WcvNYM3sdXbHfk100q9H7b3an"></stripe-buy-button>
+          <p class="enroll-fallback" data-enroll-fallback hidden><a class="btn btn-light" href="/bootcamp/enroll/">Enroll for $500</a></p>
+          <noscript><p><a class="btn btn-light" href="/bootcamp/enroll/">Enroll for $500</a></p></noscript>
+        </div>
+        <p><a href="/bootcamp/book/">Already enrolled? Book your session</a></p>
       </div>
     </section>
     
@@ -122,6 +158,22 @@
     </div>
   </footer>
   <script src="/js/site.js"></script>
+  <script>
+    (function () {
+      var nodes = document.querySelectorAll("[data-enroll-fallback]");
+      function show() {
+        nodes.forEach(function (el) { el.hidden = false; });
+      }
+      if (!window.customElements || !customElements.whenDefined) {
+        show();
+        return;
+      }
+      var timer = window.setTimeout(show, 4000);
+      customElements.whenDefined("stripe-buy-button").then(function () {
+        window.clearTimeout(timer);
+      }).catch(show);
+    })();
+  </script>
   
 </body>
 </html>

@@ -1,4 +1,33 @@
 {
   "timezone": "America/New_York",
-  "slots": []
+  "slots": [
+    {
+      "day": "tuesday",
+      "start": "18:00",
+      "end": "20:00",
+      "show": "Fireside Lounge",
+      "rumbleUrl": "https://rumble.com/c/Belushi"
+    },
+    {
+      "day": "thursday",
+      "start": "20:00",
+      "end": "23:00",
+      "show": "Off the Rails",
+      "rumbleUrl": "https://rumble.com/c/Belushi"
+    },
+    {
+      "day": "friday",
+      "start": "19:00",
+      "end": "23:00",
+      "show": "Open Lines",
+      "rumbleUrl": "https://rumble.com/c/Belushi"
+    },
+    {
+      "day": "saturday",
+      "start": "17:00",
+      "end": "19:30",
+      "show": "Saturday Grab Bag",
+      "rumbleUrl": "https://rumble.com/c/Belushi"
+    }
+  ]
 }

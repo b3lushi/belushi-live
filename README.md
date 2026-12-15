@@ -2,7 +2,7 @@
 
 Static site for [belushi.live](https://belushi.live). There is no build step and no bundler. Do not add one.
 
-`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes` only; every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
+`wrangler.jsonc` deploys this repository with `npx wrangler deploy` and no npm build. The `name` must stay `belushi-live`, matching the Worker. Static files stay at the repository root. `worker/quotes.js` answers `GET /api/quotes`, `GET /api/featured`, the shop and booking posts, and the `/bootcamp/enroll/` redirect. A cron trigger refreshes the featured show every 10 minutes. Every other path is a static file. `.assetsignore` keeps git metadata, this README, the Wrangler file, and the worker source out of the public upload. `_headers` is still applied.
 
 Colors, type, and spacing live in [`css/theme.css`](css/theme.css). Playfair Display and Montserrat are self-hosted under `fonts/` (SIL Open Font License; see the OFL files in that folder).
 
@@ -35,7 +35,30 @@ To hide the banner even during a scheduled slot, set `forceOff` to `true`.
 }
 ```
 
-The committed file has an empty `slots` array, so nothing is marked live until you add a slot or flip `isLive`. Only add a slot for a window when the show really is on.
+The committed slots are the recurring windows used when Rumble does not list a live or upcoming video: Fireside Lounge Tuesday 6:00–8:00pm, Off the Rails Thursday 8:00–11:00pm, Open Lines Friday 7:00–11:00pm, Saturday Grab Bag Saturday 5:00–7:30pm, all in `America/New_York`. Days come from recent episode dates (Open Lines is Friday because the 22 May 2026 episode fell on a Friday; the newer upload has no date on the page). End times follow the length of recent episodes. `forceOff: true` in `data/live.json` hides the banner and stops the hero from calling one of these windows live.
+
+## How to feature a video
+
+The homepage hero picks a Rumble video in this order: a pin in `data/featured.json`, a show that is live, the next scheduled show, then the newest episode in `data/catalog.json`.
+
+To pin a video, edit [`data/featured.json`](data/featured.json) on GitHub:
+
+1. Open [data/featured.json](https://github.com/b3lushi/belushi-live/blob/main/data/featured.json).
+2. Click the pencil icon.
+3. Paste the Rumble video URL into `url`. `label` is optional (`LIVE NOW`, `TONIGHT`). `until` is optional, an ISO time after which the pin is ignored.
+4. Click **Commit changes**. Cloudflare deploys that commit on its own.
+
+```json
+{
+  "url": "https://rumble.com/v7jxbaq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+  "label": "TONIGHT",
+  "until": "2026-12-16T23:00:00-05:00"
+}
+```
+
+Leave `url` as `""` for automatic mode. The Worker reads the title and thumbnail from Rumble’s oEmbed endpoint, caches the result for about three minutes, and a cron job refreshes it every 10 minutes. Channel pages are only a best-effort check. If Rumble blocks them, the schedule and the episode list are the fallback.
+
+`data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. That also makes the hero say LIVE NOW when `featured.json` has no URL. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded.
 
 ## Price ticker
 
@@ -53,7 +76,19 @@ SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026). The
 ]
 ```
 
-Until that binding exists, both endpoints still return success and write the submission to the Worker logs. Nothing on the shop page takes a card payment.
+Until that binding exists, the endpoints still return success and write the submission to the Worker logs. Nothing on the shop page takes a card payment. `POST /api/booking` uses the same `SHOP_KV` binding.
+
+## Crypto Bootcamp
+
+The public price is $500 once. That includes the full first course and one 60-minute live session with Belushi.
+
+Enroll buttons on the rest of the site go to `/bootcamp/enroll/`, which redirects to `https://buy.stripe.com/00waEW5QceXC8ccbuyaMU02`. The sales page also embeds Stripe’s Buy Button. If that script does not load, “Enroll for $500” still links to `/bootcamp/enroll/`.
+
+In the Stripe Payment Link dashboard, set the after-payment redirect to:
+
+`https://belushi.live/bootcamp/book/?paid=1`
+
+`/bootcamp/book/` is noindex. The form posts to `POST /api/booking`. To replace the form with a calendar later, set `data-booking-url` on `#booking` in `bootcamp/book/index.html` to an `https://` calendar link. The page then shows “Pick a time” instead of the form.
 
 ## Thumbnails and episodes
 
@@ -83,5 +118,4 @@ Quizzes score in the browser: 6 of 7 to pass, a reshuffled order on retake, and 
 - Paste the SoFi referral link. It was not on the Rumble channel About page or the episode descriptions checked in December 2026. It is still marked TODO on the public disclosure and in Stage 1, lesson 1.3.
 - After Blooms is already `https://afterblooms.com/` with code BELUSHI, which matches the link written on recent Rumble descriptions.
 - Merch stays on Rise Intl (`https://riseattireusa.com/intl/belushi/`) from allmylinks. A merch store URL was not in the Rumble About text or the episode descriptions checked.
-- Add a booking link for the 60-minute Zoom session. None was found on Rumble. Quiz pages mention the session and mark the missing URL.
-- Confirm the enroll button should stay on `https://donate.stripe.com/5kA4ike6l5zO1Y46oo`.
+- Paste a calendar URL into `data-booking-url` on `/bootcamp/book/` when a scheduling tool is ready. Until then the page collects three preferred times.

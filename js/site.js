@@ -44,6 +44,45 @@
 
   bindThumbErrors();
   applyCatalog();
+  loadFeatured();
+
+  function loadFeatured() {
+    var link = document.getElementById("feature-hero");
+    if (!link) return;
+    fetch("/api/featured", { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("featured");
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.url || !data.title) return;
+      link.href = data.url;
+      var label = document.getElementById("feature-label");
+      var title = document.getElementById("feature-title");
+      var when = document.getElementById("feature-when");
+      var img = document.getElementById("feature-img");
+      if (label) label.textContent = data.label || "LATEST";
+      if (title) title.textContent = data.title;
+      if (img && /^https:\/\//.test(data.thumbnail || "")) img.src = data.thumbnail;
+      if (when) when.textContent = data.status === "upcoming" && data.startsAt ? formatFeatureTime(data.startsAt) : "";
+    }).catch(function () {});
+  }
+
+  function formatFeatureTime(iso) {
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) return "";
+    var local = new Intl.DateTimeFormat(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(date);
+    var ct = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Chicago",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(date);
+    return local + " · " + ct + " CT";
+  }
 
   function loadLive(el) {
     Promise.all([

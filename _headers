@@ -7,3 +7,6 @@
 
 /bootcamp/course/*
   X-Robots-Tag: noindex, nofollow
+
+/bootcamp/book/*
+  X-Robots-Tag: noindex
