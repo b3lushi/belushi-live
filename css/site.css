@@ -1568,3 +1568,76 @@ stripe-buy-button {
 .market-price.is-flash {
   animation: price-flash 0.7s ease;
 }
+
+.join-page {
+  padding: clamp(1.5rem, 4vw, 2.75rem) 0 clamp(3rem, 6vw, 4.5rem);
+  text-align: center;
+}
+
+.join-page h1 {
+  margin: 0.85rem 0 0;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 500;
+}
+
+.join-lead {
+  max-width: 34rem;
+  margin: 0.85rem auto 0;
+}
+
+.join-form {
+  max-width: 26rem;
+  margin: 1.5rem auto 0;
+  text-align: left;
+}
+
+.join-form label {
+  display: block;
+  margin-top: 1rem;
+  font-size: var(--text-sm);
+}
+
+.join-form input {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--charcoal-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.join-form .btn {
+  width: 100%;
+  margin-top: 1.25rem;
+  background: #2b2b2b;
+  color: #f5f1e8;
+}
+
+.join-status {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.join-status.is-error {
+  color: #8d2c3a;
+}
+
+.join-band {
+  background: var(--charcoal);
+  color: var(--color-inverse-text);
+  text-align: center;
+  padding: clamp(1.75rem, 4vw, 2.6rem) var(--space-5);
+}
+
+.join-band h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+}
+
+.join-band p {
+  max-width: 34rem;
+  margin: 0.65rem auto 0;
+  color: var(--color-inverse-soft);
+}

@@ -3,6 +3,7 @@ import liveData from "../data/live.json";
 import scheduleData from "../data/schedule.json";
 import catalogData from "../data/catalog.json";
 import siteData from "../data/site.json";
+import { handleSubscribe } from "./subscribe.js";
 
 var QUOTES = [
   ["SPCX", "SPCX"],
@@ -62,6 +63,12 @@ export default {
     }
     if ((url.pathname === "/api/order" || url.pathname === "/api/waitlist" || url.pathname === "/api/booking") && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors() });
+    }
+    if (url.pathname === "/api/subscribe") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors() });
+      }
+      return handleSubscribe(request, env);
     }
     if (url.pathname === "/api/markets") {
       if (request.method === "OPTIONS") {
