@@ -649,6 +649,19 @@ var skippedBody = await skipped.json();
 assert.equal(skippedBody.ok, false);
 assert.equal(skippedBody.sent.length, 0);
 assert.ok(skippedBody.error.includes("No tracking"));
+var auto = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
+  method: "POST",
+  headers: { "x-admin-token": "secret-token", "content-type": "application/json" },
+  body: JSON.stringify({ type: "support-autoreply", to: "owner-preview@example.com", subject: "Where is my order", text: "I need the order status" })
+}), env);
+var autoBody = await auto.json();
+assert.equal(auto.status, 200);
+assert.equal(autoBody.topic, "order-status");
+assert.deepEqual(autoBody.sent, ["support-autoreply"]);
+assert.equal(mail[mail.length - 1].to, "owner-preview@example.com");
+assert.ok(mail[mail.length - 1].raw.includes("orders@belushi.live"));
+assert.ok(mail[mail.length - 1].raw.includes("Auto-Submitted: auto-replied"));
+assert.equal(mail[mail.length - 1].raw.toLowerCase().includes("printful"), false);
 var pushingSend = env.ORDER_MAIL.send;
 env.ORDER_MAIL = { send: async function () { throw new Error("routing off sk_live_SECRETVALUE"); } };
 var mailLogs = [];

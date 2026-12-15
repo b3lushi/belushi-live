@@ -4,6 +4,7 @@ import scheduleData from "../data/schedule.json";
 import catalogData from "../data/catalog.json";
 import siteData from "../data/site.json";
 import { handleSubscribe } from "./subscribe.js";
+import { handleInboundEmail } from "./support-reply.js";
 import { heroShowsResponse, refreshHeroShows } from "./hero.js";
 import {
   handleCheckout,
@@ -43,6 +44,9 @@ var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];
 var FEATURED_CACHE = "https://belushi.live/api/featured";
 
 export default {
+  async email(message, env, ctx) {
+    await handleInboundEmail(message, env, ctx);
+  },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(Promise.all([refreshFeatured(env), refreshHeroShows(), retryFailedOrders(env, undefined, ctx)]));
   },
