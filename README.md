@@ -132,7 +132,7 @@ Quizzes score in the browser: 6 of 7 to pass, a reshuffled order on retake, and 
 
 ## Mailing list
 
-`/join/` posts to `POST /api/subscribe`. Setup, the Kit form, the welcome email, and the Worker secrets are in [`docs/MAILING-LIST.md`](docs/MAILING-LIST.md). Until `KIT_API_KEY` and `KIT_FORM_ID` exist, the page says signups open soon.
+`/join/` posts to `POST /api/subscribe` and stores each signup in the D1 database `belushi-live-subscribers`. Kit confirmation is optional. Setup is in [`docs/MAILING-LIST.md`](docs/MAILING-LIST.md).
 
 ## TODOs for Graham
 

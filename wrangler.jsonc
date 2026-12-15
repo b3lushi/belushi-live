@@ -5,6 +5,13 @@
   "vars": {
     "BOOTCAMP_ENABLED": "false"
   },
+  "d1_databases": [
+    {
+      "binding": "SUBSCRIBERS_DB",
+      "database_name": "belushi-live-subscribers",
+      "migrations_dir": "migrations"
+    }
+  ],
   "triggers": {
     "crons": ["*/10 * * * *"]
   },

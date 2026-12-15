@@ -225,7 +225,7 @@ async function handleOrder(request, env) {
   var email = clean(data.email, 160);
   var size = clean(data.size, 8);
   var quantity = Number(data.quantity);
-  var country = clean(data.country, 80);
+  var state = clean(data.state, 80);
   var notes = clean(data.notes, 1000);
   if (!name || !isEmail(email) || SIZES.indexOf(size) === -1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
     return json({ ok: false, error: "Check your name, email, size, and quantity." }, 400);
@@ -235,7 +235,7 @@ async function handleOrder(request, env) {
     email: email,
     size: size,
     quantity: quantity,
-    country: country,
+    state: state,
     notes: notes,
     at: new Date().toISOString()
   });

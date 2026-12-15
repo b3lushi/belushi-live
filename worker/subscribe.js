@@ -62,30 +62,99 @@ export async function subscribeToKit(env, record, fetchImpl) {
   return { ok: true, status: 200 };
 }
 
+var schemaReady = null;
+
+export function resetSubscriberSchema() {
+  schemaReady = null;
+}
+
 export async function handleSubscribe(request, env, fetchImpl) {
   if (request.method === "GET") {
-    if (!configured(env)) return json({ ok: false, reason: "not_configured" }, 503);
-    return json({ ok: true });
+    return json({ ok: true, kit: configured(env) });
   }
   if (request.method !== "POST") {
     return json({ ok: false, error: "Send the signup as JSON." }, 405);
   }
-  if (!configured(env)) return json({ ok: false, reason: "not_configured" }, 503);
   var data = await readJson(request);
   var parsed = parseSubscribe(data);
   if (!parsed.ok) return json({ ok: false, error: parsed.error }, parsed.status);
-  if (parsed.honeypot) return json({ ok: true });
+  if (parsed.honeypot) return json({ ok: true, kit: false });
   if (tooManySignups(clientIp(request))) {
     return json({ ok: false, error: "Please wait a few minutes and try again." }, 429);
   }
-  var result = await subscribeToKit(env, parsed.record, fetchImpl);
-  if (!result.ok && result.reason === "not_configured") {
-    return json({ ok: false, reason: "not_configured" }, 503);
+  var db = await openSubscribers(env);
+  if (!db) return json({ ok: false, error: "Something went wrong. Please try again." }, 500);
+  var email = parsed.record.email.toLowerCase();
+  var kitStatus = "skipped";
+  if (configured(env)) {
+    var result = await subscribeToKit(env, parsed.record, fetchImpl);
+    kitStatus = result.ok ? "pending" : "error";
   }
-  if (!result.ok) {
-    return json({ ok: false, error: "Something went wrong. Please try again." }, result.status || 502);
+  var saved = await upsertSubscriber(db, {
+    email: email,
+    firstName: parsed.record.firstName,
+    screenName: parsed.record.screenName,
+    country: ipCountry(request),
+    kitStatus: kitStatus
+  });
+  if (!saved) return json({ ok: false, error: "Something went wrong. Please try again." }, 500);
+  return json({ ok: true, kit: kitStatus === "pending" });
+}
+
+async function openSubscribers(env) {
+  var db = env && env.SUBSCRIBERS_DB;
+  if (!db || typeof db.prepare !== "function") return null;
+  if (!schemaReady) {
+    schemaReady = db.prepare(
+      "CREATE TABLE IF NOT EXISTS subscribers (" +
+      "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+      "email TEXT NOT NULL UNIQUE, " +
+      "first_name TEXT NOT NULL, " +
+      "screen_name TEXT, " +
+      "created_at TEXT NOT NULL, " +
+      "source TEXT NOT NULL, " +
+      "ip_country TEXT, " +
+      "kit_status TEXT NOT NULL)"
+    ).run().catch(function (err) {
+      schemaReady = null;
+      throw err;
+    });
   }
-  return json({ ok: true });
+  try {
+    await schemaReady;
+  } catch (e) {
+    console.log(JSON.stringify({ subscribe: "schema" }));
+    return null;
+  }
+  return db;
+}
+
+async function upsertSubscriber(db, row) {
+  try {
+    await db.prepare(
+      "INSERT INTO subscribers (email, first_name, screen_name, created_at, source, ip_country, kit_status) " +
+      "VALUES (?, ?, ?, ?, 'join', ?, ?) " +
+      "ON CONFLICT(email) DO UPDATE SET " +
+      "first_name = excluded.first_name, " +
+      "screen_name = COALESCE(excluded.screen_name, subscribers.screen_name), " +
+      "ip_country = COALESCE(excluded.ip_country, subscribers.ip_country), " +
+      "kit_status = CASE " +
+      "WHEN excluded.kit_status = 'pending' THEN 'pending' " +
+      "WHEN subscribers.kit_status = 'pending' THEN 'pending' " +
+      "ELSE excluded.kit_status END"
+    ).bind(
+      row.email,
+      row.firstName,
+      row.screenName || null,
+      new Date().toISOString(),
+      row.country,
+      row.kitStatus
+    ).run();
+    return true;
+  } catch (e) {
+    console.log(JSON.stringify({ subscribe: "write" }));
+    return false;
+  }
 }
 
 function subscriberBody(record) {
@@ -127,6 +196,11 @@ function clientIp(request) {
   return request.headers.get("cf-connecting-ip") ||
     String(request.headers.get("x-forwarded-for") || "").split(",")[0].trim() ||
     "unknown";
+}
+
+function ipCountry(request) {
+  var code = String(request.headers.get("cf-ipcountry") || "").trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : null;
 }
 
 async function readJson(request) {
