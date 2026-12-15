@@ -852,6 +852,75 @@ main > .sponsors-intro.section:first-of-type {
   margin-top: calc(var(--page-top) * 0.4);
 }
 
+/* Sponsors index only. A wrapping flex row grows a short row up to 22rem,
+   so those cards are wider than the row above them. The intro also adds
+   its own inline padding inside the shared section inset, so the paragraph
+   and the cards do not share an edge. Phones stay one centered column.
+   Wider screens keep the centered grid, with every card the same width. */
+@media (max-width: 860px) {
+  .page-sponsors .sponsors-intro {
+    padding-inline: 0;
+  }
+
+  .page-sponsors .sponsors-intro .section-inner,
+  .page-sponsors .sponsors-intro + .section .section-inner {
+    width: min(100% - 2.5rem, 28rem);
+  }
+
+  .page-sponsors .brand-grid {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .page-sponsors .brand-grid > li {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .page-sponsors .brand-grid a {
+    width: 100%;
+  }
+
+  .page-sponsors .sponsor-logo {
+    overflow: hidden;
+  }
+
+  .page-sponsors .sponsor-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .page-sponsors .brand-name,
+  .page-sponsors .brand-meta,
+  .page-sponsors .deck {
+    overflow-wrap: break-word;
+  }
+}
+
+@media (min-width: 861px) {
+  .page-sponsors .brand-grid > li {
+    flex: 1 1 calc((100% - 2 * var(--page-top)) / 3);
+    width: calc((100% - 2 * var(--page-top)) / 3);
+    max-width: calc((100% - 2 * var(--page-top)) / 3);
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1180px) {
+  .page-sponsors .brand-grid > li {
+    flex: 1 1 calc((100% - 3 * var(--page-top)) / 4);
+    width: calc((100% - 3 * var(--page-top)) / 4);
+    max-width: calc((100% - 3 * var(--page-top)) / 4);
+  }
+}
+
 .lineup-label,
 .charcoal .lineup-label {
   display: block;
