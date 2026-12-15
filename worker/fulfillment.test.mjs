@@ -91,8 +91,11 @@ var address = {
 assert.equal(priceCents(39.99), 3999);
 assert.equal(priceCents(69.99), 6999);
 assert.equal(priceCents(29.99), 2999);
-assert.equal(findVariant("hat", "navy", "One size").variantId, 7857);
-assert.equal(findVariant("hoodie", "india-ink-grey", "3XL"), null);
+assert.equal(findVariant("hat", "charcoal", "One size").variantId, 12690);
+assert.equal(findVariant("hat", "navy", "One size"), null);
+assert.equal(findVariant("hoodie", "black", "2XL").variantId, 12376);
+assert.equal(findVariant("hoodie", "black", "3XL"), null);
+assert.equal(findVariant("hoodie", "french-navy", "S").variantId, 12387);
 var form = checkoutForm({
   product: "hoodie",
   color: "black",
@@ -215,7 +218,7 @@ assert.equal(env.SUBSCRIBERS_DB.rows[0].printful_order_id, "4242");
 
 var hat = printfulOrderBody({
   sessionId: "cs_test_hat",
-  variantId: 7854,
+  variantId: 12689,
   quantity: 1,
   unitCents: 2999,
   shippingCents: 400,

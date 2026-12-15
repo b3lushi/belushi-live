@@ -45,21 +45,14 @@
           "label": "Black",
           "swatch": "#141414",
           "image": "/img/shop/hoodie-black.webp",
-          "sizes": { "S": 21038, "M": 21042, "L": 21046, "XL": 21050, "2XL": 21054, "3XL": 21058 }
+          "sizes": { "S": 12372, "M": 12373, "L": 12374, "XL": 12375, "2XL": 12376 }
         },
         {
           "id": "french-navy",
           "label": "French Navy",
           "swatch": "#1C2C4A",
           "image": "/img/shop/hoodie-navy.webp",
-          "sizes": { "S": 21039, "M": 21043, "L": 21047, "XL": 21051, "2XL": 21055, "3XL": 21059 }
-        },
-        {
-          "id": "india-ink-grey",
-          "label": "India Ink Grey",
-          "swatch": "#4A4E52",
-          "image": "/img/shop/hoodie-grey.webp",
-          "sizes": { "S": 21078, "M": 21079, "L": 21080, "XL": 21081, "2XL": 21082 }
+          "sizes": { "S": 12387, "M": 12388, "L": 12389, "XL": 12390, "2XL": 12391 }
         }
       ]
     },
@@ -77,21 +70,14 @@
           "label": "Black",
           "swatch": "#141414",
           "image": "/img/shop/hat-black.webp",
-          "sizes": { "One size": 7854 }
+          "sizes": { "One size": 12689 }
         },
         {
-          "id": "navy",
-          "label": "Navy",
-          "swatch": "#1C2C4A",
-          "image": "/img/shop/hat-navy.webp",
-          "sizes": { "One size": 7857 }
-        },
-        {
-          "id": "dark-grey",
-          "label": "Dark Grey",
-          "swatch": "#3A3F42",
+          "id": "charcoal",
+          "label": "Charcoal",
+          "swatch": "#36454F",
           "image": "/img/shop/hat-grey.webp",
-          "sizes": { "One size": 12736 }
+          "sizes": { "One size": 12690 }
         }
       ]
     }

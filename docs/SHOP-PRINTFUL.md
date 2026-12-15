@@ -55,7 +55,7 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 | Product | Placement | File |
 | --- | --- | --- |
 | Tee, catalog 456 | `front`, 1800 × 2400 at 150 DPI | `img/print/belushi-live-tee-front.png` (3600 × 4800) |
-| Hoodie, catalog 834 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
-| Hat, catalog 206 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
+| Hoodie, catalog 479, Stanley/Stella STSU177 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
+| Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 
-The hat file is flat ivory, no gradients. LIVE is 0.29 in tall, above Printful’s 0.25 in embroidery minimum. The order sets `thread_colors` to `#FFFFFF`, the closest guaranteed Printful thread to ivory `#F5F1E8`. After the token is available, confirm the three printfile pixel sizes. If one differs, replace the PNG at the same URL.
+All three blanks are 100% organic cotton. The tee is catalog 456. The hoodie is Stanley/Stella STSU177, catalog 479, in Black and French Navy, S through 2XL. The hat is the Econscious EC7000, catalog 491, in Black (12689) and Charcoal (12690). The hat file is flat ivory, no gradients. LIVE is 0.29 in tall, above Printful’s 0.25 in embroidery minimum. The order sets `thread_colors` to `#FFFFFF`.
