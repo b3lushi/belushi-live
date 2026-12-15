@@ -46,6 +46,7 @@
       "/api/order-status",
       "/api/notify-test",
       "/api/featured",
+      "/api/hero-shows",
       "/bootcamp",
       "/bootcamp/*",
       "/watch",

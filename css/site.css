@@ -322,13 +322,39 @@ a:hover {
   color: var(--color-inverse-soft);
 }
 
-.hero h1 {
+.hero h1,
+.hero .hero-slide-title {
   margin: 0.55rem auto 0;
   max-width: 22ch;
+  font-family: var(--font-display);
   font-size: var(--fs-h2);
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.15;
+}
+
+.hero-rotator {
+  position: relative;
+  width: min(100% - 2rem, 40rem);
+  margin: 0 auto 1.5rem;
+}
+
+.hero-slides {
+  display: grid;
+}
+
+.hero-slides .feature-hero {
+  grid-area: 1 / 1;
+  width: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero-slides .feature-hero.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
 }
 
 .feature-hero {
@@ -344,7 +370,71 @@ a:hover {
 
 .feature-hero:hover {
   text-decoration: none;
+}
+
+.hero-slides .feature-hero.is-active:hover {
   opacity: 0.92;
+}
+
+.hero-dots {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 0.15rem;
+  margin-top: calc(100% * 9 / 16 - 2.75rem);
+  pointer-events: none;
+}
+
+.hero-dots[hidden] {
+  display: none;
+}
+
+.hero-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.hero-dot span {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ivory) 62%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--charcoal) 45%, transparent);
+}
+
+.hero-dot[aria-selected="true"] span {
+  background: var(--ivory);
+}
+
+.eyebrow-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.62rem 0.22rem;
+  background: #8D2C3A;
+  color: var(--ivory);
+  line-height: 1;
+}
+
+.eyebrow-live::before {
+  content: "";
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .feature-hero-media {
@@ -364,9 +454,14 @@ a:hover {
 
 .feature-when {
   display: block;
+  min-height: 1.2em;
   margin-top: 0.45rem;
   color: var(--color-inverse-soft);
   font-size: var(--fs-small);
+}
+
+.feature-when:empty {
+  display: none;
 }
 
 .lede,
@@ -1541,9 +1636,19 @@ stripe-buy-button {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero-slides .feature-hero {
+    transition: opacity 0.7s ease;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero-slides .feature-hero {
+    transition: none;
   }
 
   .live-dot,
