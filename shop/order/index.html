@@ -99,7 +99,8 @@
         return;
       }
       var body = result.body;
-      var line = body.color + " / " + body.size + " × " + body.quantity + ". Status: " + body.status + ".";
+      var label = body.statusLabel || (String(body.status || "").toLowerCase() === "draft" ? "Order received, preparing for production" : ("Status: " + body.status));
+      var line = body.color + " / " + body.size + " × " + body.quantity + ". " + label + ".";
       if (body.trackingUrl) {
         note.textContent = "";
         note.append(document.createTextNode(line + " "));

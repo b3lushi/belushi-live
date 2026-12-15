@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import {
   checkoutForm,
   findVariant,
+  customerOrderStatus,
   handleCheckout,
+  handleOrderStatus,
   handlePrintfulWebhook,
   handleShippingQuote,
   handleShopStatus,
@@ -19,6 +21,9 @@ function memoryDb() {
     if (sql.indexOf("SELECT 1") === 0) return { first: { ok: 1 } };
     if (sql.indexOf("FROM orders WHERE session_id") !== -1) {
       return { first: rows.filter(function (item) { return item.session_id === args[0]; })[0] || null };
+    }
+    if (sql.indexOf("WHERE short_id = ? AND email = ?") !== -1) {
+      return { first: rows.filter(function (item) { return item.short_id === args[0] && item.email === args[1]; })[0] || null };
     }
     if (sql.indexOf("INSERT INTO orders") === 0) {
       if (rows.some(function (item) { return item.session_id === args[0]; })) throw new Error("unique");
@@ -271,19 +276,61 @@ assert.equal(badSig.status, 400);
 var stale = await handleStripeWebhook(signed(raw, "t=" + (stamp - 600) + ",v1=" + hex), env, route(function () { return { status: 200, body: {} }; }), stamp * 1000);
 assert.equal(stale.status, 400);
 calls = [];
-var printful = route(function () {
-  return { status: 200, body: { result: { id: 4242, status: "pending" } } };
+var printful = route(function (url) {
+  if (String(url).includes("confirm=true")) {
+    return { status: 200, body: { result: { id: 4243, status: "pending" } } };
+  }
+  return { status: 200, body: { result: { id: 4242, status: "draft" } } };
 });
 var good = await handleStripeWebhook(signed(raw, "t=" + stamp + ",v1=" + hex), env, printful, stamp * 1000);
 assert.equal(good.status, 200);
 await handleStripeWebhook(signed(raw, "t=" + stamp + ",v1=" + hex), env, printful, stamp * 1000);
 assert.equal(calls.length, 1);
+assert.equal(calls[0].url, "https://api.printful.com/orders");
 var sent = JSON.parse(calls[0].body);
+assert.equal(sent.external_id, "cs_test_paidorder");
 assert.equal(sent.items[0].variant_id, 11870);
 assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/belushi-live-tee-front.png");
 assert.equal(sent.retail_costs.shipping, "5.50");
 assert.equal(sent.recipient.address1, "1 Main");
 assert.equal(env.SUBSCRIBERS_DB.rows[0].printful_order_id, "4242");
+assert.equal(env.SUBSCRIBERS_DB.rows[0].status, "draft");
+assert.equal(customerOrderStatus("draft"), "Order received, preparing for production");
+assert.equal(customerOrderStatus("draft").toLowerCase().includes("printful"), false);
+assert.equal(customerOrderStatus("draft").toLowerCase().includes("draft"), false);
+var lookedUp = await handleOrderStatus(new Request("https://belushi.live/api/order-status", {
+  method: "POST",
+  body: JSON.stringify({ email: "ada@example.com", order: env.SUBSCRIBERS_DB.rows[0].short_id })
+}), env);
+var looked = await lookedUp.json();
+assert.equal(looked.status, "draft");
+assert.equal(looked.statusLabel, "Order received, preparing for production");
+
+calls = [];
+env.PRINTFUL_AUTO_CONFIRM = "true";
+var rawConfirm = JSON.stringify({
+  type: "checkout.session.completed",
+  data: { object: {
+    id: "cs_test_autoconfirm",
+    payment_status: "paid",
+    metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
+    customer_details: { email: "ada@example.com", name: "Ada Lovelace" },
+    shipping_details: { name: "Ada Lovelace", address: { line1: "1 Main", city: "Austin", state: "TX", postal_code: "78701", country: "US" } }
+  } }
+});
+var macConfirm = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(stamp + "." + rawConfirm));
+var hexConfirm = Array.prototype.map.call(new Uint8Array(macConfirm), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+var confirmed = await handleStripeWebhook(signed(rawConfirm, "t=" + stamp + ",v1=" + hexConfirm), env, printful, stamp * 1000);
+assert.equal(confirmed.status, 200);
+assert.equal(calls.length, 1);
+assert.equal(calls[0].url, "https://api.printful.com/orders?confirm=true");
+assert.equal(JSON.parse(calls[0].body).external_id, "cs_test_autoconfirm");
+var confirmedRow = env.SUBSCRIBERS_DB.rows.filter(function (item) { return item.session_id === "cs_test_autoconfirm"; })[0];
+assert.equal(confirmedRow.printful_order_id, "4243");
+assert.equal(confirmedRow.status, "pending");
+await handleStripeWebhook(signed(rawConfirm, "t=" + stamp + ",v1=" + hexConfirm), env, printful, stamp * 1000);
+assert.equal(calls.length, 1);
+delete env.PRINTFUL_AUTO_CONFIRM;
 
 var hat = printfulOrderBody({
   sessionId: "cs_test_hat",
