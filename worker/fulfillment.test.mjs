@@ -110,6 +110,17 @@ assert.ok(form.includes("fixed_amount%5D%5Bamount%5D=599"));
 assert.ok(form.includes("display_name%5D=Standard"));
 assert.equal(form.includes("shipping_address_collection"), false);
 assert.equal(form.includes("unit_amount%5D=1&"), false);
+assert.equal(form.includes("line2"), false);
+var lined = checkoutForm({
+  product: "hoodie",
+  color: "black",
+  size: "M",
+  quantity: 1,
+  shippingCents: 599,
+  shippingLabel: "Standard (3–5 business days)",
+  address: Object.assign({}, address, { address2: "Apt 4" })
+});
+assert.ok(lined.includes("address%5D%5Bline2%5D=Apt%204"));
 
 var rates = presentRates([
   { id: "STANDARD", rate: "6.50", minDeliveryDays: 3, maxDeliveryDays: 5 },
@@ -170,6 +181,64 @@ assert.equal(stripeBody.includes("unit_amount%5D=1&"), false);
 assert.equal(env.SUBSCRIBERS_DB.rows[0].status, "unpaid");
 assert.equal(env.SUBSCRIBERS_DB.rows[0].shipping_cents, 550);
 assert.ok(JSON.parse(env.SUBSCRIBERS_DB.rows[0].recipient_json).address1, "1 Main");
+
+var stripeLogs = [];
+var logStripe = console.log;
+console.log = function (line) { stripeLogs.push(String(line)); };
+var stripeFail = await handleCheckout(new Request("https://belushi.live/api/checkout", {
+  method: "POST",
+  body: JSON.stringify(Object.assign({}, quoteBody, { rateId: "STANDARD" }))
+}), env, route(function (url) {
+  if (String(url).includes("stripe.com")) {
+    return {
+      status: 400,
+      body: {
+        error: {
+          type: "invalid_request_error",
+          code: "parameter_invalid_empty",
+          param: "payment_intent_data[shipping][address][line2]",
+          message: "Empty line2 for key sk_test_SECRETVALUE and rk_live_OTHERKEY " + "x".repeat(240)
+        }
+      }
+    };
+  }
+  return { status: 200, body: { result: [{ id: "STANDARD", rate: "4.95", minDeliveryDays: 3, maxDeliveryDays: 5 }] } };
+}));
+console.log = logStripe;
+var stripeFailBody = await stripeFail.json();
+assert.equal(stripeFail.status, 502);
+assert.equal(stripeFailBody.error, "Checkout could not start. Please try again.");
+assert.deepEqual(stripeFailBody.stripe, {
+  status: 400,
+  type: "invalid_request_error",
+  code: "parameter_invalid_empty",
+  param: "payment_intent_data[shipping][address][line2]"
+});
+assert.equal(JSON.stringify(stripeFailBody).includes("sk_"), false);
+assert.equal(JSON.stringify(stripeFailBody).includes("SECRETVALUE"), false);
+assert.equal(stripeLogs.length, 1);
+assert.equal(stripeLogs[0].length, 200);
+assert.ok(stripeLogs[0].includes("[redacted]"));
+assert.equal(stripeLogs[0].includes("sk_"), false);
+assert.equal(stripeLogs[0].includes("rk_"), false);
+assert.equal(stripeLogs[0].includes("SECRETVALUE"), false);
+
+console.log = function () {};
+var leakedType = await handleCheckout(new Request("https://belushi.live/api/checkout", {
+  method: "POST",
+  body: JSON.stringify(Object.assign({}, quoteBody, { rateId: "STANDARD" }))
+}), env, route(function (url) {
+  if (String(url).includes("stripe.com")) {
+    return { status: 401, body: { error: { type: "sk_test_SECRETVALUE", code: "rk_live_OTHERKEY", message: "nope" } } };
+  }
+  return { status: 200, body: { result: [{ id: "STANDARD", rate: "4.95", minDeliveryDays: 3, maxDeliveryDays: 5 }] } };
+}));
+var leakedBody = await leakedType.json();
+assert.equal(leakedBody.error, "Checkout could not start. Please try again.");
+assert.deepEqual(leakedBody.stripe, { status: 401 });
+assert.equal(JSON.stringify(leakedBody).includes("sk_"), false);
+assert.equal(JSON.stringify(leakedBody).includes("rk_"), false);
+console.log = logStripe;
 
 resetFulfillment();
 calls = [];
