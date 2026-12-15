@@ -1639,9 +1639,25 @@ stripe-buy-button {
 
 .link-column .link-stack img,
 .link-column .link-stack img[src*="the-root-brands"] {
+  width: auto;
+  height: 2.5rem;
+  max-width: 9.5rem;
+  max-height: 2.5rem;
+  object-fit: contain;
+  flex: 0 1 auto;
+  min-width: 0;
   background: var(--ivory);
-  padding: 0.15rem;
+  padding: 0.28rem;
   box-sizing: content-box;
+}
+
+@media (min-width: 861px) {
+  .link-column .link-stack img,
+  .link-column .link-stack img[src*="the-root-brands"] {
+    height: 3rem;
+    max-height: 3rem;
+    max-width: 11.5rem;
+  }
 }
 
 .link-stack img[src*="the-root-brands"] {
