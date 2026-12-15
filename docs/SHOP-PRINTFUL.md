@@ -59,16 +59,58 @@ Customers look up one order at `/shop/order/` with the email and the 8-character
 
 ## Order alerts
 
-Graham gets order mail through Cloudflare Email Routing. No other email provider is used. `wrangler.jsonc` binds `ORDER_MAIL` with destination `belushi1@protonmail.com`, and sets `ORDER_NOTIFY_EMAIL` and `ORDER_MAIL_FROM` (`orders@belushi.live`). The binding is valid before Email Routing is turned on. If a send throws, the Worker logs a redacted error and still returns the webhook response. Order creation is unchanged.
+Graham and the customer both get mail through Cloudflare Email Routing. No other email provider is used. `wrangler.jsonc` binds `ORDER_MAIL` with no destination restriction, so the Worker can write to the customer as well as to Graham. It sets `ORDER_NOTIFY_EMAIL` (`belushi1@protonmail.com`), `ORDER_MAIL_FROM` (`orders@belushi.live`), and `CUSTOMER_EMAILS_ENABLED` (`"true"`). The binding is valid before Email Routing is turned on. If a send throws, the Worker logs a redacted error and still returns the webhook response. Order creation is unchanged.
 
-A paid Checkout Session emails `belushi1@protonmail.com` after the Printful draft is stored. The subject is `New Belushi Live order: <product> <color>/<size>`. The body has the order code, item, amount paid, shipping charged, customer name and city/state, the Printful order id and status, and `Confirm and pay: https://www.printful.com/dashboard?order_id=<id>`. If the draft is not created, the subject is `ACTION NEEDED: Belushi Live order not sent to Printful` and the body includes the error. A Stripe retry does not send another message once the Printful order id is stored. A `package_shipped` webhook emails `Shipped: Belushi Live order <code>` with the carrier and tracking number.
+Messages are multipart: a plain-text part and an HTML part. The HTML is a centered 600px card in ivory `#F5F1E8`, card `#FBF9F4`, charcoal `#2B2B2B`, and a navy `#16202F` header. The only accent is live red `#8D2C3A`. The header is a charcoal square with an ivory BL monogram and the words Belushi Live. The footer is exactly "House of Belushi" and a link to https://belushi.live. The product picture is the shop mockup for that product and color:
+
+| Product | Color | File |
+| --- | --- | --- |
+| Tee | Black | `img/shop/tee-black.webp` |
+| Tee | French Navy | `img/shop/tee-navy.webp` |
+| Tee | Anthracite | `img/shop/tee-grey.webp` |
+| Hoodie | Black | `img/shop/hoodie-black.webp` |
+| Hoodie | French Navy | `img/shop/hoodie-navy.webp` |
+| Hat | Black | `img/shop/hat-black.webp` |
+| Hat | Charcoal | `img/shop/hat-grey.webp` |
+
+A color without a file uses that product's first mockup. The public URL is `https://belushi.live` plus the file path.
+
+Graham's mail:
+
+- New draft: subject `New order: pay it in Printful`, with a button to `https://www.printful.com/dashboard?order_id=<id>`.
+- Draft not created: subject `ACTION NEEDED: Belushi Live order not sent to Printful`, with the error.
+- The order has left draft (`order_updated` with status `pending`, `inprocess`, or `fulfilled`): subject `Paid, now in production`. D1 records that this mail already went out, so a retry does not send it again.
+- Fulfilled, with a tracking number: subject `Shipped: Belushi Live order <code>`, with the carrier, the tracking link, and https://belushi.live/shop/order/. If `package_shipped` arrives without a tracking number, that mail waits for the next shipment update that has one.
+
+The customer receives exactly two messages, and never Graham's mail. `CUSTOMER_EMAILS_ENABLED` must be `"true"`. Set it to `"false"` to stop both customer messages.
+
+1. Confirmation, as soon as Stripe reports `checkout.session.completed`. It goes to `customer_details.email`. It shows the order code, product, color, size, the amount paid (Stripe `amount_total`, item plus shipping), the shipping name and city, and a "Track your order" link to https://belushi.live/shop/order/. Reply-To is `ORDER_NOTIFY_EMAIL`.
+2. Shipped, only after the order is fulfilled and a real tracking number exists. A `package_shipped` event without a tracking number does not send. The next shipment update that includes a tracking number does. The message includes the carrier, the tracking number and link, and https://belushi.live/shop/order/. It is not sent while the order is draft, pending, or in process.
+
+Customer mail never names Printful, a draft, a dashboard, or a wholesale cost. Each customer send is claimed in D1 (`customer_confirmation_at`, `customer_shipped_at`) before it is attempted, so a webhook retry cannot send it twice. If the send throws, the webhook still succeeds, the error is logged with secrets redacted, and Graham gets a short "Customer email failed" note with the error code (for example `E_RECIPIENT_NOT_ALLOWED` when the Workers plan cannot mail arbitrary recipients).
 
 One-time setup in the Cloudflare dashboard:
 
-1. Open the **belushi.live** zone → **Email** → **Email Routing** → **Enable** (accept the DNS records).
-2. **Destination addresses** → add `belushi1@protonmail.com` and click the verification link in ProtonMail.
+1. Open the **belushi.live** zone, then **Email**, then **Email Routing**, then **Enable** (accept the DNS records).
+2. **Destination addresses**: add `belushi1@protonmail.com` and click the verification link in ProtonMail.
 
-To try the pipe before a real order, set the `NOTIFY_TEST_TOKEN` secret, then `POST /api/notify-test` with header `X-Admin-Token` set to that secret. The response is `{ ok: true }` or `{ ok: false, error }`.
+To exercise the pipe, set the `NOTIFY_TEST_TOKEN` secret. `POST /api/notify-test` with header `X-Admin-Token` returns 404 until that secret exists. A request with no JSON body sends Graham the branded test message and returns `{ "ok": true, "sent": ["test"], "error": "" }`.
+
+Resend a real order by code or fulfillment id. Without `to`, only Graham's types are sent. Customer previews require `to`, and they are delivered only to that address.
+
+```bash
+curl -sS -X POST https://belushi.live/api/notify-test \
+  -H "content-type: application/json" \
+  -H "X-Admin-Token: $NOTIFY_TEST_TOKEN" \
+  -d '{"order":"ABCD1234","type":"new"}'
+
+curl -sS -X POST https://belushi.live/api/notify-test \
+  -H "content-type: application/json" \
+  -H "X-Admin-Token: $NOTIFY_TEST_TOKEN" \
+  -d '{"order":"ABCD1234","type":"customer-confirmation","to":"belushi1@protonmail.com"}'
+```
+
+`type` is `new`, `paid`, `shipped`, `failed`, `all`, `customer-confirmation`, or `customer-shipped`. `all` without `to` sends the four owner messages. `all` with `to` also sends the two customer previews to that address. If there is no tracking number yet, `shipped` and `customer-shipped` are skipped and `error` says so.
 
 ## Print files
 

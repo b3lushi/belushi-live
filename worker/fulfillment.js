@@ -1,5 +1,16 @@
 import shop from "../data/shop.json" with { type: "json" };
-import { failedOrderMail, newOrderMail, sendOrderMail, shippedMail } from "./order-mail.js";
+import {
+  customerConfirmationMail,
+  customerSendFailedMail,
+  customerShippedMail,
+  describeOrder,
+  failedOrderMail,
+  newOrderMail,
+  paidMail,
+  sendOrderMail,
+  shippedMail,
+  testMail
+} from "./order-mail.js";
 
 var EXTERNAL_ID_MAX = 32;
 var SHIP_ERROR = "We couldn't price shipping to that address.";
@@ -366,6 +377,7 @@ export async function handleStripeWebhook(request, env, fetchImpl, nowMs, ctx) {
   var session = event.data && event.data.object;
   if (!session || session.payment_status !== "paid" || !session.id) return json({ ok: true });
   var placed = await placePaidOrder(session, env, fetchImpl || fetch, ctx);
+  await sendCustomerConfirmation(session, env, ctx);
   return json({ ok: true, status: placed });
 }
 
@@ -482,45 +494,244 @@ export async function handlePrintfulWebhook(request, env, fetchImpl, ctx) {
   var db = await openOrders(env);
   if (!db) return json({ ok: true });
   var prior = await db.prepare(
-    "SELECT short_id, tracking_number FROM orders WHERE printful_order_id = ?"
+    "SELECT session_id, short_id, email, name, product, color, size, quantity, amount_cents, shipping_cents, recipient_json, printful_order_id, status, tracking_number, tracking_url, carrier, production_notified, customer_confirmation_at, customer_shipped_at, owner_shipped_at FROM orders WHERE printful_order_id = ?"
   ).bind(orderId).first();
-  var alreadyShipped = prior && prior.tracking_number;
+  var trackingNumber = String(shipment.tracking_number || (prior && prior.tracking_number) || "").trim();
+  var trackingUrl = String(shipment.tracking_url || (prior && prior.tracking_url) || "").trim();
+  var carrier = shipment.carrier || (prior && prior.carrier) || "";
+  var nextStatus = String(payload.result.status || "updated");
   await db.prepare(
     "UPDATE orders SET status = ?, carrier = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE printful_order_id = ?"
   ).bind(
-    String(payload.result.status || "updated"),
-    shipment.carrier || null,
-    shipment.tracking_number || null,
-    shipment.tracking_url || null,
+    nextStatus,
+    carrier || null,
+    trackingNumber || null,
+    trackingUrl || null,
     new Date().toISOString(),
     orderId
   ).run();
-  if (body && body.type === "package_shipped" && prior && prior.short_id && !alreadyShipped) {
-    await scheduleOrderMail(env, ctx, shippedMail({
-      code: prior.short_id,
-      carrier: shipment.carrier || "",
-      trackingNumber: shipment.tracking_number || "",
-      trackingUrl: shipment.tracking_url || ""
-    }));
+  if (body && body.type === "order_updated" && productionStatus(nextStatus) && prior && prior.short_id) {
+    var paidClaim = await claimOnce(db, "UPDATE orders SET production_notified = 1 WHERE printful_order_id = ? AND IFNULL(production_notified, 0) = 0", [orderId]);
+    if (paidClaim) {
+      await scheduleOrderMail(env, ctx, paidMail(describeOrder(prior, { status: nextStatus, printfulId: orderId })));
+    }
+  }
+  var shipmentEvent = body && (body.type === "package_shipped" || body.type === "order_updated");
+  if (shipmentEvent && prior && prior.short_id && trackingNumber && fulfilledStatus(nextStatus)) {
+    var ownerClaim = await claimOnce(db, "UPDATE orders SET owner_shipped_at = ? WHERE printful_order_id = ? AND owner_shipped_at IS NULL", [new Date().toISOString(), orderId]);
+    if (ownerClaim) {
+      await scheduleOrderMail(env, ctx, shippedMail(describeOrder(prior, {
+        status: nextStatus,
+        printfulId: orderId,
+        carrier: carrier,
+        trackingNumber: trackingNumber,
+        trackingUrl: trackingUrl
+      })));
+    }
+    await sendCustomerShipped(prior, env, ctx, {
+      status: nextStatus,
+      carrier: carrier,
+      trackingNumber: trackingNumber,
+      trackingUrl: trackingUrl,
+      printfulId: orderId
+    });
   }
   return json({ ok: true });
 }
 
-export async function handleNotifyTest(request, env) {
+export async function handleNotifyTest(request, env, fetchImpl) {
   var token = secret(env, "NOTIFY_TEST_TOKEN");
   if (!token || request.method !== "POST") return json({ ok: false }, 404);
   var given = request.headers.get("x-admin-token") || "";
   if (given.length !== token.length || !timingSafeEqual(given, token)) return json({ ok: false }, 401);
-  var result = await sendOrderMail(env, {
-    subject: "Belushi Live order alert test",
-    text: "This is a test of Belushi Live order alerts."
-  });
-  if (result.ok) return json({ ok: true });
-  return json({ ok: false, error: result.error || "Email could not be sent" });
+  var data = await readJson(request);
+  if (!data || !data.order) {
+    var test = await sendOrderMail(env, testMail());
+    return json(test.ok ? { ok: true, sent: ["test"], error: "" } : { ok: false, sent: [], error: test.error || "Email could not be sent" });
+  }
+  var loaded = await loadNotifyOrder(env, data.order, fetchImpl || fetch);
+  if (!loaded) return json({ ok: false, sent: [], error: "No order matches that code." }, 404);
+  var requested = notifyTypes(data.type, data.to);
+  if (requested.error) return json({ ok: false, sent: [], error: requested.error }, 400);
+  var sent = [];
+  var notes = [];
+  for (var i = 0; i < requested.types.length; i++) {
+    var kind = requested.types[i];
+    if ((kind === "shipped" || kind === "customer-shipped") && !String(loaded.trackingNumber || "").trim()) {
+      notes.push("No tracking yet, so the shipped email was not sent.");
+      continue;
+    }
+    var mail = notifyMail(kind, loaded, data.to, env);
+    if (!mail) continue;
+    var result = await sendOrderMail(env, mail);
+    if (result.ok) sent.push(kind);
+    else notes.push(result.error || "Email could not be sent");
+  }
+  var skipOnly = notes.length > 0 && notes.every(function (note) { return note.indexOf("No tracking") === 0; });
+  return json({ ok: sent.length > 0 && (notes.length === 0 || skipOnly), sent: sent, error: notes.join(" ") });
 }
 
 function printfulAutoConfirm(env) {
   return String(env && env.PRINTFUL_AUTO_CONFIRM || "").trim().toLowerCase() === "true";
+}
+
+function customerEmailsOn(env) {
+  var flag = env && env.CUSTOMER_EMAILS_ENABLED;
+  if (flag == null || flag === "") return true;
+  return String(flag).trim().toLowerCase() === "true";
+}
+
+function productionStatus(status) {
+  var key = String(status || "").toLowerCase();
+  return key === "pending" || key === "inprocess" || key === "in_process" || key === "fulfilled";
+}
+
+function fulfilledStatus(status) {
+  return String(status || "").toLowerCase() === "fulfilled";
+}
+
+function replyAddress(env) {
+  return String(env && env.ORDER_NOTIFY_EMAIL || "belushi1@protonmail.com").trim();
+}
+
+function stripePaidCents(session, fallback) {
+  if (session && Number.isFinite(Number(session.amount_total))) return Number(session.amount_total);
+  return fallback;
+}
+
+async function claimOnce(db, sql, args) {
+  try {
+    var statement = db.prepare(sql);
+    var result = await statement.bind.apply(statement, args).run();
+    return !!(result && result.meta && result.meta.changes);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function sendCustomerConfirmation(session, env, ctx) {
+  if (!customerEmailsOn(env) || !session || !session.id) return;
+  var db = await openOrders(env);
+  if (!db) return;
+  var row = await db.prepare("SELECT session_id, short_id, email, name, product, color, size, quantity, amount_cents, shipping_cents, recipient_json, printful_order_id, status FROM orders WHERE session_id = ?").bind(session.id).first();
+  if (!row) return;
+  var claimed = await claimOnce(db, "UPDATE orders SET customer_confirmation_at = ? WHERE session_id = ? AND customer_confirmation_at IS NULL", [new Date().toISOString(), session.id]);
+  if (!claimed) return;
+  var recipient = {};
+  try { recipient = JSON.parse(row.recipient_json || "{}") || {}; } catch (e) { recipient = {}; }
+  var ship = session.shipping_details || {};
+  var customer = session.customer_details || {};
+  var address = ship.address || {};
+  var view = describeOrder(row, {
+    amountCents: stripePaidCents(session, row.amount_cents != null ? Number(row.amount_cents) : undefined),
+    shippingName: ship.name || customer.name || recipient.name || row.name || "",
+    city: address.city || recipient.city || "",
+    name: ship.name || customer.name || recipient.name || row.name || ""
+  });
+  view.to = String(customer.email || row.email || "").trim();
+  view.replyTo = replyAddress(env);
+  if (!view.to) {
+    await scheduleOrderMail(env, ctx, customerSendFailedMail({ code: row.short_id, kind: "customer-confirmation", errorCode: "E_NO_RECIPIENT" }));
+    return;
+  }
+  await deliverCustomer(env, ctx, customerConfirmationMail(view), row.short_id, "customer-confirmation");
+}
+
+async function sendCustomerShipped(row, env, ctx, extra) {
+  if (!customerEmailsOn(env) || !row || !row.session_id) return;
+  if (!fulfilledStatus(extra.status) || !String(extra.trackingNumber || "").trim()) return;
+  var db = await openOrders(env);
+  if (!db) return;
+  var claimed = await claimOnce(db, "UPDATE orders SET customer_shipped_at = ? WHERE session_id = ? AND customer_shipped_at IS NULL", [new Date().toISOString(), row.session_id]);
+  if (!claimed) return;
+  var view = describeOrder(row, extra);
+  var recipient = {};
+  try { recipient = JSON.parse(row.recipient_json || "{}") || {}; } catch (e) { recipient = {}; }
+  view.shippingName = recipient.name || row.name || "";
+  view.to = String(row.email || "").trim();
+  view.replyTo = replyAddress(env);
+  if (!view.to) {
+    await scheduleOrderMail(env, ctx, customerSendFailedMail({ code: row.short_id, kind: "customer-shipped", errorCode: "E_NO_RECIPIENT" }));
+    return;
+  }
+  await deliverCustomer(env, ctx, customerShippedMail(view), row.short_id, "customer-shipped");
+}
+
+async function deliverCustomer(env, ctx, mail, code, kind) {
+  var job = sendOrderMail(env, mail).then(async function (result) {
+    if (result.ok) return result;
+    await sendOrderMail(env, customerSendFailedMail({ code: code, kind: kind, errorCode: result.code || "E_SEND_FAILED" }));
+    return result;
+  });
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(job);
+    return;
+  }
+  await job;
+}
+
+function notifyTypes(type, to) {
+  var owner = ["new", "paid", "shipped", "failed"];
+  var customer = ["customer-confirmation", "customer-shipped"];
+  var asked = String(type || "all").trim();
+  if (asked === "all") {
+    return { types: to ? owner.concat(customer) : owner.slice() };
+  }
+  if (owner.indexOf(asked) === -1 && customer.indexOf(asked) === -1) {
+    return { error: "Unknown email type." };
+  }
+  if (customer.indexOf(asked) !== -1 && !to) {
+    return { error: "Pass to, to preview a customer email. The customer's address is not used." };
+  }
+  return { types: [asked] };
+}
+
+function notifyMail(kind, order, to, env) {
+  if (kind === "customer-confirmation") {
+    var confirm = customerConfirmationMail(Object.assign({}, order, { to: String(to || "").trim(), replyTo: replyAddress(env) }));
+    return confirm;
+  }
+  if (kind === "customer-shipped") {
+    return customerShippedMail(Object.assign({}, order, { to: String(to || "").trim(), replyTo: replyAddress(env) }));
+  }
+  if (kind === "new") return newOrderMail(order);
+  if (kind === "paid") return paidMail(order);
+  if (kind === "shipped") return shippedMail(order);
+  if (kind === "failed") return failedOrderMail(order);
+  return null;
+}
+
+async function loadNotifyOrder(env, code, doFetch) {
+  var key = String(code || "").trim();
+  var db = await openOrders(env);
+  var row = null;
+  if (db && /^[A-Fa-f0-9]{8}$/.test(key)) {
+    row = await db.prepare("SELECT * FROM orders WHERE short_id = ?").bind(key.toUpperCase()).first();
+  }
+  if (db && !row && /^[0-9]+$/.test(key)) {
+    row = await db.prepare("SELECT * FROM orders WHERE printful_order_id = ?").bind(key).first();
+  }
+  if (!row) return null;
+  var view = describeOrder(row);
+  view.shippingName = view.name;
+  if (secret(env, "PRINTFUL_API_TOKEN") && view.printfulId) {
+    try {
+      var res = await doFetch("https://api.printful.com/orders/" + view.printfulId, {
+        headers: { authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN") }
+      });
+      var payload = await res.json().catch(function () { return {}; });
+      var shipment = payload.result && payload.result.shipments && payload.result.shipments[0];
+      if (res.ok && payload.result) {
+        view.status = String(payload.result.status || view.status);
+        if (shipment) {
+          view.carrier = shipment.carrier || view.carrier;
+          view.trackingNumber = shipment.tracking_number || view.trackingNumber;
+          view.trackingUrl = shipment.tracking_url || view.trackingUrl;
+        }
+      }
+    } catch (e) {}
+  }
+  return view;
 }
 
 async function scheduleOrderMail(env, ctx, mail) {
@@ -544,7 +755,9 @@ function orderNotice(code, input) {
     shippingCents: input.shippingCents,
     name: recipient.name || "",
     city: recipient.city || "",
-    state: recipient.stateCode || ""
+    state: recipient.stateCode || "",
+    productId: input.productId,
+    colorId: input.colorId
   };
 }
 
@@ -606,9 +819,19 @@ async function openOrders(env) {
       "product TEXT NOT NULL, color TEXT NOT NULL, size TEXT NOT NULL, quantity INTEGER NOT NULL, variant_id INTEGER NOT NULL, " +
       "amount_cents INTEGER NOT NULL, shipping_cents INTEGER NOT NULL, currency TEXT NOT NULL, printful_order_id TEXT, status TEXT NOT NULL, " +
       "carrier TEXT, tracking_number TEXT, tracking_url TEXT, error TEXT, recipient_json TEXT, " +
-      "attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+      "attempts INTEGER NOT NULL DEFAULT 0, production_notified INTEGER NOT NULL DEFAULT 0, " +
+      "customer_confirmation_at TEXT, customer_shipped_at TEXT, owner_shipped_at TEXT, " +
+      "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
     ).run().then(function () {
       return db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS orders_lookup ON orders(short_id, email)").run();
+    }).then(function () {
+      return db.prepare("ALTER TABLE orders ADD COLUMN production_notified INTEGER NOT NULL DEFAULT 0").run().catch(function () {});
+    }).then(function () {
+      return db.prepare("ALTER TABLE orders ADD COLUMN customer_confirmation_at TEXT").run().catch(function () {});
+    }).then(function () {
+      return db.prepare("ALTER TABLE orders ADD COLUMN customer_shipped_at TEXT").run().catch(function () {});
+    }).then(function () {
+      return db.prepare("ALTER TABLE orders ADD COLUMN owner_shipped_at TEXT").run().catch(function () {});
     }).catch(function () {
       schemaReady = null;
       return Promise.reject();
@@ -727,7 +950,9 @@ function orderInput(sessionId, variant, amount, recipient, shippingCents) {
     recipient: recipient,
     productName: variant.product.name,
     colorLabel: variant.label,
-    size: variant.size
+    size: variant.size,
+    productId: variant.product.id,
+    colorId: variant.color
   };
 }
 
