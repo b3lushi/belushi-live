@@ -11,7 +11,10 @@
   --color-surface: #fbfaf7;
   --color-ink: #1a1c1f;
   --color-ink-soft: #4a463f;
-  --color-line: #ddd6cb;
+  --charcoal: #2b2b2b;
+  --charcoal-2: #36383b;
+  --charcoal-line: #4a4d52;
+  --color-line: var(--charcoal-line);
   --color-inverse: #14171c;
   --color-inverse-text: #f4f1eb;
   --color-inverse-soft: #d5cec3;

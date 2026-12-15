@@ -2,6 +2,7 @@ import featuredData from "../data/featured.json";
 import liveData from "../data/live.json";
 import scheduleData from "../data/schedule.json";
 import catalogData from "../data/catalog.json";
+import siteData from "../data/site.json";
 
 var QUOTES = [
   ["SPCX", "SPCX"],
@@ -23,6 +24,14 @@ export default {
   },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
+    if (!bootcampEnabled(env)) {
+      if (url.pathname === "/bootcamp" || url.pathname.startsWith("/bootcamp/")) {
+        return notFoundPage(request, env);
+      }
+      if (url.pathname === "/api/booking") {
+        return new Response("Not found", { status: 404, headers: cors() });
+      }
+    }
     if (url.pathname === "/api/featured" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors() });
     }
@@ -45,6 +54,7 @@ export default {
       return new Response(null, { status: 204, headers: cors() });
     }
     if (url.pathname !== "/api/quotes") {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response("Not found", { status: 404 });
     }
     if (request.method === "OPTIONS") {
@@ -67,6 +77,27 @@ export default {
     return response;
   }
 };
+
+function bootcampEnabled(env) {
+  var flag = String(env && env.BOOTCAMP_ENABLED || "").toLowerCase() === "true";
+  return flag && siteData && siteData.bootcampEnabled === true;
+}
+
+async function notFoundPage(request, env) {
+  try {
+    if (env.ASSETS) {
+      var assetUrl = new URL("/404.html", request.url);
+      var res = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
+      if (res.ok) {
+        var headers = new Headers(res.headers);
+        headers.set("content-type", "text/html; charset=utf-8");
+        headers.set("cache-control", "no-store");
+        return new Response(res.body, { status: 404, headers: headers });
+      }
+    }
+  } catch (e) {}
+  return new Response("Not found", { status: 404 });
+}
 
 async function loadQuote(pair) {
   var symbol = pair[0];

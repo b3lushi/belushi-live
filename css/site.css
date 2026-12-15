@@ -67,6 +67,9 @@ a:hover {
 
 .hero :focus-visible,
 .band :focus-visible,
+.charcoal :focus-visible,
+.site-footer :focus-visible,
+.ticker :focus-visible,
 .live-banner :focus-visible {
   outline-color: var(--color-inverse-text);
 }
@@ -210,12 +213,18 @@ a:hover {
 .site-nav a:hover,
 .header-watch:hover,
 .nav-toggle:hover {
+  color: var(--charcoal);
   text-decoration: underline;
+  text-decoration-color: var(--charcoal);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
 }
 
 .site-nav a[aria-current="page"] {
+  color: var(--charcoal);
   text-decoration: underline;
+  text-decoration-color: var(--charcoal);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
 }
 
@@ -223,9 +232,10 @@ a:hover {
   overflow: hidden;
   width: 100%;
   max-width: 100%;
-  border-top: var(--rule);
+  border-top: 1px solid var(--charcoal-line);
+  background: var(--charcoal);
   padding: 0.5rem 0;
-  color: var(--color-ink-soft);
+  color: var(--color-inverse-text);
   font-size: 0.68rem;
   font-variant-numeric: tabular-nums;
 }
@@ -395,7 +405,7 @@ a:hover {
 
 .btn-light {
   background: var(--color-inverse-text);
-  color: var(--color-inverse);
+  color: var(--charcoal);
 }
 
 .btn-line-light {
@@ -405,14 +415,27 @@ a:hover {
 }
 
 .btn-ink {
-  background: var(--color-ink);
+  background: var(--charcoal);
+  border-color: var(--charcoal);
   color: var(--color-inverse-text);
 }
 
 .btn-line-ink {
   background: transparent;
-  border-color: var(--color-ink);
-  color: var(--color-ink);
+  border-color: var(--charcoal);
+  color: var(--charcoal);
+}
+
+.btn-charcoal {
+  background: var(--charcoal-2);
+  border-color: var(--charcoal-line);
+  color: var(--color-inverse-text);
+}
+
+.btn-charcoal-line {
+  background: transparent;
+  border-color: var(--charcoal-line);
+  color: var(--color-inverse-text);
 }
 
 .btn:hover {
@@ -475,13 +498,23 @@ a:hover {
 
 .card {
   display: block;
+  border: 1px solid var(--charcoal-line);
   color: inherit;
   text-align: center;
   text-decoration: none;
 }
 
 .card:hover {
+  border-color: var(--charcoal);
+  background: var(--charcoal-2);
+  color: var(--color-inverse-text);
   text-decoration: none;
+}
+
+.card:hover .card-kicker,
+.card:hover .card-meta,
+.card:hover .brand-meta {
+  color: var(--color-inverse-soft);
 }
 
 .card:hover .card-title {
@@ -544,6 +577,37 @@ a:hover {
 
 .band {
   padding: clamp(4rem, 8vw, 6.5rem) 0;
+}
+
+.charcoal {
+  background: var(--charcoal);
+  color: var(--color-inverse-text);
+}
+
+.charcoal .eyebrow,
+.charcoal .card-kicker,
+.charcoal .card-meta,
+.charcoal .brand-meta,
+.charcoal .crumbs,
+.charcoal .deck,
+.charcoal .price-note,
+.charcoal .legal {
+  color: var(--color-inverse-soft);
+}
+
+.charcoal .section-head,
+.charcoal .card,
+.charcoal .thumb,
+.charcoal .sponsor-logo {
+  border-color: var(--charcoal-line);
+}
+
+.charcoal .shop-form input,
+.charcoal .shop-form select,
+.charcoal .shop-form textarea {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--charcoal-line);
 }
 
 .band h2,
@@ -640,8 +704,15 @@ a:hover {
 }
 
 .site-footer {
-  border-top: var(--rule);
+  border-top: 1px solid var(--charcoal-line);
+  background: var(--charcoal);
+  color: var(--color-inverse-text);
   padding: clamp(3rem, 6vw, 4.5rem) 0 var(--space-6);
+}
+
+.site-footer .footer-title,
+.site-footer .legal {
+  color: var(--color-inverse-soft);
 }
 
 .footer-grid {
