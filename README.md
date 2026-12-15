@@ -1,4 +1,4 @@
-# Belushi.live
+# Belushi Live
 
 Static site for [belushi.live](https://belushi.live). There is no build step and no bundler. Do not add one.
 
