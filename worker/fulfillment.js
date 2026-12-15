@@ -156,6 +156,10 @@ export function printfulOrderBody(input) {
   };
 }
 
+export function threadOptionId(placement) {
+  return placement === "embroidery_front_large" ? "thread_colors_front_large" : "thread_colors";
+}
+
 function orderItem(input, unit, qty) {
   var item = {
     variant_id: input.variantId,
@@ -163,7 +167,7 @@ function orderItem(input, unit, qty) {
     files: [{ type: input.placement || "front", url: input.printFile }],
     retail_price: unit
   };
-  if (input.threadColor) item.options = [{ id: "thread_colors", value: [input.threadColor] }];
+  if (input.threadColor) item.options = [{ id: threadOptionId(input.placement), value: [input.threadColor] }];
   return item;
 }
 
