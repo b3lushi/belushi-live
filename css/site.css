@@ -1229,6 +1229,10 @@ stripe-buy-button {
   box-shadow: inset 0 0 0 1px rgba(245, 241, 232, 0.45);
 }
 
+.link-stack.is-solid a img:not([src*="the-root-brands"]) {
+  background: #f5f1e8;
+}
+
 .link-stack.is-solid a:hover {
   background: #3a3a3a;
   opacity: 1;
