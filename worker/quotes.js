@@ -287,7 +287,7 @@ async function buildFeatured(env, request) {
   return {
     status: "latest",
     label: "LATEST",
-    title: "Belushi on Rumble",
+    title: "Live on Rumble, The Home of Belushi",
     url: "https://rumble.com/c/Belushi",
     thumbnail: "",
     show: "",
