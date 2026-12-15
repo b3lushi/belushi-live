@@ -18,6 +18,8 @@ Stripe webhook: `https://belushi.live/api/stripe-webhook`, event `checkout.sessi
 
 After the secrets exist, redeploy if the dashboard asks. `GET /api/shop-status` should then show the matching booleans.
 
+If /api/shop-status stays false after adding secrets in the dashboard, open Deployments and deploy the latest version (dashboard secret edits can create a version without deploying it).
+
 ## What Graham runs locally
 
 The token stays in the shell, not in a file in this repo.
