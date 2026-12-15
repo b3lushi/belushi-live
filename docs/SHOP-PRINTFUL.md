@@ -13,6 +13,7 @@ In Cloudflare: **Workers & Pages → belushi-live → Settings → Variables and
 | `PRINTFUL_API_TOKEN` | Store token for Belushi Live (store id 19241893). Scopes: orders, sync_products, file_library, webhooks. |
 | `STRIPE_SECRET_KEY` | A restricted key that can write and read Checkout Sessions. Start in test mode. |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for the endpoint below. |
+| `NOTIFY_TEST_TOKEN` | Optional. If set, `POST /api/notify-test` with header `X-Admin-Token` sends a test order alert. If unset, that path returns 404. |
 
 Stripe webhook: `https://belushi.live/api/stripe-webhook`, event `checkout.session.completed`.
 
@@ -55,6 +56,19 @@ ORDER BY created_at DESC;
 `status = failed` with an empty `printful_order_id` is retried up to three times by the existing 10-minute cron. Stripe is not asked to retry a Printful failure.
 
 Customers look up one order at `/shop/order/` with the email and the 8-character order number from `/shop/thanks/`. There is no public list.
+
+## Order alerts
+
+Graham gets order mail through Cloudflare Email Routing. No other email provider is used. `wrangler.jsonc` binds `ORDER_MAIL` with destination `belushi1@protonmail.com`, and sets `ORDER_NOTIFY_EMAIL` and `ORDER_MAIL_FROM` (`orders@belushi.live`). The binding is valid before Email Routing is turned on. If a send throws, the Worker logs a redacted error and still returns the webhook response. Order creation is unchanged.
+
+A paid Checkout Session emails `belushi1@protonmail.com` after the Printful draft is stored. The subject is `New Belushi Live order: <product> <color>/<size>`. The body has the order code, item, amount paid, shipping charged, customer name and city/state, the Printful order id and status, and `Confirm and pay: https://www.printful.com/dashboard?order_id=<id>`. If the draft is not created, the subject is `ACTION NEEDED: Belushi Live order not sent to Printful` and the body includes the error. A Stripe retry does not send another message once the Printful order id is stored. A `package_shipped` webhook emails `Shipped: Belushi Live order <code>` with the carrier and tracking number.
+
+One-time setup in the Cloudflare dashboard:
+
+1. Open the **belushi.live** zone → **Email** → **Email Routing** → **Enable** (accept the DNS records).
+2. **Destination addresses** → add `belushi1@protonmail.com` and click the verification link in ProtonMail.
+
+To try the pipe before a real order, set the `NOTIFY_TEST_TOKEN` secret, then `POST /api/notify-test` with header `X-Admin-Token` set to that secret. The response is `{ ok: true }` or `{ ok: false, error }`.
 
 ## Print files
 

@@ -7,6 +7,7 @@ import { handleSubscribe } from "./subscribe.js";
 import {
   handleCheckout,
   handleShippingQuote,
+  handleNotifyTest,
   handleOrderStatus,
   handlePrintfulWebhook,
   handleShopGetWithEnv,
@@ -42,7 +43,7 @@ var FEATURED_CACHE = "https://belushi.live/api/featured";
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.all([refreshFeatured(env), retryFailedOrders(env)]));
+    ctx.waitUntil(Promise.all([refreshFeatured(env), retryFailedOrders(env, undefined, ctx)]));
   },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
@@ -103,10 +104,13 @@ export default {
       return handleCheckout(request, env);
     }
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") {
-      return handleStripeWebhook(request, env);
+      return handleStripeWebhook(request, env, undefined, undefined, ctx);
     }
     if (url.pathname === "/api/printful-webhook" && request.method === "POST") {
-      return handlePrintfulWebhook(request, env);
+      return handlePrintfulWebhook(request, env, undefined, ctx);
+    }
+    if (url.pathname === "/api/notify-test") {
+      return handleNotifyTest(request, env);
     }
     if (url.pathname === "/api/shop/thanks" && request.method === "GET") {
       return handleThanks(request, env);
