@@ -2,10 +2,95 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Belushi.live</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belushi.live — Fireside Lounge</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: linear-gradient(180deg, #1a0f0a 0%, #2d1b12 100%);
+      color: #f4e4c1;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      background: radial-gradient(circle at center, #3d2418 0%, transparent 70%);
+    }
+    h1 {
+      font-size: 4rem;
+      margin: 0;
+      color: #ff6b35;
+      text-shadow: 0 0 20px #ff4500, 0 0 40px #ff6b35;
+      letter-spacing: 2px;
+    }
+    .subtitle {
+      font-size: 1.5rem;
+      color: #ffb347;
+      margin-top: 0.5rem;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1.5rem;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: #f4e4c1;
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid #ff6b35;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+    nav a:hover {
+      background: #ff6b35;
+      color: #1a0f0a;
+    }
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      text-align: center;
+    }
+    .cta {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 1rem 2rem;
+      background: #ff6b35;
+      color: #1a0f0a;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 4px;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+  </style>
 </head>
 <body>
-  <h1>Belushi.live</h1>
-  <p>Fireside Lounge — coming soon.</p>
+  <header>
+    <h1>BELUSHI</h1>
+    <p class="subtitle">Fireside Lounge</p>
+  </header>
+  <nav>
+    <a href="#">Lounge Fireside</a>
+    <a href="#">Off the Rails</a>
+    <a href="#">Open Lines</a>
+    <a href="/bootcamp">Crypto Bootcamp</a>
+    <a href="https://rumble.com/c/Belushi" target="_blank">Rumble</a>
+  </nav>
+  <main>
+    <p>Funny rants, hard truths, and late-night conversations from the cabin.</p>
+    <a class="cta" href="https://rumble.com/c/Belushi" target="_blank">Watch on Rumble</a>
+  </main>
+  <footer>
+    belushi.live — Hosted free on Cloudflare Pages
+  </footer>
 </body>
 </html>
