@@ -5,3 +5,4 @@ wrangler.toml
 .gitignore
 .wrangler/
 worker/
+docs/

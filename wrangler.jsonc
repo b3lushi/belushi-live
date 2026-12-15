@@ -19,6 +19,7 @@
       "/api/order",
       "/api/waitlist",
       "/api/booking",
+      "/api/subscribe",
       "/api/featured",
       "/bootcamp",
       "/bootcamp/*"

@@ -130,6 +130,10 @@ This is obscurity, not access control. Anyone with the URL can open the pages.
 
 Quizzes score in the browser: 6 of 7 to pass, a reshuffled order on retake, and a 24-hour wait in that browser after three attempts under the mark. That wait is not enforced on the server.
 
+## Mailing list
+
+`/join/` posts to `POST /api/subscribe`. Setup, the Kit form, the welcome email, and the Worker secrets are in [`docs/MAILING-LIST.md`](docs/MAILING-LIST.md). Until `KIT_API_KEY` and `KIT_FORM_ID` exist, the page says signups open soon.
+
 ## TODOs for Graham
 
 - Paste the SoFi referral link. It was not on the Rumble channel About page or the episode descriptions checked in December 2026. It is still marked TODO on the public disclosure and in Stage 1, lesson 1.3.
