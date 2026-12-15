@@ -8,6 +8,7 @@
     "PRINTFUL_AUTO_CONFIRM": "false",
     "ORDER_NOTIFY_EMAIL": "belushi1@protonmail.com",
     "ORDER_MAIL_FROM": "orders@belushi.live",
+    "SUPPORT_EMAIL": "support@belushi.live",
     "CUSTOMER_EMAILS_ENABLED": "true"
   },
   "send_email": [

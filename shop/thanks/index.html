@@ -50,6 +50,7 @@
       </div>
     </section>
 
+    <p class="deck">Questions: <a href="mailto:support@belushi.live">support@belushi.live</a></p>
   </main>
   <footer class="site-footer">
     <div class="footer-inner footer-grid">
@@ -83,13 +84,13 @@
     return res.json().then(function (body) { return { ok: res.ok, body: body }; });
   }).then(function (result) {
     if (!result.ok || !result.body || !result.body.ok) {
-      copy.textContent = "We could not confirm that checkout. If you were charged, use the receipt email to reach us.";
+      copy.textContent = "We could not confirm that checkout. If you were charged, write support@belushi.live.";
       return;
     }
     var name = result.body.name ? result.body.name + ", your" : "Your";
-    copy.textContent = name + " order " + result.body.orderNumber + " is confirmed. Stripe emails a receipt. Tracking will appear on the order page.";
+    copy.textContent = name + " order " + result.body.orderNumber + " is confirmed. Stripe emails a receipt. Tracking will appear on the order page. Questions: support@belushi.live.";
   }).catch(function () {
-    copy.textContent = "We could not confirm that checkout. If you were charged, use the receipt email to reach us.";
+    copy.textContent = "We could not confirm that checkout. If you were charged, write support@belushi.live.";
   });
 })();
 </script>
