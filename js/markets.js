@@ -38,6 +38,7 @@
   var wsLive = false;
 
   connect();
+  loadGeckoPrices();
   loadSparklines();
   loadStocks();
   window.setInterval(loadStocks, 30000);
