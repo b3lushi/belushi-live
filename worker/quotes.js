@@ -409,7 +409,7 @@ async function buildFeatured(env, request) {
   return {
     status: "latest",
     label: "LATEST",
-    title: "Home of Belushi",
+    title: "House of Belushi",
     url: "https://rumble.com/c/Belushi",
     thumbnail: "",
     show: "",
