@@ -6,3 +6,4 @@ wrangler.toml
 .wrangler/
 worker/
 docs/
+migrations/

@@ -1,14 +1,7 @@
 (function () {
   var form = document.getElementById("join-form");
   var note = document.getElementById("join-status");
-  var soon = document.getElementById("join-soon");
   if (!form || !note) return;
-
-  fetch("/api/subscribe").then(function (res) {
-    return res.json().then(function (data) {
-      if (res.status === 503 || (data && data.reason === "not_configured")) showSoon();
-    });
-  }).catch(function () {});
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -35,13 +28,11 @@
         return { status: res.status, data: data || {} };
       });
     }).then(function (result) {
-      if (result.status === 503 || result.data.reason === "not_configured") {
-        showSoon();
-        return;
-      }
       if (result.data.ok) {
         form.hidden = true;
-        setNote("Almost there. Check your inbox to confirm your email.", false);
+        setNote(result.data.kit
+          ? "Almost there. Check your inbox to confirm your email."
+          : "You're on the list. You'll be first to hear about events and announcements.", false);
         return;
       }
       setNote(result.data.error || "Something went wrong. Please try again.", true);
@@ -60,11 +51,5 @@
   function setNote(text, isError) {
     note.textContent = text;
     note.classList.toggle("is-error", !!isError);
-  }
-
-  function showSoon() {
-    form.hidden = true;
-    if (soon) soon.hidden = false;
-    setNote("", false);
   }
 })();
