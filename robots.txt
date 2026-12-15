@@ -1,5 +1,7 @@
 User-agent: *
-Disallow: /bootcamp/course/
-Disallow: /bootcamp/book/
+# BOOTCAMP:START
+# Disallow: /bootcamp/course/
+# Disallow: /bootcamp/book/
+# BOOTCAMP:END
 
 Sitemap: https://belushi.live/sitemap.xml

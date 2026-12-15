@@ -78,6 +78,21 @@ SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026). The
 
 Until that binding exists, the endpoints still return success and write the submission to the Worker logs. Nothing on the shop page takes a card payment. `POST /api/booking` uses the same `SHOP_KV` binding.
 
+## Crypto wallet button
+
+The homepage hero reads `cryptoWalletUrl` and `cryptoWalletLabel` from `data/site.json`. The current values open `https://wallet.rumble.com/tip/c/Belushi` with the label `Tip on Rumble`. To change it, edit those two fields and deploy. Leave `cryptoWalletUrl` as `""` to hide the button. A web address opens in a new tab. A raw address, with no `http://` or `https://`, is copied to the clipboard and the button reads `Copied`.
+
+## Re-enabling Bootcamp
+
+Crypto Bootcamp is unpublished. `data/site.json` has `"bootcampEnabled": false`, and `wrangler.jsonc` has `"BOOTCAMP_ENABLED": "false"`. While both are false, public pages keep the Bootcamp links inside `<!-- BOOTCAMP:START -->` … `<!-- BOOTCAMP:END -->` comments, `/bootcamp` and `/bootcamp/*` return the 404 page, and `POST /api/booking` returns 404. The Bootcamp HTML, styles, and Worker code stay in the repo.
+
+To turn it back on:
+
+1. In `data/site.json`, set `"bootcampEnabled"` to `true`.
+2. In `wrangler.jsonc`, set the `BOOTCAMP_ENABLED` var to `"true"`.
+3. On every public HTML page and in `sitemap.xml`, each hidden block is one comment: `<!-- BOOTCAMP:START` … `BOOTCAMP:END -->`. Delete those two markers and leave the markup between them. In `robots.txt`, remove the `# ` from the two `Disallow` lines inside the Bootcamp note.
+4. Commit and deploy. Both flags must be true. If either one stays false, the Worker still hides the pages and the booking endpoint.
+
 ## Crypto Bootcamp
 
 The public price is $500 once. That includes the full first course and one 60-minute live session with Belushi.

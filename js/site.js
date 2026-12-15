@@ -45,6 +45,46 @@
   bindThumbErrors();
   applyCatalog();
   loadFeatured();
+  loadWallet();
+
+  function loadWallet() {
+    var button = document.getElementById("wallet-button");
+    if (!button) return;
+    fetch("/data/site.json", { cache: "no-store" }).then(asJson).then(function (config) {
+      var value = config && String(config.cryptoWalletUrl || "").trim();
+      var label = (config && String(config.cryptoWalletLabel || "").trim()) || "Crypto Wallet";
+      if (!value) {
+        button.remove();
+        return;
+      }
+      if (/^https?:\/\//i.test(value)) {
+        var link = document.createElement("a");
+        link.className = "btn btn-charcoal-line";
+        link.id = "wallet-button";
+        link.href = value;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label;
+        button.replaceWith(link);
+        return;
+      }
+      var copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "btn btn-charcoal-line";
+      copy.id = "wallet-button";
+      copy.textContent = label;
+      copy.addEventListener("click", function () {
+        var done = function () {
+          copy.textContent = "Copied";
+          window.setTimeout(function () { copy.textContent = label; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(done).catch(function () {});
+        }
+      });
+      button.replaceWith(copy);
+    }).catch(function () {});
+  }
 
   function loadFeatured() {
     var link = document.getElementById("feature-hero");
