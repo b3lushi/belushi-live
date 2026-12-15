@@ -1,4 +1,5 @@
 import shop from "../data/shop.json" with { type: "json" };
+import { threadOptionId } from "../worker/fulfillment.js";
 
 var token = String(process.env.PRINTFUL_API_TOKEN || "").trim();
 if (!token) {
@@ -10,30 +11,56 @@ var headers = {
   authorization: "Bearer " + token,
   "content-type": "application/json"
 };
-var list = await fetch("https://api.printful.com/store/products", { headers: headers });
-var catalog = await list.json().catch(function () { return {}; });
-if (!list.ok) {
-  console.error("Could not list sync products", list.status);
+
+async function readBody(res) {
+  var text = await res.text();
+  var data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+  return { text: text, data: data };
+}
+
+var listRes = await fetch("https://api.printful.com/store/products", { headers: headers });
+var list = await readBody(listRes);
+if (!listRes.ok) {
+  console.error("Could not list sync products", listRes.status);
+  console.error(list.text);
   process.exit(1);
 }
 
 for (var p = 0; p < shop.products.length; p++) {
   var product = shop.products[p];
+  var existing = (list.data.result || []).filter(function (item) { return item.name === product.name; })[0];
+  var known = {};
+  if (existing) {
+    var detailRes = await fetch("https://api.printful.com/store/products/" + existing.id, { headers: headers });
+    var detail = await readBody(detailRes);
+    if (!detailRes.ok) {
+      console.error(product.id, "could not load existing product", detailRes.status);
+      console.error(detail.text);
+      process.exit(1);
+    }
+    var current = (detail.data.result && detail.data.result.sync_variants) || [];
+    current.forEach(function (variant) {
+      if (variant.external_id) known[variant.external_id] = variant.id;
+    });
+  }
   var variants = [];
   product.colors.forEach(function (color) {
     Object.keys(color.sizes).forEach(function (size) {
-      var file = { type: product.placement, url: product.printFile };
+      var externalId = "bl-" + product.id + "-" + color.id + "-" + size.toLowerCase().replace(/\s+/g, "-");
       var variant = {
         retail_price: Number(product.retailPrice).toFixed(2),
         variant_id: color.sizes[size],
-        external_id: "bl-" + product.id + "-" + color.id + "-" + size.toLowerCase().replace(/\s+/g, "-"),
-        files: [file]
+        external_id: externalId,
+        files: [{ type: product.placement, url: product.printFile }]
       };
-      if (product.threadColor) variant.options = [{ id: "thread_colors", value: [product.threadColor] }];
+      if (known[externalId]) variant.id = known[externalId];
+      if (product.threadColor) {
+        variant.options = [{ id: threadOptionId(product.placement), value: [product.threadColor] }];
+      }
       variants.push(variant);
     });
   });
-  var existing = (catalog.result || []).filter(function (item) { return item.name === product.name; })[0];
   var res = await fetch(
     existing ? "https://api.printful.com/store/products/" + existing.id : "https://api.printful.com/store/products",
     {
@@ -42,8 +69,10 @@ for (var p = 0; p < shop.products.length; p++) {
       body: JSON.stringify({ sync_product: { name: product.name }, sync_variants: variants })
     }
   );
+  var body = await readBody(res);
   if (!res.ok) {
     console.error(product.id, existing ? "update failed" : "create failed", res.status);
+    console.error(body.text);
     process.exit(1);
   }
   console.log((existing ? "Updated" : "Created") + " " + product.name + " (" + variants.length + " variants)");

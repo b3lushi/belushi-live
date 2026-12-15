@@ -229,7 +229,7 @@ var hat = printfulOrderBody({
 });
 assert.equal(hat.items[0].files[0].type, "embroidery_front_large");
 assert.equal(hat.items[0].files[0].position, undefined);
-assert.deepEqual(hat.items[0].options, [{ id: "thread_colors", value: ["#FFFFFF"] }]);
+assert.deepEqual(hat.items[0].options, [{ id: "thread_colors_front_large", value: ["#FFFFFF"] }]);
 
 calls = [];
 await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
