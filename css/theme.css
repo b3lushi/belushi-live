@@ -7,18 +7,31 @@
   --font-display: "Playfair Display", "Iowan Old Style", Palatino, Georgia, serif;
   --font-sans: Montserrat, "Segoe UI", Helvetica, Arial, sans-serif;
 
-  --color-bg: #f3f0ea;
-  --color-surface: #fbfaf7;
-  --color-ink: #1a1c1f;
-  --color-ink-soft: #4a463f;
-  --charcoal: #2b2b2b;
-  --charcoal-2: #36383b;
-  --charcoal-line: #4a4d52;
-  --color-line: var(--charcoal-line);
-  --color-inverse: #14171c;
-  --color-inverse-text: #f4f1eb;
-  --color-inverse-soft: #d5cec3;
-  --color-accent: #8d2c3a;
+  --ivory: #F5F1E8;
+  --ivory-card: #FBF9F4;
+  --charcoal: #2B2B2B;
+  --ink: #0E0E0E;
+  --navy: #16202F;
+  --navy-raise: #313945;
+  --muted: #646260;
+  --muted-on-navy: #A79E90;
+  --line: #C9C5BE;
+  --line-on-navy: #6F7479;
+  --live: #8D2C3A;
+  --market-up: #146C43;
+  --market-down: #8D2C3A;
+
+  --color-bg: var(--ivory);
+  --color-surface: var(--ivory-card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--muted);
+  --charcoal-2: var(--navy-raise);
+  --charcoal-line: var(--line);
+  --color-line: var(--line);
+  --color-inverse: var(--navy);
+  --color-inverse-text: var(--ivory);
+  --color-inverse-soft: var(--muted-on-navy);
+  --color-accent: var(--live);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
