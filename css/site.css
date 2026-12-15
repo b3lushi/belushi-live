@@ -521,6 +521,36 @@ a:hover {
   line-height: 1.15;
 }
 
+.sponsor-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  margin: 0 0 0.9rem;
+  padding: 1.35rem 1.5rem;
+  background: var(--color-surface);
+  border: var(--rule);
+}
+
+.sponsor-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.sponsor-logo--ink {
+  background: var(--color-inverse);
+}
+
+.sponsor-logo--feature {
+  aspect-ratio: 16 / 7;
+  max-width: 36rem;
+  margin: 1.75rem 0 0;
+  padding: 2rem 2.5rem;
+}
+
 .site-footer {
   border-top: var(--rule);
   padding: clamp(3rem, 6vw, 4.5rem) 0 var(--space-6);
