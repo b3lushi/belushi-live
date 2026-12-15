@@ -40,8 +40,7 @@ p {
 
 h1,
 h2,
-h3,
-.wordmark {
+h3 {
   font-family: var(--font-display);
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -69,7 +68,6 @@ a:hover {
 .band :focus-visible,
 .charcoal :focus-visible,
 .site-footer :focus-visible,
-.ticker :focus-visible,
 .live-banner :focus-visible {
   outline-color: var(--color-inverse-text);
 }
@@ -150,20 +148,22 @@ a:hover {
   justify-content: flex-end;
 }
 
-.wordmark {
+.brand-mark {
   justify-self: center;
-  color: var(--color-ink);
-  font-size: clamp(1rem, 2.4vw, 1.35rem);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wordmark);
-  line-height: 1;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
   text-decoration: none;
-  text-transform: uppercase;
-  padding-left: var(--tracking-wordmark);
 }
 
-.wordmark:hover {
+.brand-mark img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.brand-mark:hover {
   text-decoration: none;
   opacity: 0.72;
 }
@@ -176,8 +176,7 @@ a:hover {
 .card-kicker,
 .card-meta,
 .brand-meta,
-.footer-title,
-.tick-sym {
+.footer-title {
   font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: var(--tracking-label);
@@ -226,41 +225,6 @@ a:hover {
   text-decoration-color: var(--charcoal);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
-}
-
-.ticker {
-  overflow: hidden;
-  width: 100%;
-  max-width: 100%;
-  border-top: 1px solid var(--charcoal-line);
-  background: var(--charcoal);
-  padding: 0.5rem 0;
-  color: var(--color-inverse-text);
-  font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ticker-track {
-  display: flex;
-  gap: 1.6rem;
-  width: max-content;
-  padding-left: 1.6rem;
-  animation: ticker-marquee 48s linear infinite;
-}
-
-.ticker:hover .ticker-track,
-.ticker:focus-within .ticker-track {
-  animation-play-state: paused;
-}
-
-.tick {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.tick-sym {
-  font-size: 0.62rem;
-  margin-right: 0.35rem;
 }
 
 .hero,
@@ -743,6 +707,12 @@ a:hover {
   text-decoration: none;
 }
 
+.footer-brand img {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+}
+
 .footer-title {
   margin: 0 0 0.8rem;
   font-size: var(--text-xs);
@@ -1081,11 +1051,13 @@ stripe-buy-button {
     right: 1rem;
   }
 
-  .wordmark {
-    display: inline-block;
-    max-width: 100%;
-    font-size: 0.95rem;
-    letter-spacing: 0.12em;
+  .brand-mark {
+    display: inline-flex;
+  }
+
+  .brand-mark img {
+    width: 34px;
+    height: 34px;
   }
 
   .site-nav {
@@ -1272,26 +1244,12 @@ stripe-buy-button {
   }
 }
 
-@keyframes ticker-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .live-dot {
-    animation: none;
-  }
-
-  .ticker {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .ticker-track {
     animation: none;
   }
 }

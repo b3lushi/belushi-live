@@ -1,13 +1,4 @@
 (function () {
-  var COINS = [
-    ["bitcoin", "BTC"],
-    ["ethereum", "ETH"],
-    ["solana", "SOL"],
-    ["ripple", "XRP"],
-    ["dogecoin", "DOGE"],
-    ["stellar", "XLM"],
-    ["hedera-hashgraph", "HBAR"]
-  ];
   var nav = document.getElementById("site-nav");
   var toggle = document.querySelector(".nav-toggle");
 
@@ -28,18 +19,6 @@
   var banner = document.getElementById("live-banner");
   if (banner) {
     loadLive(banner);
-  }
-
-  var ticker = document.getElementById("ticker");
-  var tickerTimer = 0;
-  if (ticker) {
-    refreshTicker(ticker);
-    tickerTimer = window.setInterval(function () {
-      if (!document.hidden) refreshTicker(ticker);
-    }, 60000);
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) refreshTicker(ticker);
-    });
   }
 
   bindThumbErrors();
@@ -198,71 +177,6 @@
     var m = parseInt(bits[1], 10);
     if (isNaN(h) || isNaN(m)) return null;
     return h * 60 + m;
-  }
-
-  function refreshTicker(el) {
-    var ids = COINS.map(function (c) { return c[0]; }).join(",");
-    var url = "https://api.coingecko.com/api/v3/simple/price?ids=" + ids +
-      "&vs_currencies=usd&include_24hr_change=true";
-    var crypto = fetch(url).then(function (res) {
-      if (!res.ok) throw new Error("price");
-      return res.json();
-    }).then(function (data) {
-      var items = [];
-      for (var i = 0; i < COINS.length; i++) {
-        var row = data[COINS[i][0]];
-        if (!row || typeof row.usd !== "number") continue;
-        var change = typeof row.usd_24h_change === "number" ? row.usd_24h_change : null;
-        items.push(tickHtml(COINS[i][1], row.usd, change));
-      }
-      return items;
-    }).catch(function () { return []; });
-
-    var markets = fetch("/api/quotes").then(function (res) {
-      if (!res.ok) throw new Error("quotes");
-      return res.json();
-    }).then(function (data) {
-      var items = [];
-      var quotes = data && data.quotes;
-      if (!Array.isArray(quotes)) return items;
-      quotes.forEach(function (quote) {
-        if (!quote || typeof quote.price !== "number" || !quote.symbol) return;
-        var change = typeof quote.change === "number" ? quote.change : null;
-        items.push(tickHtml(quote.symbol, quote.price, change));
-      });
-      return items;
-    }).catch(function () { return []; });
-
-    Promise.all([crypto, markets]).then(function (parts) {
-      var items = parts[0].concat(parts[1]);
-      if (!items.length) {
-        el.hidden = true;
-        el.innerHTML = "";
-        return;
-      }
-      var row = items.join("");
-      el.innerHTML = '<div class="ticker-track">' + row + row + "</div>";
-      el.hidden = false;
-    });
-  }
-
-  function tickHtml(symbol, price, change) {
-    var changeText = "";
-    if (typeof change === "number") {
-      changeText = " " + (change >= 0 ? "+" : "") + change.toFixed(1) + "%";
-    }
-    return '<p class="tick"><span class="tick-sym">' + escapeHtml(symbol) +
-      "</span>" + formatUsd(price) + changeText + "</p>";
-  }
-
-  function formatUsd(n) {
-    var digits = n >= 100 ? 0 : n >= 1 ? 2 : 4;
-    return n.toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    });
   }
 
   function applyCatalog() {
