@@ -78,7 +78,7 @@ SpaceX trades on Nasdaq as SPCX (Class A common stock, listed 12 June 2026).
 ]
 ```
 
-Until that binding exists, the endpoints still return success and write the submission to the Worker logs. Nothing on the shop page takes a card payment. `POST /api/booking` uses the same `SHOP_KV` binding.
+Until that binding exists, the request endpoints still return success and write the submission to the Worker logs. Card checkout is separate and stays off until the Printful and Stripe secrets exist. See [`docs/SHOP-PRINTFUL.md`](docs/SHOP-PRINTFUL.md). `POST /api/booking` uses the same `SHOP_KV` binding.
 
 ## Crypto wallet button
 

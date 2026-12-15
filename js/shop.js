@@ -1,12 +1,52 @@
 (function () {
   var orderForm = document.getElementById("order-form");
   var waitForm = document.getElementById("waitlist-form");
+  var buy = document.getElementById("shop-buy");
   if (orderForm) orderForm.addEventListener("submit", function (event) {
     submitForm(event, orderForm, "/api/order", "Request received. Belushi will follow up by email. This is not a payment.");
   });
   if (waitForm) waitForm.addEventListener("submit", function (event) {
     submitForm(event, waitForm, "/api/waitlist", "You are on the waitlist. Watch your inbox.");
   });
+  if (buy) loadShop();
+
+  function loadShop() {
+    Promise.all([
+      fetch("/api/shop-status", { cache: "no-store" }).then(function (res) { return res.json(); }),
+      fetch("/api/shop", { cache: "no-store" }).then(function (res) { return res.json(); })
+    ]).then(function (pair) {
+      var status = pair[0] || {};
+      var catalog = pair[1] || {};
+      if (status.printful && status.stripe && catalog.products) showCatalog(catalog);
+    }).catch(function () {});
+  }
+
+  function showCatalog(catalog) {
+    var order = document.getElementById("shop-order");
+    var wait = document.getElementById("shop-wait");
+    var legacy = document.getElementById("shop-legacy");
+    var live = document.getElementById("shop-live");
+    var grid = document.getElementById("product-grid");
+    if (order) order.hidden = true;
+    if (wait) wait.hidden = true;
+    if (legacy) legacy.hidden = true;
+    if (live) live.hidden = false;
+    if (!grid) return;
+    catalog.products.forEach(function (product) {
+      var card = document.createElement("a");
+      card.className = "shop-card";
+      card.href = "/shop/" + product.id + "/";
+      var img = document.createElement("img");
+      img.src = product.colors[0].image;
+      img.alt = product.name;
+      var name = document.createElement("h2");
+      name.textContent = product.name;
+      var price = document.createElement("p");
+      price.textContent = "$" + Number(product.retailPrice).toFixed(2);
+      card.append(img, name, price);
+      grid.appendChild(card);
+    });
+  }
 
   function submitForm(event, form, url, successText) {
     event.preventDefault();

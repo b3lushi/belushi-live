@@ -1,0 +1,85 @@
+{
+  "currency": "usd",
+  "products": [
+    {
+      "id": "tee",
+      "name": "Belushi Live Tee",
+      "technique": "dtg",
+      "placement": "front",
+      "retailPrice": 39.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-tee-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/tee-black.webp",
+          "sizes": { "S": 11869, "M": 11870, "L": 11871, "XL": 11872, "2XL": 11873, "3XL": 17229 }
+        },
+        {
+          "id": "french-navy",
+          "label": "French Navy",
+          "swatch": "#1C2C4A",
+          "image": "/img/shop/tee-navy.webp",
+          "sizes": { "S": 11879, "M": 11880, "L": 11881, "XL": 11882, "2XL": 11883, "3XL": 17231 }
+        },
+        {
+          "id": "anthracite",
+          "label": "Anthracite",
+          "swatch": "#3A3F42",
+          "image": "/img/shop/tee-grey.webp",
+          "sizes": { "S": 12424, "M": 12425, "L": 12426, "XL": 12427, "2XL": 12428 }
+        }
+      ]
+    },
+    {
+      "id": "hoodie",
+      "name": "Belushi Live Hoodie",
+      "technique": "dtg",
+      "placement": "front",
+      "retailPrice": 69.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-hoodie-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/hoodie-black.webp",
+          "sizes": { "S": 12372, "M": 12373, "L": 12374, "XL": 12375, "2XL": 12376 }
+        },
+        {
+          "id": "french-navy",
+          "label": "French Navy",
+          "swatch": "#1C2C4A",
+          "image": "/img/shop/hoodie-navy.webp",
+          "sizes": { "S": 12387, "M": 12388, "L": 12389, "XL": 12390, "2XL": 12391 }
+        }
+      ]
+    },
+    {
+      "id": "hat",
+      "name": "Belushi Live Hat",
+      "technique": "embroidery",
+      "placement": "embroidery_front_large",
+      "threadColor": "#FFFFFF",
+      "retailPrice": 29.99,
+      "printFile": "https://belushi.live/img/print/belushi-live-hat-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/hat-black.webp",
+          "sizes": { "One size": 12689 }
+        },
+        {
+          "id": "charcoal",
+          "label": "Charcoal",
+          "swatch": "#36454F",
+          "image": "/img/shop/hat-grey.webp",
+          "sizes": { "One size": 12690 }
+        }
+      ]
+    }
+  ]
+}
