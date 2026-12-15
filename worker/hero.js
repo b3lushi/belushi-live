@@ -1,8 +1,17 @@
+import catalogData from "../data/catalog.json";
+
 var CHANNEL_PAGES = [
   "https://rumble.com/c/Belushi/livestreams",
   "https://rumble.com/c/Belushi",
   "https://rumble.com/c/Belushi/videos"
 ];
+
+var EMBED_HEADERS = {
+  "user-agent": "BelushiLive/1.0",
+  "accept": "application/json"
+};
+
+var SEED_LIMIT = 4;
 
 var HERO_CACHE = "https://belushi.live/api/hero-shows";
 var HERO_TTL = 480;
@@ -59,12 +68,21 @@ export function selectHeroShows(videos, now) {
   return [lead].concat(before.slice(0, 2)).map(toPublic);
 }
 
-export async function fetchHeroShows(fetchImpl, now) {
+export async function fetchHeroShows(fetchImpl, now, seeds) {
   var fetcher = fetchImpl || fetch;
+  var when = now || new Date();
+  var videos = await videosFromChannel(fetcher, when);
+  if (!videos.length) {
+    videos = await videosFromEmbeds(fetcher, seeds == null ? catalogSeeds() : seeds);
+  }
+  return selectHeroShows(videos, when);
+}
+
+async function videosFromChannel(fetcher, now) {
   var pages = await Promise.all(CHANNEL_PAGES.map(function (page) {
     return fetcher(page, {
       headers: {
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "user-agent": "BelushiLive/1.0",
         "accept": "text/html"
       },
       signal: AbortSignal.timeout(8000)
@@ -81,7 +99,100 @@ export async function fetchHeroShows(fetchImpl, now) {
   pages.forEach(function (html) {
     parseRumbleListing(html, now).forEach(function (video) { videos.push(video); });
   });
-  return selectHeroShows(videos, now || new Date());
+  return videos;
+}
+
+async function videosFromEmbeds(fetcher, seeds) {
+  var rows = await Promise.all((seeds || []).map(function (seed, index) {
+    return loadEmbed(fetcher, seed, index).catch(function () { return null; });
+  }));
+  return rows.filter(Boolean);
+}
+
+async function loadEmbed(fetcher, seed, index) {
+  var pageUrl = canonicalVideoUrl(seed && seed.url);
+  if (!pageUrl) return null;
+  var listed = await getJson(fetcher, "https://rumble.com/api/Media/oembed.json?url=" + encodeURIComponent(pageUrl));
+  if (!listed || !listed.title) return null;
+  var embedId = embedIdFrom(listed.html || "");
+  var detail = embedId
+    ? await getJson(fetcher, "https://rumble.com/embedJS/u3/?request=video&ver=2&v=" + encodeURIComponent(embedId))
+    : null;
+  var title = decodeHtml((detail && detail.title) || listed.title);
+  var thumbnail = httpsResource((detail && detail.i) || listed.thumbnail_url || "");
+  var url = canonicalVideoUrl(detail && detail.l ? "https://rumble.com" + detail.l : pageUrl);
+  if (!title || !url || !thumbnail) return null;
+  var status = detail ? statusFromEmbed(detail) : (Number(listed.duration) > 0 ? "past" : "upcoming");
+  var times = detail ? embedTiming(detail, status) : { startsAt: null, sortTime: null };
+  return {
+    title: title,
+    url: url,
+    thumbnail: thumbnail,
+    status: status,
+    startsAt: times.startsAt,
+    sortTime: times.sortTime,
+    show: showName(title),
+    order: index
+  };
+}
+
+function catalogSeeds() {
+  var list = [];
+  var shows = catalogData && catalogData.shows || [];
+  shows.forEach(function (show) {
+    (show.episodes || []).forEach(function (episode) {
+      var url = canonicalVideoUrl(episode && episode.url);
+      if (url) list.push({ url: url, seq: episode.seq || 0 });
+    });
+  });
+  var seen = {};
+  return list.filter(function (item) {
+    if (seen[item.url]) return false;
+    seen[item.url] = true;
+    return true;
+  }).sort(function (a, b) { return b.seq - a.seq; }).slice(0, SEED_LIMIT);
+}
+
+function statusFromEmbed(data) {
+  var live = Number(data.live);
+  var placeholder = truthy(data.live_placeholder);
+  var duration = Number(data.duration);
+  if (!isFinite(duration)) duration = 0;
+  if (live === 2) return "live";
+  if (live === 1 && (placeholder || duration === 0)) return "upcoming";
+  if (duration === 0 && placeholder) return "upcoming";
+  return "past";
+}
+
+function embedTiming(data, status) {
+  var published = millis(data.pubDate);
+  var scheduled = millis(data.live_datetime);
+  if (status === "upcoming") return { startsAt: scheduled, sortTime: scheduled };
+  if (status === "live") {
+    var liveAt = scheduled || published;
+    return { startsAt: liveAt, sortTime: liveAt == null ? Date.now() : liveAt };
+  }
+  return { startsAt: published, sortTime: published };
+}
+
+function embedIdFrom(html) {
+  var found = String(html || "").match(/embed\/(v[0-9a-z]+)/i);
+  return found ? found[1] : "";
+}
+
+async function getJson(fetcher, url) {
+  var res = await fetcher(url, {
+    headers: EMBED_HEADERS,
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!res || !res.ok) return null;
+  var text = await res.text();
+  if (!text || text.trim() === "false") return null;
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    return null;
+  }
 }
 
 export async function heroShowsResponse(ctx, fetchImpl, now) {

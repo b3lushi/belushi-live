@@ -231,6 +231,62 @@ assert.equal(blocked.status, 200);
 assert.equal(blocked.headers.get("cache-control"), "public, max-age=60");
 assert.deepEqual(await blocked.json(), []);
 
+globalThis.fetch = async function (url) {
+  var href = String(url);
+  if (href.indexOf("/c/Belushi") !== -1) {
+    return new Response("<title>Just a moment...</title>", { status: 403 });
+  }
+  if (href.indexOf("oembed.json") !== -1) {
+    var page = decodeURIComponent(href.split("url=")[1] || "");
+    var embed = page.indexOf("v7jxbaq") !== -1 ? "v7hqyd8" : "v7hmrtm";
+    var upcoming = page.indexOf("v7jxbaq") !== -1;
+    return Response.json({
+      title: upcoming
+        ? "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT"
+        : "SATURDAY GRAB BAG LIVE! 5PM EST",
+      thumbnail_url: upcoming
+        ? "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg"
+        : "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+      duration: upcoming ? 0 : 7365,
+      html: "<iframe src=\"https://rumble.com/embed/" + embed + "/\"></iframe>"
+    });
+  }
+  if (href.indexOf("embedJS") !== -1) {
+    var upcomingEmbed = href.indexOf("v7hqyd8") !== -1;
+    return Response.json({
+      title: upcomingEmbed
+        ? "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta &amp; Belushi | 6PM EDT"
+        : "SATURDAY GRAB BAG LIVE! 5PM EST",
+      i: upcomingEmbed
+        ? "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg"
+        : "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+      l: upcomingEmbed
+        ? "/v7jxbaq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html"
+        : "/v7jt4r4-saturday-grab-bag-live-5pm-est.html",
+      live: upcomingEmbed ? 1 : 0,
+      live_placeholder: upcomingEmbed,
+      duration: upcomingEmbed ? 0 : 7365,
+      pubDate: upcomingEmbed ? "2026-12-14T22:23:13+00:00" : "2026-12-12T22:04:00+00:00",
+      livestream_has_dvr: true
+    });
+  }
+  return new Response("no", { status: 404 });
+};
+
+var fromEmbed = await hero.fetchHeroShows(globalThis.fetch, NOW, [
+  { url: "https://rumble.com/v7jxbaq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html", seq: 50 },
+  { url: "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html", seq: 40 },
+  { url: "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html?e9s=1", seq: 39 }
+]);
+assert.equal(fromEmbed.length, 2);
+assert.equal(fromEmbed[0].status, "upcoming");
+assert.equal(fromEmbed[0].show, "Fireside Lounge");
+assert.equal(fromEmbed[0].startsAt, null);
+assert.equal(fromEmbed[0].title, "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT");
+assert.equal(fromEmbed[1].status, "past");
+assert.equal(fromEmbed[1].show, "Saturday Grab Bag");
+assert.equal(fromEmbed[1].url, "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html");
+
 var options = await worker.fetch(new Request("https://belushi.live/api/hero-shows", { method: "OPTIONS" }), {}, ctx());
 assert.equal(options.status, 204);
 
