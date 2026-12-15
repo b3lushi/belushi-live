@@ -1,6 +1,8 @@
 # Belushi.live
 
-Static site for [belushi.live](https://belushi.live). Cloudflare Pages publishes this repository as-is from the default branch. There is no build step and no build command. Do not add a bundler.
+Static site for [belushi.live](https://belushi.live). There is no build step and no bundler. Do not add one.
+
+`wrangler.jsonc` is an assets-only Worker config so Cloudflare Workers Builds can deploy this repository with `npx wrangler deploy`. The `name` must stay `belushi-live`, matching the Worker. The asset directory is the repository root, so `index.html` stays at the root. `.assetsignore` keeps git metadata, this README, and the Wrangler file out of the upload. `_headers` is still applied.
 
 Colors, type, and spacing live in [`css/theme.css`](css/theme.css). Playfair Display and Montserrat are self-hosted under `fonts/` (SIL Open Font License; see the OFL files in that folder).
 
