@@ -53,7 +53,8 @@
       if (!res.ok) throw new Error("featured");
       return res.json();
     }).then(function (data) {
-      if (!data || !data.url || !data.title) return;
+      if (!data || !data.title) return;
+      if (!/^https:\/\//.test(data.url || "") || !/^https:\/\//.test(data.thumbnail || "")) return;
       link.href = data.url;
       var label = document.getElementById("feature-label");
       var title = document.getElementById("feature-title");
@@ -61,7 +62,7 @@
       var img = document.getElementById("feature-img");
       if (label) label.textContent = data.label || "LATEST";
       if (title) title.textContent = data.title;
-      if (img && /^https:\/\//.test(data.thumbnail || "")) img.src = data.thumbnail;
+      if (img) img.src = data.thumbnail;
       if (when) when.textContent = data.status === "upcoming" && data.startsAt ? formatFeatureTime(data.startsAt) : "";
     }).catch(function () {});
   }

@@ -3,4 +3,5 @@ wrangler.jsonc
 wrangler.toml
 .git
 .gitignore
+.wrangler/
 worker/
