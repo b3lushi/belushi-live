@@ -1049,13 +1049,15 @@ main > .sponsors-intro.section:first-of-type {
   margin: 0;
   width: min(100%, 28rem);
   border: 1px solid var(--charcoal);
-  background: var(--ivory);
+  background: var(--navy);
 }
 
+.meet-photo picture,
 .meet-photo img {
   display: block;
   width: 100%;
   height: auto;
+  background: var(--navy);
 }
 
 .meet-copy h2 {
