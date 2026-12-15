@@ -5,8 +5,13 @@
   "vars": {
     "BOOTCAMP_ENABLED": "false",
     "WATCH_ENABLED": "false",
-    "PRINTFUL_AUTO_CONFIRM": "false"
+    "PRINTFUL_AUTO_CONFIRM": "false",
+    "ORDER_NOTIFY_EMAIL": "belushi1@protonmail.com",
+    "ORDER_MAIL_FROM": "orders@belushi.live"
   },
+  "send_email": [
+    { "name": "ORDER_MAIL", "destination_address": "belushi1@protonmail.com" }
+  ],
   "d1_databases": [
     {
       "binding": "SUBSCRIBERS_DB",
@@ -37,6 +42,7 @@
       "/api/stripe-webhook",
       "/api/printful-webhook",
       "/api/order-status",
+      "/api/notify-test",
       "/api/featured",
       "/bootcamp",
       "/bootcamp/*",

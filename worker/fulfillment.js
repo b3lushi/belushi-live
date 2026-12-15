@@ -1,4 +1,5 @@
 import shop from "../data/shop.json" with { type: "json" };
+import { failedOrderMail, newOrderMail, sendOrderMail, shippedMail } from "./order-mail.js";
 
 var EXTERNAL_ID_MAX = 32;
 var SHIP_ERROR = "We couldn't price shipping to that address.";
@@ -356,7 +357,7 @@ export async function handleCheckout(request, env, fetchImpl) {
   return json({ ok: true, url: payload.url });
 }
 
-export async function handleStripeWebhook(request, env, fetchImpl, nowMs) {
+export async function handleStripeWebhook(request, env, fetchImpl, nowMs, ctx) {
   var raw = await request.text();
   var ok = await verifyStripeSignature(raw, request.headers.get("stripe-signature"), secret(env, "STRIPE_WEBHOOK_SECRET"), nowMs);
   if (!ok) return json({ ok: false }, 400);
@@ -364,11 +365,11 @@ export async function handleStripeWebhook(request, env, fetchImpl, nowMs) {
   if (!event || event.type !== "checkout.session.completed") return json({ ok: true });
   var session = event.data && event.data.object;
   if (!session || session.payment_status !== "paid" || !session.id) return json({ ok: true });
-  var placed = await placePaidOrder(session, env, fetchImpl || fetch);
+  var placed = await placePaidOrder(session, env, fetchImpl || fetch, ctx);
   return json({ ok: true, status: placed });
 }
 
-export async function placePaidOrder(session, env, doFetch) {
+export async function placePaidOrder(session, env, doFetch, ctx) {
   var db = await openOrders(env);
   if (!db) return "no_db";
   var meta = session.metadata || {};
@@ -390,10 +391,10 @@ export async function placePaidOrder(session, env, doFetch) {
       if (existing && existing.printful_order_id) return "exists";
     }
   }
-  return submitPrintful(db, session.id, orderInput(session.id, variant, amount, recipient, shippingCents), env, doFetch);
+  return submitPrintful(db, session.id, orderInput(session.id, variant, amount, recipient, shippingCents), env, doFetch, ctx);
 }
 
-export async function retryFailedOrders(env, fetchImpl) {
+export async function retryFailedOrders(env, fetchImpl, ctx) {
   if (!secret(env, "PRINTFUL_API_TOKEN")) return;
   var db = await openOrders(env);
   if (!db) return;
@@ -406,7 +407,7 @@ export async function retryFailedOrders(env, fetchImpl) {
     var variant = findVariant(row.product, row.color, row.size);
     if (!variant) continue;
     var amount = checkoutAmount(variant.product, row.quantity);
-    await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch);
+    await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch, ctx);
   }
 }
 
@@ -464,7 +465,7 @@ export function printfulOrderIdFromWebhook(body) {
   return /^[0-9]+$/.test(String(id || "")) ? String(id) : "";
 }
 
-export async function handlePrintfulWebhook(request, env, fetchImpl) {
+export async function handlePrintfulWebhook(request, env, fetchImpl, ctx) {
   var body = await readJson(request);
   var orderId = printfulOrderIdFromWebhook(body);
   if (!orderId || !secret(env, "PRINTFUL_API_TOKEN")) return json({ ok: true });
@@ -480,6 +481,10 @@ export async function handlePrintfulWebhook(request, env, fetchImpl) {
   var shipment = (payload.result.shipments && payload.result.shipments[0]) || {};
   var db = await openOrders(env);
   if (!db) return json({ ok: true });
+  var prior = await db.prepare(
+    "SELECT short_id, tracking_number FROM orders WHERE printful_order_id = ?"
+  ).bind(orderId).first();
+  var alreadyShipped = prior && prior.tracking_number;
   await db.prepare(
     "UPDATE orders SET status = ?, carrier = ?, tracking_number = ?, tracking_url = ?, updated_at = ? WHERE printful_order_id = ?"
   ).bind(
@@ -490,14 +495,70 @@ export async function handlePrintfulWebhook(request, env, fetchImpl) {
     new Date().toISOString(),
     orderId
   ).run();
+  if (body && body.type === "package_shipped" && prior && prior.short_id && !alreadyShipped) {
+    await scheduleOrderMail(env, ctx, shippedMail({
+      code: prior.short_id,
+      carrier: shipment.carrier || "",
+      trackingNumber: shipment.tracking_number || "",
+      trackingUrl: shipment.tracking_url || ""
+    }));
+  }
   return json({ ok: true });
+}
+
+export async function handleNotifyTest(request, env) {
+  var token = secret(env, "NOTIFY_TEST_TOKEN");
+  if (!token || request.method !== "POST") return json({ ok: false }, 404);
+  var given = request.headers.get("x-admin-token") || "";
+  if (given.length !== token.length || !timingSafeEqual(given, token)) return json({ ok: false }, 401);
+  var result = await sendOrderMail(env, {
+    subject: "Belushi Live order alert test",
+    text: "This is a test of Belushi Live order alerts."
+  });
+  if (result.ok) return json({ ok: true });
+  return json({ ok: false, error: result.error || "Email could not be sent" });
 }
 
 function printfulAutoConfirm(env) {
   return String(env && env.PRINTFUL_AUTO_CONFIRM || "").trim().toLowerCase() === "true";
 }
 
-async function submitPrintful(db, sessionId, input, env, doFetch) {
+async function scheduleOrderMail(env, ctx, mail) {
+  var job = sendOrderMail(env, mail);
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(job);
+    return;
+  }
+  await job;
+}
+
+function orderNotice(code, input) {
+  var recipient = input.recipient || {};
+  return {
+    code: code,
+    productName: input.productName,
+    color: input.colorLabel,
+    size: input.size,
+    quantity: input.quantity,
+    amountCents: input.unitCents * input.quantity + input.shippingCents,
+    shippingCents: input.shippingCents,
+    name: recipient.name || "",
+    city: recipient.city || "",
+    state: recipient.stateCode || ""
+  };
+}
+
+function printfulFailureText(res, payload) {
+  var err = payload && payload.error;
+  var message = "";
+  if (typeof err === "string") message = err;
+  else if (err && err.message) message = String(err.message);
+  var text = "printful_" + res.status;
+  if (message) text += ": " + message;
+  return text;
+}
+
+async function submitPrintful(db, sessionId, input, env, doFetch, ctx) {
   var url = "https://api.printful.com/orders";
   if (printfulAutoConfirm(env)) url += "?confirm=true";
   var res = await doFetch(url, {
@@ -516,13 +577,22 @@ async function submitPrintful(db, sessionId, input, env, doFetch) {
       now,
       sessionId
     ).run();
-    console.log(JSON.stringify({ shop: "printful", status: res.status, order: await shortOrderId(sessionId) }));
+    var code = await shortOrderId(sessionId);
+    console.log(JSON.stringify({ shop: "printful", status: res.status, order: code }));
+    await scheduleOrderMail(env, ctx, failedOrderMail(Object.assign(orderNotice(code, input), {
+      error: printfulFailureText(res, payload)
+    })));
     return "failed";
   }
   var storedStatus = String(payload.result.status || (printfulAutoConfirm(env) ? "pending" : "draft"));
+  var printfulId = String(payload.result.id);
   await db.prepare(
     "UPDATE orders SET status = ?, printful_order_id = ?, error = NULL, updated_at = ? WHERE session_id = ?"
-  ).bind(storedStatus, String(payload.result.id), now, sessionId).run();
+  ).bind(storedStatus, printfulId, now, sessionId).run();
+  await scheduleOrderMail(env, ctx, newOrderMail(Object.assign(orderNotice(await shortOrderId(sessionId), input), {
+    printfulId: printfulId,
+    status: storedStatus
+  })));
   return "submitted";
 }
 
@@ -654,7 +724,10 @@ function orderInput(sessionId, variant, amount, recipient, shippingCents) {
     placement: variant.product.placement,
     printFile: variant.product.printFile,
     threadColor: variant.product.threadColor || "",
-    recipient: recipient
+    recipient: recipient,
+    productName: variant.product.name,
+    colorLabel: variant.label,
+    size: variant.size
   };
 }
 
