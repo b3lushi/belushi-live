@@ -447,6 +447,10 @@ a:hover {
   padding: clamp(3.5rem, 7vw, 6.5rem) 0;
 }
 
+.hero + .section {
+  padding-top: 0;
+}
+
 .section-head {
   display: flex;
   flex-direction: column;
@@ -1165,7 +1169,7 @@ stripe-buy-button {
 
 .tee {
   display: block;
-  width: min(100%, 22rem);
+  width: min(100%, 36rem);
   margin: 1.5rem auto 0;
 }
 
