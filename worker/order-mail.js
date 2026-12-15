@@ -242,6 +242,10 @@ export function shippedMail(order) {
 
 var ORDER_PAGE = "https://belushi.live/shop/order/";
 
+function questionsLine(order) {
+  return "Questions? Write " + (order.replyTo || "support@belushi.live") + ".";
+}
+
 function customerRows(order, extra) {
   var rows = [
     ["Order code", order.code || ""],
@@ -270,13 +274,13 @@ export function customerConfirmationMail(order) {
       typeof order.amountCents === "number" ? "Amount paid: $" + dollars(order.amountCents) : "",
       "Track your order: " + ORDER_PAGE,
       sign,
-      "Questions? Reply to this email."
+      questionsLine(order)
     ].filter(Boolean).join("\n"),
     html: shell(order, {
       kicker: "Order confirmed",
       title: "Thank you",
       rows: customerRows(order),
-      note: sign + " Questions? Reply to this email.",
+      note: sign + " " + questionsLine(order),
       button: "Track your order",
       href: ORDER_PAGE
     })
@@ -296,7 +300,7 @@ export function customerShippedMail(order) {
     order.trackingUrl || "",
     "Track your order: " + ORDER_PAGE,
     "Thank you for supporting Belushi Live.",
-    "Questions? Reply to this email."
+    questionsLine(order)
   ].filter(Boolean);
   return {
     to: order.to || "",
@@ -307,7 +311,7 @@ export function customerShippedMail(order) {
       kicker: "Shipped",
       title: "Your order is on its way",
       rows: rows,
-      note: "Thank you for supporting Belushi Live. Questions? Reply to this email.",
+      note: "Thank you for supporting Belushi Live. " + questionsLine(order),
       button: "Track your order",
       href: ORDER_PAGE,
       second: order.trackingUrl ? "Carrier tracking" : "",

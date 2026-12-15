@@ -591,6 +591,8 @@ function fulfilledStatus(status) {
 }
 
 function replyAddress(env) {
+  var support = String(env && env.SUPPORT_EMAIL || "").trim();
+  if (support) return support;
   return String(env && env.ORDER_NOTIFY_EMAIL || "belushi1@protonmail.com").trim();
 }
 
