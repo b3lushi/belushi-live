@@ -1,0 +1,335 @@
+(function () {
+  var CRYPTO = [
+    { id: "bitcoin", name: "Bitcoin", symbol: "BTC", product: "BTC-USD" },
+    { id: "ethereum", name: "Ethereum", symbol: "ETH", product: "ETH-USD" },
+    { id: "solana", name: "Solana", symbol: "SOL", product: "SOL-USD" },
+    { id: "ripple", name: "XRP", symbol: "XRP", product: "XRP-USD" },
+    { id: "dogecoin", name: "Dogecoin", symbol: "DOGE", product: "DOGE-USD" },
+    { id: "stellar", name: "Stellar", symbol: "XLM", product: "XLM-USD" },
+    { id: "hedera-hashgraph", name: "Hedera", symbol: "HBAR", product: "HBAR-USD" }
+  ];
+  var STOCKS = [
+    { symbol: "SPCX", name: "SpaceX" },
+    { symbol: "DJT", name: "DJT" },
+    { symbol: "NVDA", name: "NVIDIA" },
+    { symbol: "^IXIC", name: "NASDAQ" },
+    { symbol: "^GSPC", name: "S&P 500" },
+    { symbol: "GC=F", name: "Gold" },
+    { symbol: "SI=F", name: "Silver" }
+  ];
+
+  var cryptoRoot = document.getElementById("crypto-grid");
+  var stockRoot = document.getElementById("stock-grid");
+  if (!cryptoRoot || !stockRoot) return;
+
+  var cards = {};
+  var byProduct = {};
+  CRYPTO.forEach(function (asset) {
+    cards[asset.symbol] = mountCard(cryptoRoot, asset);
+    byProduct[asset.product] = asset;
+  });
+  STOCKS.forEach(function (asset) {
+    cards[asset.symbol] = mountCard(stockRoot, asset);
+  });
+
+  var socket = null;
+  var pollTimer = 0;
+  var retry = 1000;
+  var wsLive = false;
+
+  connect();
+  loadSparklines();
+  loadStocks();
+  window.setInterval(loadStocks, 30000);
+  window.setInterval(loadSparklines, 300000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return;
+    loadStocks();
+    if (!wsLive) loadGeckoPrices();
+  });
+
+  function mountCard(root, asset) {
+    var article = document.createElement("article");
+    article.className = "market-card";
+    article.innerHTML =
+      '<h3 class="market-name"></h3>' +
+      '<p class="market-symbol"></p>' +
+      '<p class="market-badge" hidden>Market closed</p>' +
+      '<p class="market-price is-unavailable">Unavailable</p>' +
+      '<p class="market-change"></p>' +
+      '<div class="market-spark" aria-hidden="true"></div>' +
+      '<p class="market-asof"></p>';
+    article.querySelector(".market-name").textContent = asset.name;
+    article.querySelector(".market-symbol").textContent = asset.symbol;
+    root.appendChild(article);
+    return {
+      el: article,
+      kind: asset.product ? "crypto" : "stock",
+      priceEl: article.querySelector(".market-price"),
+      changeEl: article.querySelector(".market-change"),
+      sparkEl: article.querySelector(".market-spark"),
+      timeEl: article.querySelector(".market-asof"),
+      badgeEl: article.querySelector(".market-badge"),
+      price: null,
+      change: null,
+      points: null,
+      live: false
+    };
+  }
+
+  function connect() {
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+    var opened = false;
+    try {
+      socket = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+    } catch (e) {
+      startPoll();
+      return;
+    }
+    var slow = window.setTimeout(function () {
+      if (!opened) startPoll();
+    }, 8000);
+    socket.onopen = function () {
+      socket.send(JSON.stringify({
+        type: "subscribe",
+        product_ids: CRYPTO.map(function (asset) { return asset.product; }),
+        channels: ["ticker"]
+      }));
+    };
+    socket.onmessage = function (event) {
+      var msg;
+      try { msg = JSON.parse(event.data); } catch (e) { return; }
+      if (!msg || msg.type !== "ticker" || !msg.product_id) return;
+      var asset = byProduct[msg.product_id];
+      if (!asset) return;
+      var price = Number(msg.price);
+      var open = Number(msg.open_24h);
+      if (!isFinite(price)) return;
+      opened = true;
+      wsLive = true;
+      stopPoll();
+      window.clearTimeout(slow);
+      retry = 1000;
+      var change = isFinite(open) ? price - open : null;
+      var pct = isFinite(open) && open !== 0 ? (change / open) * 100 : null;
+      var when = Date.parse(msg.time);
+      var card = cards[asset.symbol];
+      card.live = true;
+      applyQuote(card, price, change, pct, isNaN(when) ? Date.now() : when, "");
+    };
+    socket.onerror = function () { startPoll(); };
+    socket.onclose = function () {
+      wsLive = false;
+      CRYPTO.forEach(function (asset) { cards[asset.symbol].live = false; });
+      startPoll();
+      window.setTimeout(connect, retry);
+      retry = Math.min(retry * 2, 30000);
+    };
+  }
+
+  function startPoll() {
+    if (pollTimer) return;
+    loadGeckoPrices();
+    pollTimer = window.setInterval(loadGeckoPrices, 30000);
+  }
+
+  function stopPoll() {
+    if (!pollTimer) return;
+    window.clearInterval(pollTimer);
+    pollTimer = 0;
+  }
+
+  function loadGeckoPrices() {
+    var ids = CRYPTO.map(function (asset) { return asset.id; }).join(",");
+    var url = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=" +
+      ids + "&sparkline=true&price_change_percentage=24h";
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error("gecko");
+      return res.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows)) throw new Error("gecko");
+      var seen = {};
+      rows.forEach(function (row) {
+        var asset = CRYPTO.filter(function (item) { return item.id === row.id; })[0];
+        if (!asset || !cards[asset.symbol]) return;
+        seen[asset.symbol] = true;
+        var card = cards[asset.symbol];
+        var spark = row.sparkline_in_7d && row.sparkline_in_7d.price;
+        if ((!card.points || card.points.length < 2) && Array.isArray(spark)) {
+          card.points = spark.filter(function (n) { return typeof n === "number"; });
+        }
+        if (card.live) {
+          drawSpark(card);
+          return;
+        }
+        if (typeof row.current_price !== "number") return;
+        applyQuote(card, row.current_price, row.price_change_24h, row.price_change_percentage_24h, Date.now(), "");
+      });
+      CRYPTO.forEach(function (asset) {
+        if (!seen[asset.symbol] && !cards[asset.symbol].live && cards[asset.symbol].price == null) {
+          showUnavailable(cards[asset.symbol]);
+        }
+      });
+    }).catch(function () {
+      CRYPTO.forEach(function (asset) {
+        var card = cards[asset.symbol];
+        if (!card.live && card.price == null) showUnavailable(card);
+      });
+    });
+  }
+
+  function loadSparklines() {
+    CRYPTO.forEach(function (asset) {
+      var url = "https://api.coingecko.com/api/v3/coins/" + asset.id +
+        "/market_chart?vs_currency=usd&days=1";
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error("chart");
+        return res.json();
+      }).then(function (data) {
+        var series = data && data.prices;
+        if (!Array.isArray(series) || series.length < 2) return;
+        var points = [];
+        series.forEach(function (pair) {
+          if (pair && typeof pair[1] === "number") points.push(pair[1]);
+        });
+        if (points.length < 2) return;
+        cards[asset.symbol].points = points;
+        drawSpark(cards[asset.symbol]);
+      }).catch(function () {});
+    });
+  }
+
+  function loadStocks() {
+    fetch("/api/markets").then(function (res) {
+      if (!res.ok) throw new Error("markets");
+      return res.json();
+    }).then(function (data) {
+      var quotes = data && data.quotes;
+      if (!Array.isArray(quotes)) throw new Error("markets");
+      var seen = {};
+      quotes.forEach(function (quote) {
+        if (!quote || !quote.symbol || typeof quote.price !== "number") return;
+        var card = cards[quote.symbol];
+        if (!card || card.kind !== "stock") return;
+        seen[quote.symbol] = true;
+        card.points = Array.isArray(quote.points) ? quote.points.filter(function (n) { return typeof n === "number"; }) : [];
+        applyQuote(card, quote.price, quote.change, quote.changePercent, quote.asOf, quote.marketState || "");
+      });
+      STOCKS.forEach(function (asset) {
+        if (!seen[asset.symbol]) showUnavailable(cards[asset.symbol]);
+      });
+    }).catch(function () {
+      STOCKS.forEach(function (asset) {
+        if (cards[asset.symbol].price == null) showUnavailable(cards[asset.symbol]);
+      });
+    });
+  }
+
+  function applyQuote(card, price, change, pct, asOf, state) {
+    if (typeof price !== "number" || !isFinite(price)) {
+      showUnavailable(card);
+      return;
+    }
+    var previous = card.price;
+    card.price = price;
+    card.change = typeof change === "number" && isFinite(change) ? change : null;
+    card.priceEl.className = "market-price";
+    card.priceEl.textContent = formatUsd(price);
+    if (typeof previous === "number" && previous !== price) flash(card.priceEl);
+    var pctOk = typeof pct === "number" && isFinite(pct);
+    if (card.change == null && !pctOk) {
+      card.changeEl.textContent = "";
+      card.changeEl.className = "market-change";
+    } else {
+      var up = (card.change != null ? card.change : pct) > 0;
+      var down = (card.change != null ? card.change : pct) < 0;
+      card.changeEl.className = "market-change" + (up ? " is-up" : down ? " is-down" : "");
+      var dollars = card.change == null ? "" : formatDelta(card.change);
+      var percent = pctOk ? (pct > 0 ? "+" : pct < 0 ? "−" : "") + Math.abs(pct).toFixed(2) + "%" : "";
+      card.changeEl.textContent = [dollars, percent].filter(Boolean).join("  ");
+    }
+    if (card.kind === "stock") {
+      card.badgeEl.hidden = !state || state === "REGULAR";
+    }
+    if (asOf) card.timeEl.textContent = "Updated " + formatWhen(asOf);
+    drawSpark(card);
+  }
+
+  function showUnavailable(card) {
+    card.price = null;
+    card.change = null;
+    card.priceEl.className = "market-price is-unavailable";
+    card.priceEl.textContent = "Unavailable";
+    card.changeEl.textContent = "";
+    card.changeEl.className = "market-change";
+    card.sparkEl.innerHTML = "";
+    card.timeEl.textContent = "";
+    card.badgeEl.hidden = true;
+  }
+
+  function drawSpark(card) {
+    var series = card.points ? card.points.slice() : [];
+    if (series.length < 2) {
+      card.sparkEl.innerHTML = "";
+      return;
+    }
+    if (typeof card.price === "number") series[series.length - 1] = card.price;
+    var min = Math.min.apply(null, series);
+    var max = Math.max.apply(null, series);
+    var span = max - min || 1;
+    var width = 120;
+    var height = 36;
+    var coords = series.map(function (value, index) {
+      var x = (index / (series.length - 1)) * width;
+      var y = height - 2 - ((value - min) / span) * (height - 4);
+      return x.toFixed(2) + "," + y.toFixed(2);
+    }).join(" ");
+    var tone = card.change > 0 ? "is-up" : card.change < 0 ? "is-down" : "is-flat";
+    card.sparkEl.innerHTML =
+      '<svg class="spark ' + tone + '" viewBox="0 0 120 36" aria-hidden="true">' +
+      '<polyline fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="' +
+      coords + '"/></svg>';
+  }
+
+  function flash(el) {
+    el.classList.remove("is-flash");
+    void el.offsetWidth;
+    el.classList.add("is-flash");
+  }
+
+  function formatUsd(n) {
+    var digits = moneyDigits(n);
+    return n.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function formatDelta(n) {
+    var digits = moneyDigits(n);
+    var body = Math.abs(n).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+    if (n > 0) return "+" + body;
+    if (n < 0) return "−" + body;
+    return body;
+  }
+
+  function moneyDigits(n) {
+    var abs = Math.abs(n);
+    if (abs >= 1) return 2;
+    if (abs >= 0.01) return 4;
+    return 6;
+  }
+
+  function formatWhen(ms) {
+    var date = new Date(ms);
+    if (isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+})();
