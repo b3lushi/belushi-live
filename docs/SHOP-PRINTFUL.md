@@ -50,12 +50,12 @@ Customers look up one order at `/shop/order/` with the email and the 8-character
 
 ## Print files
 
-`GET /mockup-generator/printfiles/{id}` returned 401 without the store token, so the files use Printful’s published print areas at 300 DPI:
+Print files match the live `GET /mockup-generator/printfiles/{id}` areas, exported at 300 DPI so the ratio maps onto the 150 DPI template. Orders do not set a file position; Printful fits the file to the area.
 
-| Product | Area | File |
+| Product | Placement | File |
 | --- | --- | --- |
-| Tee, catalog 456, DTG `front` | 14 × 16 in | `img/print/belushi-live-tee-front.png` (4200 × 4800) |
-| Hoodie, catalog 834, DTG `front` | 12 × 16 in | `img/print/belushi-live-hoodie-front.png` (3600 × 4800) |
-| Hat, catalog 206, `embroidery_front` | 5.5 × 2 in | `img/print/belushi-live-hat-front.png` (1650 × 600) |
+| Tee, catalog 456 | `front`, 1800 × 2400 at 150 DPI | `img/print/belushi-live-tee-front.png` (3600 × 4800) |
+| Hoodie, catalog 834 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
+| Hat, catalog 206 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 
 The hat file is flat ivory, no gradients. LIVE is 0.29 in tall, above Printful’s 0.25 in embroidery minimum. The order sets `thread_colors` to `#FFFFFF`, the closest guaranteed Printful thread to ivory `#F5F1E8`. After the token is available, confirm the three printfile pixel sizes. If one differs, replace the PNG at the same URL.

@@ -1923,7 +1923,7 @@ stripe-buy-button {
   flex-wrap: wrap;
   justify-content: center;
   gap: 1.25rem;
-  margin-top: 1.25rem;
+  margin: 0;
 }
 
 .shop-card {
@@ -1939,11 +1939,12 @@ stripe-buy-button {
   text-decoration: none;
 }
 
-.shop-card img {
+.shop-card img,
+.product-photo {
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
   object-fit: contain;
+  background: #FBF9F4;
 }
 
 .shop-card h2 {
