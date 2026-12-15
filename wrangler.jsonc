@@ -7,10 +7,11 @@
     "WATCH_ENABLED": "false",
     "PRINTFUL_AUTO_CONFIRM": "false",
     "ORDER_NOTIFY_EMAIL": "belushi1@protonmail.com",
-    "ORDER_MAIL_FROM": "orders@belushi.live"
+    "ORDER_MAIL_FROM": "orders@belushi.live",
+    "CUSTOMER_EMAILS_ENABLED": "true"
   },
   "send_email": [
-    { "name": "ORDER_MAIL", "destination_address": "belushi1@protonmail.com" }
+    { "name": "ORDER_MAIL" }
   ],
   "d1_databases": [
     {

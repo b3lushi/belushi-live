@@ -15,6 +15,7 @@ import {
   printfulOrderBody,
   resetFulfillment
 } from "./fulfillment.js";
+import { mockupUrl } from "./order-mail.js";
 
 function memoryDb() {
   var rows = [];
@@ -32,11 +33,13 @@ function memoryDb() {
         session_id: args[0],
         short_id: args[1],
         email: args[2],
+        name: args[3],
         product: args[4],
         color: args[5],
         size: args[6],
         quantity: args[7],
         variant_id: args[8],
+        amount_cents: args[9],
         shipping_cents: args[10],
         status: args[11],
         recipient_json: args[12],
@@ -44,6 +47,39 @@ function memoryDb() {
         attempts: 0
       });
       return {};
+    }
+    if (sql.indexOf("customer_confirmation_at = ?") !== -1) {
+      var confirmRow = rows.filter(function (item) { return item.session_id === args[1]; })[0];
+      if (!confirmRow || confirmRow.customer_confirmation_at) return { meta: { changes: 0 } };
+      confirmRow.customer_confirmation_at = args[0];
+      return { meta: { changes: 1 } };
+    }
+    if (sql.indexOf("customer_shipped_at = ?") !== -1) {
+      var shipRow = rows.filter(function (item) { return item.session_id === args[1]; })[0];
+      if (!shipRow || shipRow.customer_shipped_at) return { meta: { changes: 0 } };
+      shipRow.customer_shipped_at = args[0];
+      return { meta: { changes: 1 } };
+    }
+    if (sql.indexOf("owner_shipped_at = ?") !== -1) {
+      var ownerShip = rows.filter(function (item) { return item.printful_order_id === args[1]; })[0];
+      if (!ownerShip || ownerShip.owner_shipped_at) return { meta: { changes: 0 } };
+      ownerShip.owner_shipped_at = args[0];
+      return { meta: { changes: 1 } };
+    }
+    if (sql.indexOf("production_notified = 1") !== -1) {
+      var paidRow = rows.filter(function (item) { return item.printful_order_id === args[0]; })[0];
+      if (!paidRow || paidRow.production_notified) return { meta: { changes: 0 } };
+      paidRow.production_notified = 1;
+      return { meta: { changes: 1 } };
+    }
+    if (sql.indexOf("SELECT * FROM orders WHERE short_id = ?") === 0) {
+      return { first: rows.filter(function (item) { return item.short_id === args[0]; })[0] || null };
+    }
+    if (sql.indexOf("SELECT * FROM orders WHERE printful_order_id = ?") === 0) {
+      return { first: rows.filter(function (item) { return item.printful_order_id === args[0]; })[0] || null };
+    }
+    if (sql.indexOf("SELECT session_id, short_id") === 0) {
+      return { first: rows.filter(function (item) { return item.printful_order_id === args[0]; })[0] || null };
     }
     if (sql.indexOf("status = 'failed'") !== -1) {
       var failed = rows.filter(function (item) { return item.session_id === args[2]; })[0];
@@ -265,6 +301,8 @@ var raw = JSON.stringify({
     id: "cs_test_paidorder",
     payment_status: "paid",
     metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
+    amount_total: 4549,
+    shipping_cost: { amount_total: 550 },
     customer_details: { email: "ada@example.com", name: "Ada Lovelace" }
   } }
 });
@@ -289,6 +327,7 @@ var printful = route(function (url) {
 var mail = [];
 env.ORDER_MAIL_FROM = "orders@belushi.live";
 env.ORDER_NOTIFY_EMAIL = "belushi1@protonmail.com";
+env.CUSTOMER_EMAILS_ENABLED = "true";
 env.EmailMessage = function (from, to, rawMime) { this.from = from; this.to = to; this.raw = rawMime; };
 env.ORDER_MAIL = { send: async function (message) { mail.push(message); } };
 var good = await handleStripeWebhook(signed(raw, "t=" + stamp + ",v1=" + hex), env, printful, stamp * 1000);
@@ -314,17 +353,53 @@ var lookedUp = await handleOrderStatus(new Request("https://belushi.live/api/ord
 var looked = await lookedUp.json();
 assert.equal(looked.status, "draft");
 assert.equal(looked.statusLabel, "Order received, preparing for production");
-assert.equal(mail.length, 1);
-assert.equal(mail[0].from, "orders@belushi.live");
-assert.equal(mail[0].to, "belushi1@protonmail.com");
-assert.ok(mail[0].raw.includes("Subject: New Belushi Live order: Belushi Live Tee Black/M"));
-assert.ok(mail[0].raw.includes("Order code: " + env.SUBSCRIBERS_DB.rows[0].short_id));
-assert.ok(mail[0].raw.includes("Amount paid: $45.49"));
-assert.ok(mail[0].raw.includes("Shipping charged: $5.50"));
-assert.ok(mail[0].raw.includes("Customer: Ada Lovelace, Austin, TX"));
-assert.ok(mail[0].raw.includes("Printful order: 4242 (draft)"));
-assert.ok(mail[0].raw.includes("Confirm and pay: https://www.printful.com/dashboard?order_id=4242"));
-assert.equal(mail[0].raw.includes("sk_"), false);
+assert.equal(mail.length, 2);
+var ownerNew = mail.filter(function (message) { return message.to === "belushi1@protonmail.com"; })[0];
+var buyerNew = mail.filter(function (message) { return message.to === "ada@example.com"; })[0];
+assert.equal(ownerNew.from, "orders@belushi.live");
+assert.ok(ownerNew.raw.includes("Subject: New order: pay it in Printful"));
+assert.ok(ownerNew.raw.includes("Content-Type: text/plain; charset=UTF-8"));
+assert.ok(ownerNew.raw.includes("Content-Type: text/html; charset=UTF-8"));
+assert.ok(ownerNew.raw.includes("multipart/alternative"));
+assert.ok(ownerNew.raw.includes("Order code: " + env.SUBSCRIBERS_DB.rows[0].short_id));
+assert.ok(ownerNew.raw.includes("Amount paid: $45.49"));
+assert.ok(ownerNew.raw.includes("Shipping charged: $5.50"));
+assert.ok(ownerNew.raw.includes("Customer: Ada, Austin, TX"));
+assert.equal(ownerNew.raw.includes("1 Main"), false);
+assert.ok(ownerNew.raw.includes("https://belushi.live/img/shop/tee-black.webp"));
+assert.ok(ownerNew.raw.includes("House of Belushi"));
+assert.ok(ownerNew.raw.includes("Printful order: 4242 (draft)"));
+assert.ok(ownerNew.raw.includes("Confirm and pay: https://www.printful.com/dashboard?order_id=4242"));
+assert.equal(ownerNew.raw.includes("sk_"), false);
+assert.ok(buyerNew.raw.includes("Subject: Your Belushi Live order"));
+assert.ok(buyerNew.raw.includes("Reply-To: belushi1@protonmail.com"));
+assert.ok(buyerNew.raw.includes("Track your order: https://belushi.live/shop/order/"));
+assert.ok(buyerNew.raw.includes("Ship to: Ada Lovelace, Austin"));
+assert.ok(buyerNew.raw.includes("Amount paid: $45.49"));
+assert.ok(buyerNew.raw.includes("https://belushi.live/img/shop/tee-black.webp"));
+assert.equal(buyerNew.raw.toLowerCase().includes("printful"), false);
+assert.equal(buyerNew.raw.toLowerCase().includes("draft"), false);
+assert.equal(buyerNew.raw.toLowerCase().includes("wholesale"), false);
+assert.equal(buyerNew.raw.includes("1 Main"), false);
+await handleStripeWebhook(signed(raw, "t=" + stamp + ",v1=" + hex), env, printful, stamp * 1000);
+assert.equal(mail.length, 2);
+var beforePaid = mail.length;
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "order_updated", data: { order: { id: 4242 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "pending", shipments: [] } } };
+}));
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "order_updated", data: { order: { id: 4242 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "pending", shipments: [] } } };
+}));
+assert.equal(mail.length, beforePaid + 1);
+assert.ok(mail[mail.length - 1].to === "belushi1@protonmail.com");
+assert.ok(mail[mail.length - 1].raw.includes("Subject: Paid, now in production"));
+assert.equal(mail.filter(function (message) { return message.to === "ada@example.com" && message.raw.includes("has shipped"); }).length, 0);
 
 calls = [];
 env.PRINTFUL_AUTO_CONFIRM = "true";
@@ -350,7 +425,7 @@ assert.equal(confirmedRow.printful_order_id, "4243");
 assert.equal(confirmedRow.status, "pending");
 await handleStripeWebhook(signed(rawConfirm, "t=" + stamp + ",v1=" + hexConfirm), env, printful, stamp * 1000);
 assert.equal(calls.length, 1);
-assert.equal(mail.length, 2);
+assert.equal(mail.length, beforePaid + 3);
 delete env.PRINTFUL_AUTO_CONFIRM;
 
 var rawFail = JSON.stringify({
@@ -371,13 +446,14 @@ var failedOrder = await handleStripeWebhook(signed(rawFail, "t=" + stamp + ",v1=
 }), stamp * 1000, { waitUntil: function (job) { waited.push(job); } });
 assert.equal(failedOrder.status, 200);
 assert.equal((await failedOrder.json()).status, "failed");
-assert.equal(waited.length, 1);
-await waited[0];
-assert.equal(mail.length, 3);
-assert.ok(mail[2].raw.includes("Subject: ACTION NEEDED: Belushi Live order not sent to Printful"));
-assert.ok(mail[2].raw.includes("[redacted]"));
-assert.equal(mail[2].raw.includes("SECRETVALUE"), false);
-assert.equal(mail[2].raw.includes("sk_"), false);
+assert.equal(waited.length >= 1, true);
+await Promise.all(waited);
+var action = mail.filter(function (message) { return message.raw.includes("Subject: ACTION NEEDED: Belushi Live order not sent to Printful"); })[0];
+assert.ok(action);
+assert.ok(action.raw.includes("[redacted]"));
+assert.equal(action.raw.includes("SECRETVALUE"), false);
+assert.equal(action.raw.includes("sk_"), false);
+assert.ok(mail.some(function (message) { return message.to === "ada@example.com" && message.raw.includes("Subject: Your Belushi Live order") && !message.raw.includes("has shipped"); }));
 
 var hat = printfulOrderBody({
   sessionId: "cs_test_hat",
@@ -419,11 +495,71 @@ await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webho
 }), env, route(function () {
   return { status: 200, body: { result: { status: "fulfilled", shipments: [{ carrier: "USPS", tracking_number: "9400", tracking_url: "https://track.example/9400" }] } } };
 }));
-assert.equal(mail.length, beforeShip + 1);
-assert.ok(mail[mail.length - 1].raw.includes("Subject: Shipped: Belushi Live order " + confirmedRow.short_id));
-assert.ok(mail[mail.length - 1].raw.includes("Carrier: USPS"));
-assert.ok(mail[mail.length - 1].raw.includes("Tracking: 9400"));
-assert.ok(mail[mail.length - 1].raw.includes("https://track.example/9400"));
+assert.equal(mail.length, beforeShip + 2);
+var ownerShip = mail.filter(function (message) { return message.raw.includes("Subject: Shipped: Belushi Live order " + confirmedRow.short_id); })[0];
+var buyerShip = mail.filter(function (message) { return message.to === "ada@example.com" && message.raw.includes("has shipped"); })[0];
+assert.ok(ownerShip.raw.includes("Carrier: USPS"));
+assert.ok(ownerShip.raw.includes("Tracking: 9400"));
+assert.ok(ownerShip.raw.includes("https://track.example/9400"));
+assert.ok(ownerShip.raw.includes("https://belushi.live/shop/order/"));
+assert.ok(buyerShip.raw.includes("Carrier: USPS"));
+assert.ok(buyerShip.raw.includes("Tracking number: 9400"));
+assert.ok(buyerShip.raw.includes("https://track.example/9400"));
+assert.ok(buyerShip.raw.includes("Track your order: https://belushi.live/shop/order/"));
+assert.equal(buyerShip.raw.toLowerCase().includes("printful"), false);
+assert.equal(buyerShip.to, "ada@example.com");
+assert.equal(mockupUrl("tee", "black"), "https://belushi.live/img/shop/tee-black.webp");
+assert.equal(mockupUrl("tee", "french-navy"), "https://belushi.live/img/shop/tee-navy.webp");
+assert.equal(mockupUrl("tee", "anthracite"), "https://belushi.live/img/shop/tee-grey.webp");
+assert.equal(mockupUrl("hoodie", "black"), "https://belushi.live/img/shop/hoodie-black.webp");
+assert.equal(mockupUrl("hoodie", "french-navy"), "https://belushi.live/img/shop/hoodie-navy.webp");
+assert.equal(mockupUrl("hat", "black"), "https://belushi.live/img/shop/hat-black.webp");
+assert.equal(mockupUrl("hat", "charcoal"), "https://belushi.live/img/shop/hat-grey.webp");
+assert.equal(mockupUrl("tee", "missing"), "https://belushi.live/img/shop/tee-black.webp");
+
+env.SUBSCRIBERS_DB.rows.push({
+  session_id: "cs_wait_track",
+  short_id: "ABCD1234",
+  email: "ada@example.com",
+  name: "Ada Lovelace",
+  product: "hat",
+  color: "charcoal",
+  size: "One size",
+  quantity: 1,
+  amount_cents: 2999,
+  shipping_cents: 400,
+  status: "inprocess",
+  recipient_json: JSON.stringify({ name: "Ada Lovelace", city: "Nashville", stateCode: "TN", address1: "9 Secret St" }),
+  printful_order_id: "8888",
+  attempts: 0
+});
+var beforeWait = mail.filter(function (message) { return message.raw.includes("has shipped"); }).length;
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "package_shipped", data: { order: { id: 8888 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "inprocess", shipments: [{ tracking_number: "5555", tracking_url: "https://track.example/5555", carrier: "UPS" }] } } };
+}));
+assert.equal(mail.filter(function (message) { return message.raw.includes("has shipped"); }).length, beforeWait);
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "package_shipped", data: { order: { id: 8888 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "fulfilled", shipments: [{}] } } };
+}));
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "order_updated", data: { order: { id: 8888 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "fulfilled", shipments: [{ carrier: "UPS", tracking_number: "5555", tracking_url: "https://track.example/5555" }] } } };
+}));
+await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
+  method: "POST",
+  body: JSON.stringify({ type: "order_updated", data: { order: { id: 8888 } } })
+}), env, route(function () {
+  return { status: 200, body: { result: { status: "fulfilled", shipments: [{ carrier: "UPS", tracking_number: "5555", tracking_url: "https://track.example/5555" }] } } };
+}));
+assert.equal(mail.filter(function (message) { return message.to === "ada@example.com" && message.raw.includes("Tracking number: 5555"); }).length, 1);
 
 var hidden = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", { method: "POST" }), {});
 assert.equal(hidden.status, 404);
@@ -437,15 +573,78 @@ var unavailable = await handleNotifyTest(new Request("https://belushi.live/api/n
   headers: { "x-admin-token": "secret-token" }
 }), { NOTIFY_TEST_TOKEN: "secret-token" });
 assert.equal(unavailable.status, 200);
-assert.deepEqual(await unavailable.json(), { ok: false, error: "ORDER_MAIL is not available" });
+assert.deepEqual(await unavailable.json(), { ok: false, sent: [], error: "ORDER_MAIL is not available" });
 env.NOTIFY_TEST_TOKEN = "secret-token";
 var tested = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
   method: "POST",
   headers: { "x-admin-token": "secret-token" }
 }), env);
 assert.equal(tested.status, 200);
-assert.deepEqual(await tested.json(), { ok: true });
+assert.deepEqual(await tested.json(), { ok: true, sent: ["test"], error: "" });
 assert.ok(mail[mail.length - 1].raw.includes("Subject: Belushi Live order alert test"));
+assert.ok(mail[mail.length - 1].raw.includes("text/html"));
+var quietFetch = async function () { return { ok: false, status: 404, json: async function () { return {}; } }; };
+var adaBefore = mail.filter(function (message) { return message.to === "ada@example.com"; }).length;
+var resent = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
+  method: "POST",
+  headers: { "x-admin-token": "secret-token", "content-type": "application/json" },
+  body: JSON.stringify({ order: env.SUBSCRIBERS_DB.rows[0].short_id, type: "new" })
+}), env, quietFetch);
+var resentBody = await resent.json();
+assert.equal(resent.status, 200);
+assert.deepEqual(resentBody.sent, ["new"]);
+assert.ok(mail[mail.length - 1].raw.includes("https://belushi.live/img/shop/tee-black.webp"));
+assert.equal(mail[mail.length - 1].to, "belushi1@protonmail.com");
+assert.equal(mail.filter(function (message) { return message.to === "ada@example.com"; }).length, adaBefore);
+var blocked = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
+  method: "POST",
+  headers: { "x-admin-token": "secret-token", "content-type": "application/json" },
+  body: JSON.stringify({ order: "ABCD1234", type: "customer-confirmation" })
+}), env, quietFetch);
+var blockedBody = await blocked.json();
+assert.equal(blocked.status, 400);
+assert.equal(blockedBody.sent.length, 0);
+assert.ok(blockedBody.error.includes("to"));
+assert.equal(mail.filter(function (message) { return message.to === "ada@example.com"; }).length, adaBefore);
+var preview = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
+  method: "POST",
+  headers: { "x-admin-token": "secret-token", "content-type": "application/json" },
+  body: JSON.stringify({ order: "ABCD1234", type: "customer-shipped", to: "owner-preview@example.com" })
+}), env, quietFetch);
+var previewBody = await preview.json();
+assert.deepEqual(previewBody.sent, ["customer-shipped"]);
+assert.equal(mail[mail.length - 1].to, "owner-preview@example.com");
+assert.equal(mail[mail.length - 1].raw.toLowerCase().includes("printful"), false);
+assert.ok(mail[mail.length - 1].raw.includes("https://belushi.live/img/shop/hat-grey.webp"));
+assert.equal(mail.filter(function (message) { return message.to === "ada@example.com"; }).length, adaBefore);
+env.SUBSCRIBERS_DB.rows.push({
+  session_id: "cs_no_track",
+  short_id: "EEEE9999",
+  email: "ada@example.com",
+  name: "Ada Lovelace",
+  product: "tee",
+  color: "black",
+  size: "M",
+  quantity: 1,
+  amount_cents: 3999,
+  shipping_cents: 0,
+  status: "draft",
+  recipient_json: JSON.stringify({ name: "Ada Lovelace", city: "Austin", stateCode: "TX" }),
+  printful_order_id: "9991",
+  attempts: 0
+});
+var skipped = await handleNotifyTest(new Request("https://belushi.live/api/notify-test", {
+  method: "POST",
+  headers: { "x-admin-token": "secret-token", "content-type": "application/json" },
+  body: JSON.stringify({ order: "EEEE9999", type: "customer-shipped", to: "owner-preview@example.com" })
+}), env, async function () {
+  return { ok: true, status: 200, json: async function () { return { result: { status: "draft", shipments: [] } }; } };
+});
+var skippedBody = await skipped.json();
+assert.equal(skippedBody.ok, false);
+assert.equal(skippedBody.sent.length, 0);
+assert.ok(skippedBody.error.includes("No tracking"));
+var pushingSend = env.ORDER_MAIL.send;
 env.ORDER_MAIL = { send: async function () { throw new Error("routing off sk_live_SECRETVALUE"); } };
 var mailLogs = [];
 var logMail = console.log;
@@ -461,4 +660,36 @@ assert.equal(brokenBody.ok, false);
 assert.ok(brokenBody.error.includes("[redacted]"));
 assert.equal(brokenBody.error.includes("SECRETVALUE"), false);
 assert.equal(JSON.stringify(mailLogs).includes("SECRETVALUE"), false);
+env.ORDER_MAIL = {
+  send: async function (message) {
+    if (message.to === "buyer@example.com") throw new Error("E_RECIPIENT_NOT_ALLOWED");
+    return pushingSend(message);
+  }
+};
+var rawBuyer = JSON.stringify({
+  type: "checkout.session.completed",
+  data: { object: {
+    id: "cs_test_buyerfail",
+    payment_status: "paid",
+    amount_total: 3999,
+    metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
+    customer_details: { email: "buyer@example.com", name: "Buyer Example" },
+    shipping_details: { name: "Buyer Example", address: { line1: "2 Side", city: "Nashville", state: "TN", postal_code: "37201", country: "US" } }
+  } }
+});
+var macBuyer = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(stamp + "." + rawBuyer));
+var hexBuyer = Array.prototype.map.call(new Uint8Array(macBuyer), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+var buyerLogs = [];
+console.log = function (line) { buyerLogs.push(String(line)); };
+var buyerPaid = await handleStripeWebhook(signed(rawBuyer, "t=" + stamp + ",v1=" + hexBuyer), env, route(function () {
+  return { status: 200, body: { result: { id: 5150, status: "draft" } } };
+}), stamp * 1000);
+console.log = logMail;
+assert.equal(buyerPaid.status, 200);
+var failureNote = mail.filter(function (message) { return message.raw.includes("Subject: Customer email failed"); })[0];
+assert.ok(failureNote);
+assert.equal(failureNote.to, "belushi1@protonmail.com");
+assert.ok(failureNote.raw.includes("E_RECIPIENT_NOT_ALLOWED"));
+assert.equal(mail.filter(function (message) { return message.to === "buyer@example.com"; }).length, 0);
+assert.ok(buyerLogs.some(function (line) { return line.includes("E_RECIPIENT_NOT_ALLOWED"); }));
 console.log("fulfillment tests passed");
