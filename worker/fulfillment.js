@@ -442,6 +442,7 @@ export async function handleOrderStatus(request, env) {
   return json({
     ok: true,
     status: row.status,
+    statusLabel: customerOrderStatus(row.status),
     carrier: row.carrier || "",
     trackingNumber: row.tracking_number || "",
     trackingUrl: row.tracking_url || "",
@@ -449,6 +450,11 @@ export async function handleOrderStatus(request, env) {
     size: row.size,
     quantity: row.quantity
   });
+}
+
+export function customerOrderStatus(status) {
+  if (String(status || "").toLowerCase() === "draft") return "Order received, preparing for production";
+  return "Status: " + String(status || "");
 }
 
 export function printfulOrderIdFromWebhook(body) {
@@ -487,8 +493,14 @@ export async function handlePrintfulWebhook(request, env, fetchImpl) {
   return json({ ok: true });
 }
 
+function printfulAutoConfirm(env) {
+  return String(env && env.PRINTFUL_AUTO_CONFIRM || "").trim().toLowerCase() === "true";
+}
+
 async function submitPrintful(db, sessionId, input, env, doFetch) {
-  var res = await doFetch("https://api.printful.com/orders?confirm=true", {
+  var url = "https://api.printful.com/orders";
+  if (printfulAutoConfirm(env)) url += "?confirm=true";
+  var res = await doFetch(url, {
     method: "POST",
     headers: {
       authorization: "Bearer " + secret(env, "PRINTFUL_API_TOKEN"),
@@ -507,9 +519,10 @@ async function submitPrintful(db, sessionId, input, env, doFetch) {
     console.log(JSON.stringify({ shop: "printful", status: res.status, order: await shortOrderId(sessionId) }));
     return "failed";
   }
+  var storedStatus = String(payload.result.status || (printfulAutoConfirm(env) ? "pending" : "draft"));
   await db.prepare(
     "UPDATE orders SET status = ?, printful_order_id = ?, error = NULL, updated_at = ? WHERE session_id = ?"
-  ).bind(String(payload.result.status || "pending"), String(payload.result.id), now, sessionId).run();
+  ).bind(storedStatus, String(payload.result.id), now, sessionId).run();
   return "submitted";
 }
 

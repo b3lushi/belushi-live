@@ -35,7 +35,13 @@ The sync script creates or updates Belushi Live Tee, Belushi Live Hoodie, and Be
 
 A paid Checkout Session is stored in the same D1 database as the mailing list (`belushi-live-subscribers`), table `orders`, keyed by the Stripe session id. The shipping address is written there when checkout starts. The paid webhook uses that row, and falls back to the session shipping address if the row has none.
 
-Printful charges the card on the Printful account for each confirmed order. The customer pays the retail price plus the quoted shipping through Stripe.
+The customer pays the retail price plus the quoted shipping through Stripe. Printful does not charge or start production until the order is confirmed. `wrangler.jsonc` sets `PRINTFUL_AUTO_CONFIRM` to `"false"`. With that value, the paid webhook creates a draft: `POST https://api.printful.com/orders` with no `confirm` parameter. The body still sets `external_id` to the Stripe session id, plus the same recipient and `retail_costs`. The D1 row stores Printful’s returned status (draft) and the Printful order id. Graham confirms and pays each draft in the Printful dashboard. A Stripe webhook retry does not create another draft once that order id is stored.
+
+Set `PRINTFUL_AUTO_CONFIRM` to `"true"` only when a card on the Printful account should be charged and production should start immediately. That uses `POST /orders?confirm=true`. Any other value, including missing, stays on drafts.
+
+After Graham confirms a draft, the existing Printful webhook still updates the D1 row. `package_shipped`, `order_updated`, `order_failed`, and `order_canceled` load the order from Printful and write the new status, carrier, and tracking number.
+
+`/shop/order/` shows a draft as “Order received, preparing for production.” The page does not name Printful or say the order is a draft.
 
 In the dashboard: **Storage & Databases → D1 → belushi-live-subscribers → Console**.
 
