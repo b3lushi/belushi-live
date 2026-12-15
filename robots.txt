@@ -1,4 +1,7 @@
 User-agent: *
+# WATCH:START
+Disallow: /watch/
+# WATCH:END
 # BOOTCAMP:START
 # Disallow: /bootcamp/course/
 # Disallow: /bootcamp/book/

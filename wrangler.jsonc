@@ -3,7 +3,8 @@
   "compatibility_date": "2026-12-15",
   "main": "worker/quotes.js",
   "vars": {
-    "BOOTCAMP_ENABLED": "false"
+    "BOOTCAMP_ENABLED": "false",
+    "WATCH_ENABLED": "false"
   },
   "d1_databases": [
     {
@@ -37,7 +38,9 @@
       "/api/order-status",
       "/api/featured",
       "/bootcamp",
-      "/bootcamp/*"
+      "/bootcamp/*",
+      "/watch",
+      "/watch/*"
     ]
   }
 }

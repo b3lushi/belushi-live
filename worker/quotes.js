@@ -54,6 +54,15 @@ export default {
         return new Response("Not found", { status: 404, headers: cors() });
       }
     }
+    if (!watchEnabled(env) && (url.pathname === "/watch" || url.pathname.startsWith("/watch/"))) {
+      return new Response(null, {
+        status: 302,
+        headers: {
+          location: new URL("/", request.url).toString(),
+          "cache-control": "no-store"
+        }
+      });
+    }
     if (url.pathname === "/api/featured" && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors() });
     }
@@ -142,6 +151,11 @@ export default {
 function bootcampEnabled(env) {
   var flag = String(env && env.BOOTCAMP_ENABLED || "").toLowerCase() === "true";
   return flag && siteData && siteData.bootcampEnabled === true;
+}
+
+function watchEnabled(env) {
+  var flag = String(env && env.WATCH_ENABLED || "").toLowerCase() === "true";
+  return flag && siteData && siteData.watchEnabled === true;
 }
 
 async function notFoundPage(request, env) {
