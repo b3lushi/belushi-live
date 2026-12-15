@@ -10,16 +10,33 @@ var QUOTES = [
 
 var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];
 
+var FEATURED_CACHE = "https://belushi.live/api/featured";
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(refreshFeatured(env));
+  },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
+    if (url.pathname === "/api/featured" && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors() });
+    }
+    if (url.pathname === "/api/featured" && request.method === "GET") {
+      return featuredResponse(env, ctx);
+    }
+    if (url.pathname === "/bootcamp/enroll" || url.pathname === "/bootcamp/enroll/") {
+      return Response.redirect("https://buy.stripe.com/00waEW5QceXC8ccbuyaMU02", 302);
+    }
     if (url.pathname === "/api/order" && request.method === "POST") {
       return handleOrder(request, env);
     }
     if (url.pathname === "/api/waitlist" && request.method === "POST") {
       return handleWaitlist(request, env);
     }
-    if ((url.pathname === "/api/order" || url.pathname === "/api/waitlist") && request.method === "OPTIONS") {
+    if (url.pathname === "/api/booking" && request.method === "POST") {
+      return handleBooking(request, env);
+    }
+    if ((url.pathname === "/api/order" || url.pathname === "/api/waitlist" || url.pathname === "/api/booking") && request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors() });
     }
     if (url.pathname !== "/api/quotes") {
@@ -98,6 +115,33 @@ async function handleOrder(request, env) {
   return json({ ok: true });
 }
 
+async function handleBooking(request, env) {
+  var data = await readJson(request);
+  if (!data) return json({ ok: false, error: "Send the request as JSON." }, 400);
+  if (filled(data.company)) return json({ ok: true });
+  var name = clean(data.name, 120);
+  var email = clean(data.email, 160);
+  var timezone = clean(data.timezone, 80);
+  var choice1 = clean(data.choice1, 120);
+  var choice2 = clean(data.choice2, 120);
+  var choice3 = clean(data.choice3, 120);
+  var topics = clean(data.topics, 1000);
+  if (!name || !isEmail(email) || !timezone || !choice1 || !choice2 || !choice3) {
+    return json({ ok: false, error: "Check your name, checkout email, time zone, and three preferred times." }, 400);
+  }
+  await save(env, "booking", {
+    name: name,
+    email: email,
+    timezone: timezone,
+    choice1: choice1,
+    choice2: choice2,
+    choice3: choice3,
+    topics: topics,
+    at: new Date().toISOString()
+  });
+  return json({ ok: true });
+}
+
 async function handleWaitlist(request, env) {
   var data = await readJson(request);
   if (!data) return json({ ok: false, error: "Send the request as JSON." }, 400);
@@ -142,4 +186,350 @@ function json(body, status) {
     status: status || 200,
     headers: Object.assign(cors(), { "content-type": "application/json; charset=utf-8" })
   });
+}
+
+async function featuredResponse(env, ctx) {
+  var cacheKey = new Request(FEATURED_CACHE);
+  var hit = await caches.default.match(cacheKey);
+  if (hit) {
+    var headers = new Headers(hit.headers);
+    Object.keys(cors()).forEach(function (name) { headers.set(name, cors()[name]); });
+    return new Response(hit.body, { status: hit.status, headers: headers });
+  }
+  var payload = await buildFeatured(env);
+  var response = new Response(JSON.stringify(payload), {
+    headers: Object.assign(cors(), {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=180"
+    })
+  });
+  ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+  return response;
+}
+
+async function refreshFeatured(env) {
+  var payload = await buildFeatured(env);
+  var response = new Response(JSON.stringify(payload), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "public, max-age=180"
+    }
+  });
+  await caches.default.put(new Request(FEATURED_CACHE), response);
+}
+
+async function buildFeatured(env) {
+  var featured = await readAsset(env, "/data/featured.json");
+  var live = await readAsset(env, "/data/live.json");
+  var schedule = await readAsset(env, "/data/schedule.json");
+  var catalog = await readAsset(env, "/data/catalog.json");
+  var rumble = await scrapeRumble();
+  var forceOff = !!(live && live.forceOff);
+
+  if (featured && isRumbleVideo(featured.url) && !expired(featured.until)) {
+    var pinned = await videoItem(featured.url, featured.label || "FEATURED", "manual", "featured.json");
+    if (pinned) return Object.assign(pinned, { rumble: rumble.status });
+  }
+
+  if (!forceOff && live && live.isLive && live.rumbleUrl) {
+    var fromSwitch = await liveItem(live.rumbleUrl, live.show, catalog, "live.json");
+    if (fromSwitch) return Object.assign(fromSwitch, { rumble: rumble.status });
+  }
+
+  if (!forceOff && rumble.live) {
+    var fromRumble = await videoItem(rumble.live.url, "LIVE NOW", "live", "rumble", rumble.live.title);
+    if (fromRumble) return Object.assign(fromRumble, { rumble: rumble.status });
+  }
+
+  var now = new Date();
+  var windows = slotWindows(schedule, now);
+  if (!forceOff) {
+    var onAir = windows.filter(function (item) { return item.start <= now && now < item.end; })[0];
+    if (onAir) {
+      return Object.assign(scheduleItem(onAir, catalog, "live", "LIVE NOW"), { rumble: rumble.status });
+    }
+  }
+
+  if (rumble.upcoming) {
+    var upcomingVideo = await videoItem(rumble.upcoming.url, "UPCOMING", "upcoming", "rumble", rumble.upcoming.title);
+    if (upcomingVideo) {
+      upcomingVideo.startsAt = rumble.upcoming.startsAt || null;
+      upcomingVideo.rumble = rumble.status;
+      return upcomingVideo;
+    }
+  }
+
+  var next = windows.filter(function (item) { return item.start > now; })[0];
+  if (next) {
+    var upcoming = scheduleItem(next, catalog, "upcoming", "UPCOMING");
+    upcoming.startsAt = next.start.toISOString();
+    upcoming.rumble = rumble.status;
+    return upcoming;
+  }
+
+  var newest = newestEpisode(catalog);
+  if (newest) {
+    var latest = await videoItem(newest.episode.url, "LATEST", "latest", "catalog", newest.episode.title);
+    if (latest) {
+      if (!latest.thumbnail) latest.thumbnail = newest.thumb || "";
+      latest.show = newest.show;
+      latest.rumble = rumble.status;
+      return latest;
+    }
+  }
+
+  return {
+    status: "latest",
+    label: "LATEST",
+    title: "Belushi on Rumble",
+    url: "https://rumble.com/c/Belushi",
+    thumbnail: "",
+    show: "",
+    startsAt: null,
+    source: "catalog",
+    rumble: rumble.status
+  };
+}
+
+async function liveItem(url, showName, catalog, source) {
+  if (isRumbleVideo(url)) {
+    var item = await videoItem(url, "LIVE NOW", "live", source);
+    if (item) {
+      item.show = showName || item.show;
+      return item;
+    }
+  }
+  var known = newestForShow(catalog, showName);
+  return {
+    status: "live",
+    label: "LIVE NOW",
+    title: (known && known.episode.title) || showName || "Live now",
+    url: url,
+    thumbnail: (known && (known.episode.thumbnail || known.thumb)) || "",
+    show: showName || "",
+    startsAt: null,
+    source: source
+  };
+}
+
+function scheduleItem(window, catalog, status, label) {
+  var known = newestForShow(catalog, window.show);
+  return {
+    status: status,
+    label: label,
+    title: window.show,
+    url: (known && known.episode.url) || window.rumbleUrl,
+    thumbnail: (known && (known.episode.thumbnail || known.thumb)) || "",
+    show: window.show,
+    startsAt: null,
+    source: "schedule"
+  };
+}
+
+async function videoItem(url, label, status, source, fallbackTitle) {
+  var embed = await oembed(url);
+  var title = (embed && embed.title) || fallbackTitle || "";
+  if (!title) return null;
+  return {
+    status: status,
+    label: label,
+    title: title,
+    url: String(url).trim(),
+    thumbnail: (embed && embed.thumbnail_url) || "",
+    show: "",
+    startsAt: null,
+    source: source
+  };
+}
+
+async function oembed(videoUrl) {
+  try {
+    var endpoint = "https://rumble.com/api/Media/oembed.json?url=" + encodeURIComponent(String(videoUrl).split("?")[0]);
+    var res = await fetch(endpoint, {
+      headers: { "user-agent": "BelushiLive/1.0", "accept": "application/json" },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return null;
+    var data = await res.json();
+    if (!data || !data.title) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function scrapeRumble() {
+  var pages = [
+    "https://rumble.com/c/Belushi/livestreams",
+    "https://rumble.com/c/Belushi",
+    "https://rumble.com/c/Belushi/videos"
+  ];
+  var results = await Promise.all(pages.map(function (page) {
+    return fetch(page, {
+      headers: {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+        "accept": "text/html"
+      },
+      signal: AbortSignal.timeout(4000)
+    }).then(async function (res) {
+      if (!res.ok) return { blocked: true, parsed: null };
+      var html = await res.text();
+      if (html.indexOf("Just a moment") !== -1 || html.indexOf("cf-browser-verification") !== -1) {
+        return { blocked: true, parsed: null };
+      }
+      return { blocked: false, parsed: parseRumble(html) };
+    }).catch(function () {
+      return { blocked: true, parsed: null };
+    });
+  }));
+  var blocked = results.filter(function (item) { return item.blocked; }).length;
+  for (var i = 0; i < results.length; i++) {
+    var parsed = results[i].parsed;
+    if (parsed && (parsed.live || parsed.upcoming)) return Object.assign(parsed, { status: "ok" });
+  }
+  return { live: null, upcoming: null, status: blocked ? "blocked" : "empty" };
+}
+
+function parseRumble(html) {
+  var liveUrl = matchNear(html, /LIVE/i, /https:\/\/rumble\.com\/v[0-9a-z]+[^"'<\s]*/i);
+  var upcomingUrl = matchNear(html, /Upcoming|Scheduled/i, /https:\/\/rumble\.com\/v[0-9a-z]+[^"'<\s]*/i);
+  var starts = html.match(/datetime="([^"]+)"/i);
+  return {
+    live: liveUrl ? { url: cleanVideoUrl(liveUrl), title: "" } : null,
+    upcoming: upcomingUrl ? { url: cleanVideoUrl(upcomingUrl), title: "", startsAt: starts ? starts[1] : null } : null
+  };
+}
+
+function matchNear(html, marker, urlPattern) {
+  var at = html.search(marker);
+  if (at < 0) return "";
+  var slice = html.slice(Math.max(0, at - 800), at + 800);
+  var found = slice.match(urlPattern);
+  return found ? found[0] : "";
+}
+
+function cleanVideoUrl(url) {
+  return String(url || "").replace(/&amp;/g, "&").split("?")[0];
+}
+
+function isRumbleVideo(url) {
+  return /^https:\/\/rumble\.com\/v[0-9a-z]+/i.test(String(url || "").trim());
+}
+
+function expired(until) {
+  if (!until) return false;
+  var time = Date.parse(until);
+  if (isNaN(time)) return false;
+  return Date.now() > time;
+}
+
+async function readAsset(env, path) {
+  try {
+    var req = new Request("https://belushi.live" + path);
+    var res = env.ASSETS ? await env.ASSETS.fetch(req) : await fetch(req);
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+function episodesOf(catalog) {
+  var list = [];
+  if (!catalog || !Array.isArray(catalog.shows)) return list;
+  catalog.shows.forEach(function (show) {
+    (show.episodes || []).forEach(function (episode) {
+      list.push({ show: show.name, episode: episode, thumb: episode.thumbnail || show.thumbnail || "" });
+    });
+  });
+  return list;
+}
+
+function newestEpisode(catalog) {
+  return episodesOf(catalog).sort(function (a, b) {
+    return (b.episode.seq || 0) - (a.episode.seq || 0);
+  })[0] || null;
+}
+
+function newestForShow(catalog, name) {
+  return episodesOf(catalog).filter(function (item) {
+    return item.show === name;
+  }).sort(function (a, b) {
+    return (b.episode.seq || 0) - (a.episode.seq || 0);
+  })[0] || null;
+}
+
+function slotWindows(schedule, now) {
+  var tz = (schedule && schedule.timezone) || "America/New_York";
+  var slots = (schedule && schedule.slots) || [];
+  var today = wallParts(now, tz);
+  var windows = [];
+  slots.forEach(function (slot) {
+    if (!slot || !slot.show || !slot.day || !slot.start || !slot.end) return;
+    var startMin = clockMinutes(slot.start);
+    var endMin = clockMinutes(slot.end);
+    if (startMin == null || endMin == null) return;
+    for (var i = 0; i < 8; i++) {
+      var date = addDays(+today.year, +today.month, +today.day, i);
+      if (weekdayName(date.y, date.mo, date.d, tz) !== String(slot.day).toLowerCase()) continue;
+      var start = zonedToUtc(date.y, date.mo, date.d, Math.floor(startMin / 60), startMin % 60, tz);
+      var end = zonedToUtc(date.y, date.mo, date.d, Math.floor(endMin / 60), endMin % 60, tz);
+      if (end <= start) end = new Date(end.getTime() + 86400000);
+      windows.push({
+        show: slot.show,
+        rumbleUrl: slot.rumbleUrl || "https://rumble.com/c/Belushi",
+        start: start,
+        end: end
+      });
+    }
+  });
+  windows.sort(function (a, b) { return a.start - b.start; });
+  return windows;
+}
+
+function wallParts(date, tz) {
+  var parts = {};
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    hourCycle: "h23",
+    weekday: "long",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+  }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+  if (parts.hour === "24") parts.hour = "00";
+  return parts;
+}
+
+function tzOffsetMs(date, tz) {
+  var parts = wallParts(date, tz);
+  var asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return asUtc - date.getTime();
+}
+
+function zonedToUtc(y, mo, d, h, mi, tz) {
+  var guess = new Date(Date.UTC(y, mo - 1, d, h, mi, 0));
+  var utc = new Date(guess.getTime() - tzOffsetMs(guess, tz));
+  return new Date(guess.getTime() - tzOffsetMs(utc, tz));
+}
+
+function addDays(y, mo, d, n) {
+  var dt = new Date(Date.UTC(y, mo - 1, d + n));
+  return { y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+
+function weekdayName(y, mo, d, tz) {
+  return wallParts(zonedToUtc(y, mo, d, 12, 0, tz), tz).weekday.toLowerCase();
+}
+
+function clockMinutes(value) {
+  var bits = String(value || "").split(":");
+  if (bits.length < 2) return null;
+  var h = parseInt(bits[0], 10);
+  var m = parseInt(bits[1], 10);
+  if (isNaN(h) || isNaN(m)) return null;
+  return h * 60 + m;
 }

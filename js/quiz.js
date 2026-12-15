@@ -219,7 +219,7 @@
         var hours = Math.floor(remain / (60 * 60 * 1000));
         var mins = Math.ceil((remain % (60 * 60 * 1000)) / 60000);
         wait.innerHTML = "<h2>Pause for 24 hours</h2><p>This browser has recorded three attempts under 6 of 7. The suggested wait has about " +
-          hours + " hr " + mins + " min left. Use that time to review the lessons named on your last result, or use the 60-minute Zoom session included with the course.</p><p class=\"edit-note\"><strong>Graham: add the booking link.</strong> There is no public scheduling URL on file yet.</p>";
+          hours + " hr " + mins + " min left. Use that time to review the lessons named on your last result, or <a href=\"/bootcamp/book/\">book the 60-minute session</a> included with the course.</p>";
         el.appendChild(wait);
         return;
       }
@@ -300,7 +300,28 @@
       } else if (outcome.passed) {
         note.textContent = "You met the 6 of 7 mark for this stage.";
       } else if (stateNow.lockUntil && Date.now() < stateNow.lockUntil) {
-        note.textContent = "Three attempts landed under 6 of 7. A 24-hour wait is now in effect in this browser. Review the lessons below, then retake. You can also use the included 60-minute Zoom session.";
+        note.textContent = "Three attempts landed under 6 of 7. A 24-hour wait is now in effect in this browser. Review the lessons below, then retake. You can also book the included 60-minute session.";
+        var book = document.createElement("p");
+        var bookLink = document.createElement("a");
+        bookLink.href = "/bootcamp/book/";
+        bookLink.textContent = "Book your session";
+        book.appendChild(bookLink);
+        result.appendChild(note);
+        result.appendChild(book);
+        if (outcome.missed.length) {
+          var lockedList = document.createElement("ul");
+          lockedList.className = "miss-list";
+          outcome.missed.forEach(function (miss) {
+            var item = document.createElement("li");
+            var link = document.createElement("a");
+            link.href = miss.lesson;
+            link.textContent = miss.label;
+            item.appendChild(link);
+            lockedList.appendChild(item);
+          });
+          result.appendChild(lockedList);
+        }
+        return;
       } else {
         note.textContent = "Review the lessons below, then retake. Questions will be in a new order. Pass mark is 6 of 7.";
       }

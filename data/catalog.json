@@ -3,14 +3,21 @@
     {
       "id": "fireside-lounge",
       "name": "Fireside Lounge",
-      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/bb/s8/1/C/x/l/m/CxlmB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
       "episodes": [
+        {
+          "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT",
+          "url": "https://rumble.com/v7jxbaq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+          "meta": "Rumble",
+          "latest": true,
+          "seq": 50
+        },
         {
           "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT",
           "url": "https://rumble.com/v7jlgik-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/bb/s8/1/C/x/l/m/CxlmB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
           "meta": "Dec 8, 2026 \u00b7 1:54:22 \u00b7 Rumble",
-          "latest": true,
           "seq": 30
         },
         {
