@@ -33,6 +33,7 @@
     "run_worker_first": [
       "/api/quotes",
       "/api/markets",
+      "/api/fear-greed",
       "/api/order",
       "/api/waitlist",
       "/api/booking",
