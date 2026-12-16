@@ -26,7 +26,12 @@ var QUOTES = [
   ["^IXIC", "NASDAQ"],
   ["^GSPC", "S&P"],
   ["GC=F", "GOLD"],
-  ["SI=F", "SILVER"]
+  ["SI=F", "SILVER"],
+  ["^DJI", "DOW"],
+  ["^RUT", "RUT"],
+  ["^TNX", "TNX"],
+  ["CL=F", "WTI"],
+  ["^VIX", "VIX"]
 ];
 
 var MARKETS = [
@@ -36,7 +41,12 @@ var MARKETS = [
   ["^IXIC", "NASDAQ", "^IXIC"],
   ["^GSPC", "S&P 500", "^GSPC"],
   ["GC=F", "Gold", "GC=F"],
-  ["SI=F", "Silver", "SI=F"]
+  ["SI=F", "Silver", "SI=F"],
+  ["^DJI", "Dow Jones", "^DJI"],
+  ["^RUT", "Russell 2000", "^RUT"],
+  ["^TNX", "10-Year Treasury", "^TNX"],
+  ["CL=F", "WTI Crude Oil", "CL=F"],
+  ["^VIX", "VIX · CBOE Volatility Index", "^VIX"]
 ];
 
 var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];

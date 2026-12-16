@@ -6,17 +6,29 @@
     { id: "ripple", name: "XRP", symbol: "XRP", product: "XRP-USD" },
     { id: "dogecoin", name: "Dogecoin", symbol: "DOGE", product: "DOGE-USD" },
     { id: "stellar", name: "Stellar", symbol: "XLM", product: "XLM-USD" },
-    { id: "hedera-hashgraph", name: "Hedera", symbol: "HBAR", product: "HBAR-USD" }
+    { id: "hedera-hashgraph", name: "Hedera", symbol: "HBAR", product: "HBAR-USD" },
+    { id: "binancecoin", name: "BNB", symbol: "BNB", product: "BNB-USD" }
   ];
   var STOCKS = [
-    { symbol: "SPCX", name: "SpaceX" },
-    { symbol: "DJT", name: "DJT" },
-    { symbol: "NVDA", name: "NVIDIA" },
-    { symbol: "^IXIC", name: "NASDAQ" },
-    { symbol: "^GSPC", name: "S&P 500" },
-    { symbol: "GC=F", name: "Gold" },
-    { symbol: "SI=F", name: "Silver" }
+    { symbol: "^GSPC", name: "S&P 500", group: "stock" },
+    { symbol: "^IXIC", name: "NASDAQ", group: "stock" },
+    { symbol: "^DJI", name: "Dow Jones", group: "stock" },
+    { symbol: "^RUT", name: "Russell 2000", group: "stock" },
+    { symbol: "NVDA", name: "NVIDIA", group: "stock" },
+    { symbol: "SPCX", name: "SpaceX", group: "stock" },
+    { symbol: "DJT", name: "DJT", group: "stock" },
+    { symbol: "^TNX", name: "10-Year Treasury", group: "bond", format: "yield" },
+    { symbol: "GC=F", name: "Gold", group: "commodity" },
+    { symbol: "SI=F", name: "Silver", group: "commodity" },
+    { symbol: "CL=F", name: "WTI Crude Oil", group: "commodity" },
+    { symbol: "^VIX", name: "VIX · CBOE Volatility Index", group: "volatility", format: "points" }
   ];
+  var GROUP_ROOTS = {
+    stock: "stock-grid",
+    bond: "bond-grid",
+    commodity: "commodity-grid",
+    volatility: "volatility-grid"
+  };
 
   var cryptoRoot = document.getElementById("crypto-grid");
   var stockRoot = document.getElementById("stock-grid");
@@ -27,10 +39,12 @@
   var byProduct = {};
   CRYPTO.forEach(function (asset) {
     cards[asset.symbol] = mountCard(cryptoRoot, asset);
-    byProduct[asset.product] = asset;
+    if (asset.product) byProduct[asset.product] = asset;
   });
   STOCKS.forEach(function (asset) {
-    cards[asset.symbol] = mountCard(stockRoot, asset);
+    var root = document.getElementById(GROUP_ROOTS[asset.group] || "stock-grid");
+    if (!root) return;
+    cards[asset.symbol] = mountCard(root, asset);
   });
 
   var socket = null;
@@ -57,7 +71,7 @@
       '<h3 class="market-name"></h3>' +
       '<p class="market-symbol"></p>' +
       '<p class="market-badge" hidden>Market closed</p>' +
-      '<p class="market-price is-unavailable">Unavailable</p>' +
+      '<p class="market-price is-unavailable">—</p>' +
       '<p class="market-change"></p>' +
       '<div class="market-spark" aria-hidden="true"></div>' +
       '<p class="market-asof"></p>';
@@ -66,7 +80,8 @@
     root.appendChild(article);
     return {
       el: article,
-      kind: asset.product ? "crypto" : "stock",
+      kind: asset.id ? "crypto" : "stock",
+      format: asset.format || "usd",
       priceEl: article.querySelector(".market-price"),
       changeEl: article.querySelector(".market-change"),
       sparkEl: article.querySelector(".market-spark"),
@@ -94,7 +109,7 @@
     socket.onopen = function () {
       socket.send(JSON.stringify({
         type: "subscribe",
-        product_ids: CRYPTO.map(function (asset) { return asset.product; }),
+        product_ids: CRYPTO.map(function (asset) { return asset.product; }).filter(Boolean),
         channels: ["ticker"]
       }));
     };
@@ -218,11 +233,12 @@
         applyQuote(card, quote.price, quote.change, quote.changePercent, quote.asOf, quote.marketState || "");
       });
       STOCKS.forEach(function (asset) {
-        if (!seen[asset.symbol]) showUnavailable(cards[asset.symbol]);
+        if (!seen[asset.symbol] && cards[asset.symbol]) showUnavailable(cards[asset.symbol]);
       });
     }).catch(function () {
       STOCKS.forEach(function (asset) {
-        if (cards[asset.symbol].price == null) showUnavailable(cards[asset.symbol]);
+        var card = cards[asset.symbol];
+        if (card && card.price == null) showUnavailable(card);
       });
     });
   }
@@ -236,7 +252,7 @@
     card.price = price;
     card.change = typeof change === "number" && isFinite(change) ? change : null;
     card.priceEl.className = "market-price";
-    card.priceEl.textContent = formatUsd(price);
+    card.priceEl.textContent = formatPrice(card, price);
     if (typeof previous === "number" && previous !== price) flash(card.priceEl);
     var pctOk = typeof pct === "number" && isFinite(pct);
     if (card.change == null && !pctOk) {
@@ -246,7 +262,7 @@
       var up = (card.change != null ? card.change : pct) > 0;
       var down = (card.change != null ? card.change : pct) < 0;
       card.changeEl.className = "market-change" + (up ? " is-up" : down ? " is-down" : "");
-      var dollars = card.change == null ? "" : formatDelta(card.change);
+      var dollars = card.change == null ? "" : formatMove(card, card.change);
       var percent = pctOk ? (pct > 0 ? "+" : pct < 0 ? "−" : "") + Math.abs(pct).toFixed(2) + "%" : "";
       card.changeEl.textContent = [dollars, percent].filter(Boolean).join("  ");
     }
@@ -261,7 +277,7 @@
     card.price = null;
     card.change = null;
     card.priceEl.className = "market-price is-unavailable";
-    card.priceEl.textContent = "Unavailable";
+    card.priceEl.textContent = "—";
     card.changeEl.textContent = "";
     card.changeEl.className = "market-change";
     card.sparkEl.innerHTML = "";
@@ -297,6 +313,29 @@
     el.classList.remove("is-flash");
     void el.offsetWidth;
     el.classList.add("is-flash");
+  }
+
+  function formatPrice(card, n) {
+    if (card.format === "yield") return formatNumber(n, 2) + "%";
+    if (card.format === "points") return formatNumber(n, 2);
+    return formatUsd(n);
+  }
+
+  function formatMove(card, n) {
+    if (card.format === "yield" || card.format === "points") {
+      var body = formatNumber(Math.abs(n), 2);
+      if (n > 0) return "+" + body;
+      if (n < 0) return "−" + body;
+      return body;
+    }
+    return formatDelta(n);
+  }
+
+  function formatNumber(n, digits) {
+    return n.toLocaleString("en-US", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
   }
 
   function formatUsd(n) {
