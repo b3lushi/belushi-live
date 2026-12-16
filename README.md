@@ -88,7 +88,7 @@ Until that binding exists, the request endpoints still return success and write 
 
 ## Crypto wallet button
 
-The homepage hero reads `cryptoWalletUrl` and `cryptoWalletLabel` from `data/site.json`. The current values open `https://wallet.rumble.com/tip/c/Belushi` with the label `Tip on Rumble`. To change it, edit those two fields and deploy. Leave `cryptoWalletUrl` as `""` to hide the button. A web address opens in a new tab. A raw address, with no `http://` or `https://`, is copied to the clipboard and the button reads `Copied`.
+The homepage hero does not include a Tip on Rumble button. `loadWallet()` in `js/site.js` only rewrites an element that is already on the page with `id="wallet-button"`. If that element is missing, the script returns immediately: it does not read `data/site.json`, and it does not insert a button from `cryptoWalletUrl` or `cryptoWalletLabel`. Support options, including Tip on Rumble, stay on `/support/`.
 
 ## Re-enabling Bootcamp
 

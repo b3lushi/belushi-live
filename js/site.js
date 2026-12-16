@@ -28,7 +28,8 @@
 
   function loadWallet() {
     var button = document.getElementById("wallet-button");
-    if (!button) return;
+    // The hero no longer includes this button. Do not create one from site.json.
+    if (!button || !button.parentNode) return;
     fetch("/data/site.json", { cache: "no-store" }).then(asJson).then(function (config) {
       var value = config && String(config.cryptoWalletUrl || "").trim();
       var label = (config && String(config.cryptoWalletLabel || "").trim()) || "Crypto Wallet";
