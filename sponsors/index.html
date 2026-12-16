@@ -22,8 +22,9 @@
   <meta name="twitter:image" content="https://belushi.live/img/brand/og-default.png">
   <link rel="stylesheet" href="/css/theme.css">
   <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/final.css">
 </head>
-<body class="page-sponsors">
+<body class="page-sponsors pg-sponsors">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="live-banner" id="live-banner" hidden></div>
@@ -31,7 +32,7 @@
       <div class="header-side">
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       </div>
-      <a class="brand-mark" href="/" aria-label="Belushi Live"><img src="/img/brand/logo-bl.svg" alt="" width="40" height="40"></a>
+      <a class="brand-mark" href="/" aria-label="Belushi Live"><span class="bl-mono" aria-hidden="true">BL</span><span class="bl-word">Belushi Live</span></a>
       <div class="header-side header-side-end">
         <a class="header-live" aria-label="Watch Belushi live on Rumble" href="https://rumble.com/c/Belushi" target="_blank" rel="noopener noreferrer"><span class="live-pip" aria-hidden="true"></span>Live</a>
       </div>
@@ -42,15 +43,15 @@
   </header>
   
   <main id="main">
-    <h1 class="sr-only">Sponsors</h1>
     <section class="section charcoal sponsors-intro">
       <div class="section-inner">
+        <h1 class="mk-show">Sponsors</h1>
         <p class="deck">Welcome to the parallel economy, where every purchase is a vote. Our thanks to the partners who keep the show rolling, and to you for shopping like it matters.</p>
       </div>
     </section>
     <section class="section charcoal">
       <div class="section-inner">
-        <ul class="brand-grid"><li><a href="/sponsors/nutronics-labs/"><span class="sponsor-logo"><img src="/img/sponsors/nutronics-labs.png" alt=""></span><span class="brand-name">Nutronics Labs</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/good-bru/"><span class="sponsor-logo"><img src="/img/sponsors/good-bru.png" alt=""></span><span class="brand-name">GOOD BRU</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/the-root-brands/"><span class="sponsor-logo sponsor-logo--ink"><img src="/img/sponsors/the-root-brands.png" alt=""></span><span class="brand-name">The Root Brands</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/m-joseph-creations/"><span class="sponsor-logo"><img src="/img/sponsors/m-joseph-creations.png" alt=""></span><span class="brand-name">M. Joseph Creations</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/after-blooms/"><span class="sponsor-logo"><img src="/img/sponsors/after-blooms.png" alt=""></span><span class="brand-name">After Blooms</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/tulip-blooms/"><span class="sponsor-logo"><img src="/img/sponsors/tulip-blooms.png" alt=""></span><span class="brand-name">Tulip Blooms</span><span class="brand-meta">Sponsor</span></a></li><li><a href="/sponsors/epic-minerals/"><span class="sponsor-logo"><img src="/img/sponsors/epic-minerals.png" alt=""></span><span class="brand-name">Epic Minerals</span><span class="brand-meta">Sponsor</span></a></li></ul>
+        <ul class="brand-grid"><li><a href="/sponsors/nutronics-labs/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/nutronics-labs.webp" type="image/webp"><img src="/img/sponsors/nutronics-labs.png" alt=""></picture></span><span class="brand-name">Nutronics Labs</span></a></li><li><a href="/sponsors/good-bru/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/good-bru.webp" type="image/webp"><img src="/img/sponsors/good-bru.png" alt=""></picture></span><span class="brand-name">GOOD BRU</span></a></li><li><a href="/sponsors/the-root-brands/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/the-root-brands-black.webp" type="image/webp"><img src="/img/sponsors/the-root-brands-black.png" alt=""></picture></span><span class="brand-name">The Root Brands</span></a></li><li><a href="/sponsors/m-joseph-creations/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/m-joseph-creations.webp" type="image/webp"><img src="/img/sponsors/m-joseph-creations.png" alt=""></picture></span><span class="brand-name">M. Joseph Creations</span></a></li><li><a href="/sponsors/after-blooms/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/after-blooms.webp" type="image/webp"><img src="/img/sponsors/after-blooms.png" alt=""></picture></span><span class="brand-name">After Blooms</span></a></li><li><a href="/sponsors/tulip-blooms/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/tulip-blooms.webp" type="image/webp"><img src="/img/sponsors/tulip-blooms.png" alt=""></picture></span><span class="brand-name">Tulip Blooms</span></a></li><li><a href="/sponsors/epic-minerals/"><span class="sponsor-logo"><picture><source srcset="/img/sponsors/epic-minerals.webp" type="image/webp"><img src="/img/sponsors/epic-minerals.png" alt=""></picture></span><span class="brand-name">Epic Minerals</span></a></li></ul>
       </div>
     </section>
     
@@ -59,20 +60,26 @@
   <footer class="site-footer">
     <div class="footer-inner footer-grid">
       <div>
-        <p class="footer-brand"><a href="/" aria-label="Belushi Live"><img src="/img/brand/logo-bl.svg" alt="" width="40" height="40"></a></p>
+        <p class="footer-brand"><a class="brand-mark-foot" href="/" aria-label="Belushi Live"><span class="bl-mono" aria-hidden="true">BL</span><span class="bl-word">Belushi Live</span></a></p>
         <p class="tagline">House of Belushi</p>
       </div>
       <div>
-        <h2 class="footer-title">Shows</h2>
+        <nav aria-label="Footer: Shows">
+        <p class="footer-title">Shows</p>
         <ul><li><a href="/shows/fireside-lounge/">Fireside Lounge</a></li><li><a href="/shows/off-the-rails/">Off the Rails</a></li><li><a href="/shows/open-lines/">Open Lines</a></li><li><a href="/shows/saturday-grab-bag/">Saturday Grab Bag</a></li><!-- BOOTCAMP:START<li><a href="/bootcamp/">Crypto Bootcamp</a></li>BOOTCAMP:END --></ul>
+      </nav>
       </div>
       <div>
-        <h2 class="footer-title">Site</h2>
+        <nav aria-label="Footer: Site">
+        <p class="footer-title">Site</p>
         <ul><li><a href="/">Home</a></li><li><a href="/shows/">Shows</a></li><!-- WATCH:START<li><a href="/watch/">Watch</a></li>WATCH:END --><li><a href="/markets/">Markets</a></li><li><a href="/shop/">Shop</a></li><!-- BOOTCAMP:START<li><a href="/bootcamp/">Crypto Bootcamp</a></li>BOOTCAMP:END --><li><a href="/sponsors/">Sponsors</a></li><li><a href="/links/">Links</a></li><li><a href="/join/">Join the List</a></li></ul>
+      </nav>
       </div>
       <div>
-        <h2 class="footer-title">Watch and follow</h2>
+        <nav aria-label="Footer: Watch and follow">
+        <p class="footer-title">Watch and follow</p>
         <ul><li><a href="https://rumble.com/c/Belushi" target="_blank" rel="noopener noreferrer">Rumble</a></li><li><a href="https://x.com/Belushi117" target="_blank" rel="noopener noreferrer">X · Belushi117</a></li><li><a href="https://pilled.net/Belushi" target="_blank" rel="noopener noreferrer">Pilled</a></li><li><a href="https://allmylinks.com/grahambelushi" target="_blank" rel="noopener noreferrer">allmylinks</a></li></ul>
+      </nav>
       </div>
     </div>
     <div class="footer-inner">

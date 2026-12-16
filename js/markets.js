@@ -86,7 +86,9 @@
       '<p class="market-change"></p>' +
       '<div class="market-spark" aria-hidden="true"></div>' +
       '<p class="market-asof"></p>';
-    article.querySelector(".market-name").textContent = asset.name;
+    var nameEl = article.querySelector(".market-name");
+    nameEl.textContent = asset.name;
+    nameEl.title = asset.name;
     article.querySelector(".market-symbol").textContent = asset.symbol;
     root.appendChild(article);
     return {
@@ -382,7 +384,11 @@
   function formatWhen(ms) {
     var date = new Date(ms);
     if (isNaN(date.getTime())) return "";
-    return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "America/Chicago"
+    }) + " CT";
   }
 
   function refreshCarousel(root) {
@@ -502,7 +508,10 @@
           shown[quote.symbol] = card;
         } else {
           var nameEl = card.el.querySelector(".market-name");
-          if (nameEl && quote.name) nameEl.textContent = quote.name;
+          if (nameEl && quote.name) {
+            nameEl.textContent = quote.name;
+            nameEl.title = quote.name;
+          }
         }
         card.points = Array.isArray(quote.points) ? quote.points.filter(function (n) { return typeof n === "number"; }) : [];
         if (typeof quote.price !== "number") {

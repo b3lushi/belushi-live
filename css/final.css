@@ -1,0 +1,234 @@
+
+/* =====================================================================
+   Belushi Live — final design system patch (for approval, Dec 15 2026)
+   Layers: 1 base tokens/system, 2 dark + gold branding moments, 3 components
+   ===================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root{
+  /* spacing: strict 4/8 scale */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;--s10:128px;
+  --page-top:48px;              /* only used for the gap from header to first content */
+  --gutter:24px;
+  /* type scale (desktop) */
+  --fs-display:56px; --fs-h2:40px; --fs-h3:24px; --fs-title:20px;
+  --fs-body:18px; --fs-small:15px; --fs-label:12px;
+  /* base palette (locked) */
+  --ivory:#F5F1E8; --ivory-card:#FBF9F4; --charcoal:#2B2B2B; --ink:#0E0E0E; --navy:#16202F;
+  /* dark + gold moments */
+  --midnight:#0E141D;           /* masthead, hero, newsletter, episodes band, footer */
+  --gold:#C9A96E;               /* ONLY on midnight/navy: lockup, label rules, footer labels */
+  --gold-rule:rgba(201,169,110,.35);
+  /* neutrals (de-browned) */
+  --muted:#646260;
+  --muted-on-navy:#B2B2B0; --color-inverse-soft:#B2B2B0;
+  --line:#E2DDD3;               /* decorative card rules */
+  --line-strong:#8A8782;        /* input borders, >= 3:1 on ivory */
+  --line-on-dark:rgba(245,241,232,.18);
+  /* motion */
+  --ease:cubic-bezier(.2,0,0,1); --dur:150ms;
+  /* override legacy sizes so clamps land on the scale */
+  --fs-h1:var(--fs-display);
+}
+@media (max-width:700px){
+  :root{ --page-top:32px; --gutter:16px;
+    --fs-display:40px; --fs-h2:32px; --fs-h3:20px; --fs-title:18px; --fs-body:17px; }
+}
+
+/* ---------- 2. Page frame ---------- */
+html{scroll-padding-top:120px}
+body{font-size:var(--fs-body);line-height:1.6;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto}
+.section-inner,.page-inner,.link-column,.footer-inner{padding-inline:var(--gutter)}
+
+/* ---------- 3. Header (midnight masthead + gold lockup) ---------- */
+.site-header{background:var(--midnight)!important;border-bottom:1px solid var(--gold-rule)!important}
+.header-bar{padding:var(--s4) var(--gutter)!important;min-height:0!important}
+.brand-mark{display:inline-flex!important;align-items:center;gap:var(--s3);text-decoration:none!important;min-height:44px}
+.site-header .brand-mark img,.site-footer .footer-brand img{display:none!important}
+.bl-mono{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+  border:1px solid var(--gold);color:var(--gold);background:transparent;
+  font-family:var(--font-display);font-weight:500;font-size:18px;line-height:1;letter-spacing:.02em}
+.bl-word{font-family:var(--font-sans);font-weight:600;font-size:13px;line-height:1;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.site-nav{gap:var(--s2)!important;padding:0 var(--gutter) var(--s2)!important}
+.site-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--s3)!important;
+  font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em!important;text-transform:uppercase;
+  color:var(--ivory)!important;text-decoration:none!important;border-bottom:1px solid transparent;border-bottom-width:0;
+  box-shadow:inset 0 -1px 0 transparent}
+.site-nav a[aria-current]{box-shadow:inset 0 -1px 0 var(--gold)}
+.header-live{min-height:44px;min-width:44px;padding:0 var(--s2)!important;display:inline-flex!important;align-items:center;justify-content:center;gap:var(--s2);
+  color:var(--ivory)!important;font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em}
+.nav-toggle{min-height:44px;min-width:44px;padding:0 var(--s2)!important;color:var(--ivory)!important;font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em;text-transform:uppercase}
+.live-banner{background:var(--navy)!important;border-bottom:1px solid var(--gold-rule)}
+@media (min-width:861px){
+  .site-header .brand-mark{flex-direction:column;gap:var(--s2)}
+}
+@media (max-width:860px){
+  .header-bar{min-height:64px!important;padding:10px var(--gutter)!important}
+  .header-side{top:10px!important}
+  .header-side:first-child{left:var(--gutter)!important}
+  .header-side-end{right:var(--gutter)!important}
+  .bl-mono{width:36px;height:36px;font-size:16px}
+  .bl-word{font-size:12px;letter-spacing:.2em}
+  .brand-mark{gap:10px}
+  .site-nav.is-open{padding:var(--s2) var(--gutter) var(--s4)!important;gap:0!important;border-top:1px solid var(--line-on-dark);margin-top:var(--s2)}
+  .site-nav a{width:100%;min-height:48px!important;font-size:13px!important}
+  .site-nav a[aria-current]{box-shadow:none;color:var(--gold)!important}
+}
+
+/* ---------- 4. Typography ---------- */
+body, p, li, label, input, select, button, a{font-family:var(--font-sans)}
+h1,h2,h3,.hero-slide-title,.card-title,.brand-name,.market-name,.price{font-family:var(--font-display)}
+h1,.join-page h1,.lineup-label.as-title{font-size:var(--fs-display)!important;line-height:1.1!important;letter-spacing:-.01em!important;font-weight:500!important;text-transform:none!important;margin:0 auto var(--s6)!important;text-align:center}
+.hero-slide-title{font-size:var(--fs-h2)!important;line-height:1.15!important;letter-spacing:-.01em!important;font-weight:500!important;max-width:24ch;margin-inline:auto!important}
+h2{font-size:var(--fs-h2)!important;line-height:1.15!important;letter-spacing:-.01em!important;font-weight:500!important}
+h3,.card-title,.brand-name,.shop-card h2{font-size:var(--fs-title)!important;line-height:1.3!important;letter-spacing:0!important;font-weight:500!important}
+.eyebrow,.card-kicker,.card-meta,.footer-title,.market-asof,.market-symbol,.link-group,.fear-greed-asof{font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em!important;text-transform:uppercase}
+.deck,main p,main li{font-size:var(--fs-body)}
+.card p,.card-meta,.market-asof,.market-symbol,.markets-note,.form-note,.price-note{font-size:var(--fs-small)!important;line-height:1.5!important}
+.deck{line-height:1.6!important;max-width:40rem;margin-inline:auto!important}
+.price{font-family:var(--font-sans)!important;font-size:var(--fs-h3)!important;font-weight:500!important;font-variant-numeric:tabular-nums}
+.tagline{font-family:var(--font-sans)!important;font-style:normal!important;font-weight:600!important;font-size:var(--fs-label)!important;letter-spacing:.28em!important;text-transform:uppercase;line-height:1.2!important}
+.hero .tagline,.site-footer .tagline{color:var(--gold)!important}
+.hero .tagline{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin:var(--s6) auto var(--s6)!important}
+.hero .tagline::before,.hero .tagline::after,.site-footer .tagline::before,.site-footer .tagline::after{content:"";width:32px;height:1px;background:var(--gold);opacity:.8}
+.site-footer .tagline{display:flex;align-items:center;justify-content:center;gap:var(--s3)}
+.site-footer .tagline::before,.site-footer .tagline::after{width:16px}
+/* reveal titles that were screen-reader only */
+h1.mk-show{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important;display:block}
+.lead-block h1.mk-show{margin-bottom:var(--s5)!important}
+@media (max-width:700px){.hero-slide-title{font-size:28px!important}}
+
+/* ---------- 5. Section rhythm ---------- */
+.section,.band,.join-page,.meet{padding-top:var(--s9)!important;padding-bottom:var(--s9)!important}
+main > :first-child, main > section:first-of-type{padding-top:var(--page-top)!important}
+.hero{padding-top:var(--s7)!important;padding-bottom:var(--s8)!important}
+.section-head{margin-bottom:var(--s6)!important;gap:var(--s2)!important;justify-content:center!important;text-align:center}
+.markets-group{margin-top:var(--s8)!important;margin-bottom:var(--s5)!important}
+h1.mk-show + .markets-group{margin-top:var(--s5)!important}
+@media (max-width:700px){
+  .section,.band,.join-page,.meet{padding-top:var(--s8)!important;padding-bottom:var(--s8)!important}
+  main > :first-child, main > section:first-of-type{padding-top:var(--page-top)!important}
+  .hero{padding-top:var(--s6)!important;padding-bottom:var(--s7)!important}
+  .markets-group{margin-top:var(--s7)!important}
+}
+
+/* ---------- 6. Dark bands + gold label rules ---------- */
+.hero,.join-band,.section.charcoal,.site-footer{background:var(--midnight)!important;color:var(--ivory)!important}
+.section.charcoal h2,.section.charcoal h3,.section.charcoal .card-title,.section.charcoal p{color:var(--ivory)}
+.hero .eyebrow,.join-band .eyebrow,.section.charcoal .eyebrow,.site-footer .footer-title{color:var(--gold)!important}
+.section.charcoal .eyebrow::before,.site-footer .footer-title::before,.join-band h2::before{content:"";display:block;width:32px;height:1px;background:var(--gold);margin:0 auto var(--s3)}
+.section.charcoal .card-kicker,.section.charcoal .card-meta,.section.charcoal .text-link{color:var(--muted-on-navy)!important}
+.join-band p,.section.charcoal .sponsors-intro,.sponsors-intro .deck{color:var(--muted-on-navy)}
+
+/* ---------- 7. Buttons: two variants, surface-aware ---------- */
+.btn{min-height:48px!important;padding:0 var(--s5)!important;display:inline-flex!important;align-items:center;justify-content:center;
+  font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em!important;text-transform:uppercase;border-radius:0!important;
+  background:var(--charcoal)!important;color:var(--ivory)!important;border:1px solid var(--charcoal)!important;text-decoration:none!important}
+.btn-line-ink,.btn-line-light{background:transparent!important;color:var(--charcoal)!important;border-color:var(--charcoal)!important}
+.hero .btn,.join-band .btn,.section.charcoal .btn:not(.btn-line-ink),.site-footer .btn{background:var(--ivory)!important;color:var(--midnight)!important;border-color:var(--ivory)!important}
+.hero .btn-charcoal,.hero .btn-charcoal-line,.hero .btn-line-light,.join-band .btn-line,.section.charcoal .btn-line-ink{background:transparent!important;color:var(--ivory)!important;border-color:rgba(245,241,232,.6)!important}
+.hero-actions,.cluster{gap:var(--s3)!important;justify-content:center}
+.hero-follow{margin-top:var(--s4)!important}
+.hero-follow a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);font-size:var(--fs-label)!important;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none!important;color:var(--ivory)!important}
+@media (max-width:700px){
+  .hero-actions{padding:0 var(--gutter)!important;flex-direction:column;align-items:stretch}
+  .hero-actions .btn{width:100%}
+}
+
+/* ---------- 8. Hero controls (dots + pause) ---------- */
+.hero-rotator{position:relative}
+.hero-controls{display:flex;align-items:center;justify-content:center;gap:var(--s2);margin-top:var(--s3)}
+.hero-controls .hero-dots{position:static!important;display:flex}
+.hero-pause{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:transparent;border:1px solid rgba(245,241,232,.4);color:var(--ivory);cursor:pointer;padding:0 10px;
+  font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.hero-pause .ico{display:inline-flex;gap:3px}
+.hero-pause .ico i{display:block;width:2px;height:10px;background:currentColor}
+.hero-pause[aria-pressed="true"] .ico i{display:none}
+.hero-pause[aria-pressed="true"] .ico{width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+
+/* ---------- 9. Cards ---------- */
+.card,.shop-card,.market-card,.fear-greed{background:var(--ivory-card)!important;border:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+.section.charcoal .card{background:transparent!important;border-color:var(--line-on-dark)!important}
+.product-grid,.shop-cards{gap:var(--s5)!important}
+.card{padding-bottom:var(--s5)}
+.card .thumb{margin-bottom:var(--s4)}
+.card p{color:var(--muted)}
+.text-link{text-underline-offset:3px}
+/* shop: one surface, edge-to-edge photo, quiet View cue */
+.shop-card{padding:0 0 var(--s5)!important;overflow:hidden;text-decoration:none!important}
+.shop-card img,.shop-card .product-photo{border:0!important;margin:0 0 var(--s5)!important;width:100%!important;padding:0!important;display:block}
+.shop-card > *:not(img){border:0!important}
+.mk-view{display:block;margin-top:var(--s3);font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.shop-support,.shop-help{margin-top:var(--s7)!important}
+
+/* ---------- 10. Markets (additive only) ---------- */
+.market-price,.market-change{font-variant-numeric:tabular-nums}
+.market-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.card-arrow{width:44px!important;height:44px!important;background:var(--ivory-card)!important;border:1px solid var(--charcoal)!important;color:var(--charcoal)!important}
+.card-arrow::before{border-color:var(--charcoal)!important}
+@media (min-width:701px){
+  .card-row.is-carousel{padding-inline:var(--s8)}
+  .card-row.is-carousel .card-track{margin-inline:0!important;scroll-padding-inline:0}
+  .card-prev{left:4px!important}
+  .card-next{right:4px!important}
+}
+
+/* ---------- 11. Sponsors / Links on ivory ---------- */
+body.pg-sponsors .section.charcoal,body.pg-links main{background:var(--ivory)!important;color:var(--ink)!important}
+body.pg-sponsors .deck,body.pg-sponsors .brand-name{color:var(--ink)!important}
+body.pg-sponsors .sponsor-logo{background:var(--ivory-card)!important;border:1px solid var(--line)!important;aspect-ratio:3/2;display:flex!important;align-items:center;justify-content:center;padding:var(--s5)!important}
+body.pg-sponsors .sponsor-logo img{max-height:96px!important;max-width:78%!important;width:auto!important;height:auto!important;object-fit:contain}
+body.pg-sponsors .brand-grid{gap:var(--s6) var(--s5)!important}
+body.pg-sponsors .sponsors-intro{padding-bottom:0!important}
+body.pg-sponsors .brand-grid .sponsor-tag,body.pg-sponsors .brand-meta{display:none!important}
+body.pg-links .link-column .link-stack a{background:var(--ivory-card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:56px!important;font-size:var(--fs-small)!important;font-weight:500;box-shadow:none!important}
+body.pg-links .link-column .link-stack img{max-height:32px!important;width:auto!important}
+body.pg-links .link-stack{gap:var(--s2)!important}
+body.pg-links .link-group{margin:0 0 var(--s3)!important;color:var(--muted)!important}
+body.pg-links .link-group{display:flex;flex-direction:column;align-items:center}
+body.pg-links .link-group::before{content:"";width:24px;height:1px;background:var(--line-strong);margin-bottom:var(--s2)}
+body.pg-links .link-group{margin-top:var(--s6)!important}
+
+/* ---------- 12. Forms ---------- */
+input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!important;border:1px solid var(--line-strong)!important;border-radius:0!important;font-size:16px!important;background:var(--ivory-card)!important;color:var(--ink)!important;padding:0 var(--s3)!important}
+.join-form,.ship-form{max-width:480px;margin-inline:auto}
+.ship-form label,.join-form label{font-size:var(--fs-small)!important;text-align:left}
+.ship-form{text-align:left}
+.swatch{width:44px!important;height:44px!important;padding:6px!important;background-clip:content-box!important;border:1px solid transparent}
+.swatch.is-selected{border-color:var(--charcoal)!important}
+.size-choice,.choice{min-height:44px!important;min-width:44px!important;border:1px solid var(--line-strong)!important}
+.qty-label input{min-width:72px;min-height:48px!important}
+
+/* ---------- 13. Footer ---------- */
+.site-footer{border-top:1px solid var(--gold-rule)!important;padding:var(--s8) 0 var(--s6)!important}
+.site-footer .footer-brand .bl-mono{width:48px;height:48px;font-size:22px}
+.site-footer .brand-mark-foot{display:inline-flex!important;align-items:center;gap:var(--s3);text-decoration:none!important}
+.site-footer a{text-decoration:none!important;color:var(--ivory)!important}
+.site-footer li a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 var(--s2);font-size:var(--fs-small)!important}
+.site-footer .footer-title{margin:0 0 var(--s3)!important}
+.site-footer .legal{color:var(--muted-on-navy)!important;font-size:var(--fs-label)!important;margin-top:var(--s6)!important}
+.footer-grid{gap:var(--s7)!important}
+@media (max-width:700px){.site-footer li a{min-height:44px}}
+
+/* ---------- 14. Focus + motion ---------- */
+:focus-visible{outline:2px solid var(--charcoal)!important;outline-offset:3px!important}
+.site-header :focus-visible,.hero :focus-visible,.join-band :focus-visible,.section.charcoal :focus-visible,.site-footer :focus-visible,.live-banner :focus-visible{outline-color:var(--gold)!important}
+@media (prefers-reduced-motion:no-preference){
+  a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+  .site-footer a:hover,.site-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}
+  .card:hover,.shop-card:hover{border-color:var(--charcoal)!important}
+  .section.charcoal .card:hover{border-color:rgba(245,241,232,.5)!important}
+}
+
+/* ---------- 15. Corrections after first render ---------- */
+.hero-controls .hero-dots{margin:0!important;margin-top:0!important;pointer-events:auto!important;align-items:center}
+.hero-controls{margin:0 auto var(--s2)!important;min-height:44px}
+.hero-dot span{background:rgba(245,241,232,.45)!important;box-shadow:none!important}
+.hero-dot[aria-selected="true"] span{background:var(--gold)!important}
+.shop-card img,.product-photo{background:var(--ivory-card)!important}
+.tee img,.picture.tee img{background:transparent!important;border:0!important}
+main > section:last-of-type,main > :last-child{padding-bottom:var(--s8)!important}
+
+.join-page .bl-mono{width:64px;height:64px;font-size:28px}

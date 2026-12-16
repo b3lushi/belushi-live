@@ -43,7 +43,10 @@
       name.textContent = product.name;
       var price = document.createElement("p");
       price.textContent = "$" + Number(product.retailPrice).toFixed(2);
-      card.append(img, name, price);
+      var view = document.createElement("span");
+      view.className = "mk-view";
+      view.textContent = "View";
+      card.append(img, name, price, view);
       grid.appendChild(card);
     });
   }

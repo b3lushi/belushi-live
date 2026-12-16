@@ -27,13 +27,6 @@
   src: url("/fonts/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKd3vXDXbtM.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Cormorant Garamond";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/cormorant-garamond-500.woff2") format("woff2");
-}
-@font-face {
   font-family: "Playfair Display";
   font-style: normal;
   font-weight: 600;
