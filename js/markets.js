@@ -32,7 +32,9 @@
 
   var cryptoRoot = document.getElementById("crypto-grid");
   var stockRoot = document.getElementById("stock-grid");
+  var reloadTrending = function () {};
   try { startFearGreed(); } catch (e) {}
+  try { startTrending(); } catch (e) {}
   if (!cryptoRoot || !stockRoot) return;
 
   var cards = {};
@@ -61,6 +63,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
     loadStocks();
+    try { reloadTrending(); } catch (e) {}
     if (!wsLive) loadGeckoPrices();
   });
 
@@ -372,6 +375,76 @@
     var date = new Date(ms);
     if (isNaN(date.getTime())) return "";
     return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function startTrending() {
+    var root = document.getElementById("trending-grid");
+    if (!root) return;
+    var shown = {};
+    var hasQuotes = false;
+
+    load();
+    window.setInterval(load, 60000);
+    reloadTrending = load;
+
+    function load() {
+      try {
+        fetch("/api/trending").then(function (res) {
+          if (!res.ok) throw new Error("trending");
+          return res.json();
+        }).then(function (data) {
+          var quotes = data && data.quotes;
+          if (!Array.isArray(quotes) || !quotes.length) throw new Error("trending");
+          paint(quotes);
+          hasQuotes = true;
+        }).catch(function () {
+          if (!hasQuotes) showQuiet();
+        });
+      } catch (e) {
+        if (!hasQuotes) showQuiet();
+      }
+    }
+
+    function paint(quotes) {
+      var keep = {};
+      quotes.forEach(function (quote) {
+        if (!quote || !quote.symbol) return;
+        keep[quote.symbol] = true;
+        var card = shown[quote.symbol];
+        if (!card || !card.el.isConnected) {
+          card = mountCard(root, { name: quote.name || quote.symbol, symbol: quote.symbol });
+          card.el.setAttribute("data-symbol", quote.symbol);
+          shown[quote.symbol] = card;
+        } else {
+          var nameEl = card.el.querySelector(".market-name");
+          if (nameEl && quote.name) nameEl.textContent = quote.name;
+        }
+        card.points = Array.isArray(quote.points) ? quote.points.filter(function (n) { return typeof n === "number"; }) : [];
+        if (typeof quote.price !== "number") {
+          showUnavailable(card);
+          return;
+        }
+        applyQuote(card, quote.price, quote.change, quote.changePercent, quote.asOf, quote.marketState || "");
+      });
+      Object.keys(shown).forEach(function (symbol) {
+        if (!keep[symbol] && shown[symbol].el.parentNode) {
+          shown[symbol].el.parentNode.removeChild(shown[symbol].el);
+          delete shown[symbol];
+        }
+      });
+      quotes.forEach(function (quote) {
+        if (quote && quote.symbol && shown[quote.symbol]) root.appendChild(shown[quote.symbol].el);
+      });
+    }
+
+    function showQuiet() {
+      shown = {};
+      root.innerHTML = "";
+      var article = document.createElement("article");
+      article.className = "market-card";
+      article.innerHTML = '<p class="market-price is-unavailable">—</p>';
+      root.appendChild(article);
+    }
   }
 
   function startFearGreed() {

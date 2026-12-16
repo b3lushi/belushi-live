@@ -157,6 +157,15 @@ export default {
       }
       return fearGreedResponse(url, ctx);
     }
+    if (url.pathname === "/api/trending") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors() });
+      }
+      if (request.method !== "GET") {
+        return new Response("Not found", { status: 404, headers: cors() });
+      }
+      return trendingResponse(url, ctx);
+    }
     if (url.pathname !== "/api/quotes") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response("Not found", { status: 404 });
@@ -354,6 +363,171 @@ function classifyFearGreed(raw) {
     "extreme greed": "Extreme Greed"
   };
   return names[key] || "";
+}
+
+var TRENDING_URL = "https://query1.finance.yahoo.com/v1/finance/trending/US?count=10";
+var TRENDING_COINS_URL = "https://api.coingecko.com/api/v3/search/trending";
+var TRENDING_FALLBACK = ["NVDA", "TSLA", "AAPL", "AMD", "PLTR", "MSTR"];
+
+async function trendingResponse(url, ctx) {
+  var cacheKey = new Request(url.origin + "/api/trending", { method: "GET" });
+  var hit = await matchCache(cacheKey);
+  if (hit) return withClientCache(hit);
+
+  var quotes = [];
+  try {
+    quotes = await buildTrending();
+  } catch (e) {
+    quotes = [];
+  }
+  var payload = JSON.stringify({ quotes: quotes });
+  var headers = Object.assign(cors(), {
+    "content-type": "application/json; charset=utf-8"
+  });
+  if (quotes.length) {
+    try {
+      var job = caches.default.put(cacheKey, new Response(payload, {
+        headers: Object.assign({}, headers, { "cache-control": "public, max-age=300" })
+      })).catch(function () {});
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(job);
+    } catch (e) {}
+  }
+  return new Response(payload, {
+    status: quotes.length ? 200 : 503,
+    headers: Object.assign({}, headers, {
+      "cache-control": quotes.length ? "public, max-age=60" : "no-store"
+    })
+  });
+}
+
+async function buildTrending() {
+  var listed = await fetchTrendingSymbols();
+  var symbols = listed ? trimTrendingSymbols(listed) : TRENDING_FALLBACK.slice();
+  var rows = await Promise.all(symbols.map(loadTrendingQuote));
+  var quotes = rows.filter(Boolean);
+  var coins = await fetchTrendingCoins(symbols);
+  return quotes.concat(coins);
+}
+
+function trimTrendingSymbols(symbols) {
+  var kept = [];
+  for (var i = 0; i < symbols.length; i++) {
+    var symbol = String(symbols[i] || "").trim();
+    if (!symbol || symbol.indexOf("=") !== -1 || symbol.indexOf("^") !== -1) continue;
+    if (kept.indexOf(symbol) !== -1) continue;
+    kept.push(symbol);
+    if (kept.length === 8) break;
+  }
+  for (var j = 0; j < TRENDING_FALLBACK.length && kept.length < 6; j++) {
+    if (kept.indexOf(TRENDING_FALLBACK[j]) === -1) kept.push(TRENDING_FALLBACK[j]);
+  }
+  return kept;
+}
+
+async function fetchTrendingSymbols() {
+  try {
+    var res = await fetch(TRENDING_URL, {
+      headers: { accept: "application/json", "user-agent": "BelushiLive/1.0" },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return null;
+    var data = await res.json();
+    var list = data && data.finance && data.finance.result && data.finance.result[0] && data.finance.result[0].quotes;
+    if (!Array.isArray(list)) return null;
+    return list.map(function (row) { return row && row.symbol; });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function loadTrendingQuote(symbol) {
+  try {
+    var endpoint = "https://query1.finance.yahoo.com/v8/finance/chart/" +
+      encodeURIComponent(symbol) + "?range=1d&interval=5m";
+    var res = await fetch(endpoint, {
+      headers: { "user-agent": "BelushiLive/1.0" },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return null;
+    var data = await res.json();
+    var result = data && data.chart && data.chart.result && data.chart.result[0];
+    var meta = result && result.meta;
+    if (!meta || typeof meta.regularMarketPrice !== "number") return null;
+    var previous = typeof meta.chartPreviousClose === "number" ? meta.chartPreviousClose
+      : (typeof meta.previousClose === "number" ? meta.previousClose : null);
+    var change = typeof meta.regularMarketChange === "number" ? meta.regularMarketChange : null;
+    if (change == null && typeof previous === "number") change = meta.regularMarketPrice - previous;
+    var changePercent = typeof meta.regularMarketChangePercent === "number" ? meta.regularMarketChangePercent : null;
+    if (changePercent == null && typeof previous === "number" && previous !== 0 && typeof change === "number") {
+      changePercent = (change / previous) * 100;
+    }
+    var closes = result.indicators && result.indicators.quote && result.indicators.quote[0] && result.indicators.quote[0].close;
+    var points = [];
+    if (Array.isArray(closes)) {
+      for (var i = 0; i < closes.length; i++) {
+        if (typeof closes[i] === "number") points.push(Math.round(closes[i] * 10000) / 10000);
+      }
+    }
+    var name = typeof meta.longName === "string" && meta.longName.trim() ? meta.longName.trim()
+      : (typeof meta.shortName === "string" && meta.shortName.trim() ? meta.shortName.trim() : symbol);
+    return {
+      symbol: symbol,
+      name: name,
+      price: meta.regularMarketPrice,
+      change: change,
+      changePercent: changePercent,
+      marketState: typeof meta.marketState === "string" ? meta.marketState : "",
+      points: points,
+      asOf: typeof meta.regularMarketTime === "number" ? meta.regularMarketTime * 1000 : null
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchTrendingCoins(equitySymbols) {
+  try {
+    var res = await fetch(TRENDING_COINS_URL, {
+      headers: { accept: "application/json", "user-agent": "BelushiLive/1.0" },
+      signal: AbortSignal.timeout(4000)
+    });
+    if (!res.ok) return [];
+    var data = await res.json();
+    var list = data && data.coins;
+    if (!Array.isArray(list)) return [];
+    var taken = equitySymbols.map(function (symbol) { return String(symbol).toUpperCase(); });
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 3; i++) {
+      var item = list[i] && list[i].item;
+      if (!item) continue;
+      var symbol = String(item.symbol || "").trim().toUpperCase();
+      if (!symbol || symbol.indexOf("=") !== -1 || symbol.indexOf("^") !== -1) continue;
+      if (taken.indexOf(symbol) !== -1) continue;
+      var info = item.data || {};
+      var price = Number(info.price);
+      if (!isFinite(price)) continue;
+      var pct = info.price_change_percentage_24h ? Number(info.price_change_percentage_24h.usd) : NaN;
+      var change = null;
+      if (isFinite(pct)) {
+        var previous = price / (1 + pct / 100);
+        if (isFinite(previous)) change = price - previous;
+      }
+      taken.push(symbol);
+      out.push({
+        symbol: symbol,
+        name: item.name || symbol,
+        price: price,
+        change: change,
+        changePercent: isFinite(pct) ? pct : null,
+        marketState: "REGULAR",
+        points: [],
+        asOf: Date.now()
+      });
+    }
+    return out;
+  } catch (e) {
+    return [];
+  }
 }
 
 async function loadMarket(row) {

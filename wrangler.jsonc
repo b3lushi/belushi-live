@@ -34,6 +34,7 @@
       "/api/quotes",
       "/api/markets",
       "/api/fear-greed",
+      "/api/trending",
       "/api/order",
       "/api/waitlist",
       "/api/booking",
