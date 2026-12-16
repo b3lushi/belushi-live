@@ -133,7 +133,8 @@
         });
       }
       var watch = document.getElementById("hero-watch");
-      if (watch) watch.href = slides[index].url;
+      // The hero no longer includes this button. Do not create one.
+      if (watch && watch.parentNode) watch.href = slides[index].url;
     }
 
     function schedule() {
