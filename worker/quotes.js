@@ -138,6 +138,15 @@ export default {
       }
       return marketsResponse(url, ctx);
     }
+    if (url.pathname === "/api/fear-greed") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors() });
+      }
+      if (request.method !== "GET") {
+        return new Response("Not found", { status: 404, headers: cors() });
+      }
+      return fearGreedResponse(url, ctx);
+    }
     if (url.pathname !== "/api/quotes") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response("Not found", { status: 404 });
@@ -206,6 +215,135 @@ async function marketsResponse(url, ctx) {
     ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
   } catch (e) {}
   return response;
+}
+
+var FEAR_GREED_URL = "https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest";
+
+async function fearGreedResponse(url, ctx) {
+  var freshKey = new Request(url.origin + "/api/fear-greed", { method: "GET" });
+  var lastKey = new Request(url.origin + "/api/fear-greed-last", { method: "GET" });
+  var hit = await matchCache(freshKey);
+  if (hit) return withClientCache(hit);
+
+  var fresh = null;
+  try {
+    fresh = await readFearGreed();
+  } catch (e) {
+    fresh = null;
+  }
+
+  if (fresh) {
+    var payload = JSON.stringify({
+      value: fresh.value,
+      classification: fresh.classification,
+      updated: fresh.updated,
+      stale: false
+    });
+    var headers = Object.assign(cors(), {
+      "content-type": "application/json; charset=utf-8"
+    });
+    try {
+      var job = Promise.all([
+        caches.default.put(freshKey, new Response(payload, {
+          headers: Object.assign({}, headers, { "cache-control": "public, max-age=300" })
+        })),
+        caches.default.put(lastKey, new Response(payload, {
+          headers: Object.assign({}, headers, { "cache-control": "public, max-age=86400" })
+        }))
+      ]).catch(function () {});
+      if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(job);
+    } catch (e) {}
+    return new Response(payload, {
+      headers: Object.assign({}, headers, { "cache-control": "public, max-age=60" })
+    });
+  }
+
+  var saved = await matchCache(lastKey);
+  if (saved) {
+    try {
+      var body = await saved.json();
+      if (body && typeof body.value === "number") {
+        return new Response(JSON.stringify({
+          value: body.value,
+          classification: body.classification || "",
+          updated: body.updated || null,
+          stale: true
+        }), {
+          headers: Object.assign(cors(), {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "public, max-age=30"
+          })
+        });
+      }
+    } catch (e) {}
+  }
+
+  return new Response(JSON.stringify({
+    value: null,
+    classification: "",
+    updated: null,
+    stale: true
+  }), {
+    status: 503,
+    headers: Object.assign(cors(), {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store"
+    })
+  });
+}
+
+async function matchCache(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return null;
+    return await caches.default.match(key);
+  } catch (e) {
+    return null;
+  }
+}
+
+function withClientCache(hit) {
+  var headers = new Headers(hit.headers);
+  headers.set("cache-control", "public, max-age=60");
+  Object.keys(cors()).forEach(function (name) { headers.set(name, cors()[name]); });
+  return new Response(hit.body, { status: hit.status, headers: headers });
+}
+
+async function readFearGreed() {
+  var res = await fetch(FEAR_GREED_URL, {
+    headers: {
+      accept: "application/json",
+      "user-agent": "BelushiLive/1.0"
+    },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!res.ok) return null;
+  var data = await res.json();
+  var code = data && data.status ? data.status.error_code : null;
+  if (code != null && String(code) !== "0") return null;
+  var row = data && data.data;
+  if (!row || typeof row.value !== "number" || !isFinite(row.value)) return null;
+  var value = Math.round(row.value);
+  if (value < 0 || value > 100) return null;
+  var classification = classifyFearGreed(row.value_classification);
+  if (!classification) return null;
+  var updated = null;
+  if (row.update_time) {
+    var parsed = Date.parse(row.update_time);
+    if (!isNaN(parsed)) updated = new Date(parsed).toISOString();
+  }
+  return { value: value, classification: classification, updated: updated };
+}
+
+function classifyFearGreed(raw) {
+  var key = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  var names = {
+    "extreme fear": "Extreme Fear",
+    fear: "Fear",
+    neutral: "Neutral",
+    greed: "Greed",
+    "extreme greed": "Extreme Greed"
+  };
+  return names[key] || "";
 }
 
 async function loadMarket(row) {

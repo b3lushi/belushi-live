@@ -20,6 +20,7 @@
 
   var cryptoRoot = document.getElementById("crypto-grid");
   var stockRoot = document.getElementById("stock-grid");
+  try { startFearGreed(); } catch (e) {}
   if (!cryptoRoot || !stockRoot) return;
 
   var cards = {};
@@ -332,5 +333,97 @@
     var date = new Date(ms);
     if (isNaN(date.getTime())) return "";
     return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+
+  function startFearGreed() {
+    var root = document.getElementById("fear-greed");
+    if (!root) return;
+    var valueEl = document.getElementById("fear-greed-value");
+    var labelEl = document.getElementById("fear-greed-label");
+    var marker = document.getElementById("fear-greed-marker");
+    var timeEl = document.getElementById("fear-greed-asof");
+    var triedDirect = false;
+
+    load();
+    window.setInterval(load, 60000);
+
+    function load() {
+      try {
+        fetch("/api/fear-greed").then(function (res) {
+          if (!res.ok) throw new Error("fear");
+          return res.json();
+        }).then(function (data) {
+          if (!paint(data)) throw new Error("fear");
+        }).catch(function () {
+          if (triedDirect) {
+            showUnavailable();
+            return;
+          }
+          triedDirect = true;
+          fetch("https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest").then(function (res) {
+            if (!res.ok) throw new Error("cmc");
+            return res.json();
+          }).then(function (data) {
+            var code = data && data.status ? data.status.error_code : null;
+            if (code != null && String(code) !== "0") throw new Error("cmc");
+            var row = data && data.data;
+            if (!row) throw new Error("cmc");
+            var parsed = Date.parse(row.update_time || "");
+            if (!paint({
+              value: Number(row.value),
+              classification: classifyFear(row.value_classification),
+              updated: isNaN(parsed) ? null : new Date(parsed).toISOString(),
+              stale: false
+            })) throw new Error("cmc");
+          }).catch(function () {
+            showUnavailable();
+          });
+        });
+      } catch (e) {
+        showUnavailable();
+      }
+    }
+
+    function paint(data) {
+      if (!data || typeof data.value !== "number" || !isFinite(data.value)) return false;
+      var value = Math.round(data.value);
+      if (value < 0 || value > 100) return false;
+      if (!valueEl || !labelEl) return false;
+      valueEl.textContent = String(value);
+      var label = data.classification ? String(data.classification) : "Unavailable";
+      labelEl.textContent = label;
+      if (label === "Unavailable") labelEl.classList.add("is-quiet");
+      else labelEl.classList.remove("is-quiet");
+      if (marker) marker.hidden = false;
+      root.style.setProperty("--fg-pos", value + "%");
+      var when = data.updated ? Date.parse(data.updated) : NaN;
+      if (timeEl) timeEl.textContent = isNaN(when) ? "" : "Updated " + formatWhen(when);
+      return true;
+    }
+
+    function showUnavailable() {
+      if (!valueEl || (valueEl.textContent && valueEl.textContent !== "—")) return;
+      valueEl.textContent = "—";
+      if (labelEl) {
+        labelEl.textContent = "Unavailable";
+        labelEl.classList.add("is-quiet");
+      }
+      if (marker) marker.hidden = true;
+      if (timeEl) timeEl.textContent = "";
+    }
+
+    function classifyFear(raw) {
+      var key = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+      var names = {
+        "extreme fear": "Extreme Fear",
+        fear: "Fear",
+        neutral: "Neutral",
+        greed: "Greed",
+        "extreme greed": "Extreme Greed"
+      };
+      if (names[key]) return names[key];
+      if (!key) return "";
+      return key.replace(/(^|\s)[a-z]/g, function (letter) { return letter.toUpperCase(); });
+    }
   }
 })();
