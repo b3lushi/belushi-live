@@ -41,7 +41,7 @@ While the flag is false, `/shop/` keeps two Rise Intl links (`https://riseattire
 - Product grid: “More Belushi merch”
 - Legacy request page: “Shop Current Merch”
 
-The Links page still lists “Belushi merch · Rise Intl”. Shop checkout, Printful, and Stripe are unchanged.
+The footer Site list includes “Belushi merch · Rise Intl”. `/links` and `/links/` redirect to `/support/`. Shop checkout, Printful, and Stripe are unchanged.
 
 To turn the shop buttons back on:
 
