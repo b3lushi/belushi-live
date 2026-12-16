@@ -500,6 +500,12 @@ a:hover {
   margin-top: 1.75rem;
 }
 
+.hero .hero-actions:not(:has(.btn)) {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+
 .hero-follow {
   display: flex;
   flex-wrap: wrap;
