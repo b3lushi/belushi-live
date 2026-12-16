@@ -237,7 +237,7 @@ async function marketsResponse(url, ctx) {
   var response = new Response(JSON.stringify({ quotes: quotes.filter(Boolean) }), {
     headers: Object.assign(cors(), {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, max-age=30"
+      "cache-control": "public, max-age=60"
     })
   });
   try {

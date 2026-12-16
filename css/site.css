@@ -11,7 +11,6 @@
   --fs-tagline: clamp(1.35rem, 1vw + 1.1rem, 1.7rem);
   --section-y: clamp(2.75rem, 5.5vw, 4.5rem);
   --band-y: clamp(3.25rem, 7vw, 5.5rem);
-  --font-tagline: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
   --header-side: 7.25rem;
 }
 
@@ -480,7 +479,7 @@ a:hover {
 }
 
 .tagline {
-  font-family: var(--font-tagline);
+  font-family: var(--font-sans);
   font-weight: 500;
   font-size: var(--fs-tagline);
   letter-spacing: 0.035em;

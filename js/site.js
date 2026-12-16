@@ -111,6 +111,7 @@
     var timer = 0;
     var hovering = false;
     var focused = false;
+    var paused = false;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function show(next) {
@@ -137,7 +138,7 @@
     function schedule() {
       window.clearInterval(timer);
       timer = 0;
-      if (slides.length < 2 || reduce.matches || hovering || focused || document.hidden) return;
+      if (slides.length < 2 || reduce.matches || hovering || focused || document.hidden || paused) return;
       timer = window.setInterval(function () { show(index + 1); }, 30000);
     }
 
@@ -159,6 +160,17 @@
       focused = false;
       schedule();
     });
+    var pauseBtn = document.querySelector(".hero-pause");
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", function () {
+        paused = pauseBtn.getAttribute("aria-pressed") !== "true";
+        pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+        pauseBtn.setAttribute("aria-label", paused ? "Play featured shows" : "Pause featured shows");
+        var lbl = pauseBtn.querySelector(".lbl");
+        if (lbl) lbl.textContent = paused ? "Play" : "Pause";
+        schedule();
+      });
+    }
     document.addEventListener("visibilitychange", schedule);
     if (reduce.addEventListener) reduce.addEventListener("change", schedule);
     if (dots && slides.length > 1) {
@@ -208,7 +220,7 @@
     var label = document.createElement("span");
     label.className = "eyebrow eyebrow-inverse" + (slide.status === "live" ? " eyebrow-live" : "");
     label.textContent = slideLabel(slide);
-    var title = document.createElement("h1");
+    var title = document.createElement("h2");
     title.className = "hero-slide-title";
     title.textContent = slide.title;
     var when = document.createElement("span");
@@ -373,12 +385,15 @@
       ? '<span class="thumb has-image"><img src="' + escapeAttr(ep.thumbnail) +
         '" alt=""><span class="thumb-fallback">' + escapeHtml(showName) + "</span></span>"
       : '<span class="thumb"><span class="thumb-fallback">' + escapeHtml(showName) + "</span></span>";
-    var meta = escapeHtml(ep.meta || "Rumble");
+    var rawMeta = String(ep.meta || "").trim();
+    var meta = rawMeta && !/^rumble$/i.test(rawMeta)
+      ? '<p class="card-meta">' + escapeHtml(rawMeta) + "</p>"
+      : "";
     return '<a class="card" href="' + escapeAttr(ep.url) + '" target="_blank" rel="noopener noreferrer">' +
       thumb +
       '<p class="card-kicker">' + escapeHtml(showName) + "</p>" +
       '<h3 class="card-title">' + escapeHtml(ep.title) + "</h3>" +
-      '<p class="card-meta">' + meta + "</p></a>";
+      meta + "</a>";
   }
 
   function bindThumbErrors() {
