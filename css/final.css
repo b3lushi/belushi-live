@@ -175,21 +175,20 @@ h1.mk-show + .markets-group{margin-top:var(--s5)!important}
   .card-next{right:4px!important}
 }
 
-/* ---------- 11. Sponsors / Links on ivory ---------- */
-body.pg-sponsors .section.charcoal,body.pg-links main{background:var(--ivory)!important;color:var(--ink)!important}
+/* ---------- 11. Sponsors / Support / Contact on ivory ---------- */
+body.pg-sponsors .section.charcoal,body.pg-support main,body.pg-contact main{background:var(--ivory)!important;color:var(--ink)!important}
 body.pg-sponsors .deck,body.pg-sponsors .brand-name{color:var(--ink)!important}
 body.pg-sponsors .sponsor-logo{background:var(--ivory-card)!important;border:1px solid var(--line)!important;aspect-ratio:3/2;display:flex!important;align-items:center;justify-content:center;padding:var(--s5)!important}
 body.pg-sponsors .sponsor-logo img{max-height:96px!important;max-width:78%!important;width:auto!important;height:auto!important;object-fit:contain}
 body.pg-sponsors .brand-grid{gap:var(--s6) var(--s5)!important}
 body.pg-sponsors .sponsors-intro{padding-bottom:0!important}
 body.pg-sponsors .brand-grid .sponsor-tag,body.pg-sponsors .brand-meta{display:none!important}
-body.pg-links .link-column .link-stack a{background:var(--ivory-card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:56px!important;font-size:var(--fs-small)!important;font-weight:500;box-shadow:none!important}
-body.pg-links .link-column .link-stack img{max-height:32px!important;width:auto!important}
-body.pg-links .link-stack{gap:var(--s2)!important}
-body.pg-links .link-group{margin:0 0 var(--s3)!important;color:var(--muted)!important}
-body.pg-links .link-group{display:flex;flex-direction:column;align-items:center}
-body.pg-links .link-group::before{content:"";width:24px;height:1px;background:var(--line-strong);margin-bottom:var(--s2)}
-body.pg-links .link-group{margin-top:var(--s6)!important}
+body.pg-support .link-column .link-stack a,
+body.pg-contact .link-column .link-stack a{background:var(--ivory-card)!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:56px!important;font-size:var(--fs-small)!important;font-weight:500;box-shadow:none!important}
+body.pg-support .link-stack,
+body.pg-contact .link-stack{gap:var(--s2)!important}
+body.pg-support .link-column .deck,
+body.pg-contact .link-column .deck{margin-bottom:var(--s6)!important}
 
 /* ---------- 12. Forms ---------- */
 input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!important;border:1px solid var(--line-strong)!important;border-radius:0!important;font-size:16px!important;background:var(--ivory-card)!important;color:var(--ink)!important;padding:0 var(--s3)!important}
