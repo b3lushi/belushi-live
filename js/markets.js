@@ -18,9 +18,14 @@
     { symbol: "SPCX", name: "SpaceX", group: "stock" },
     { symbol: "DJT", name: "DJT", group: "stock" },
     { symbol: "^TNX", name: "10-Year Treasury", group: "bond", format: "yield" },
+    { symbol: "^TYX", name: "30-Year Treasury", group: "bond", format: "yield" },
     { symbol: "GC=F", name: "Gold", group: "commodity" },
     { symbol: "SI=F", name: "Silver", group: "commodity" },
     { symbol: "CL=F", name: "WTI Crude Oil", group: "commodity" },
+    { symbol: "BZ=F", name: "Brent Crude", group: "commodity" },
+    { symbol: "NG=F", name: "Natural Gas", group: "commodity" },
+    { symbol: "HG=F", name: "Copper", group: "commodity" },
+    { symbol: "PL=F", name: "Platinum", group: "commodity" },
     { symbol: "^VIX", name: "VIX · CBOE Volatility Index", group: "volatility", format: "points" }
   ];
   var GROUP_ROOTS = {
@@ -47,6 +52,9 @@
     var root = document.getElementById(GROUP_ROOTS[asset.group] || "stock-grid");
     if (!root) return;
     cards[asset.symbol] = mountCard(root, asset);
+  });
+  document.querySelectorAll("[data-carousel]").forEach(function (grid) {
+    refreshCarousel(grid);
   });
 
   var socket = null;
@@ -377,6 +385,83 @@
     return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   }
 
+  function refreshCarousel(root) {
+    if (!root) return;
+    var count = root.querySelectorAll(".market-card").length;
+    if (count > 4) ensureCarousel(root);
+    var row = root.closest(".card-row");
+    var on = count > 4;
+    root.classList.toggle("is-carousel", on);
+    if (row) row.classList.toggle("is-carousel", on);
+    if (!on && root.scrollLeft) root.scrollLeft = 0;
+    if (root._syncCarousel) {
+      root._syncCarousel();
+      window.requestAnimationFrame(function () {
+        if (root._syncCarousel) root._syncCarousel();
+      });
+    }
+  }
+
+  function ensureCarousel(root) {
+    if (root.closest(".card-row")) return;
+    var label = root.getAttribute("data-carousel") || "cards";
+    var row = document.createElement("div");
+    row.className = "card-row";
+    var prev = carouselButton("Previous " + label + " cards", "card-prev");
+    var next = carouselButton("Next " + label + " cards", "card-next");
+    root.parentNode.insertBefore(row, root);
+    row.appendChild(prev);
+    row.appendChild(root);
+    row.appendChild(next);
+    root.classList.add("card-track");
+    if (!root.hasAttribute("tabindex")) root.tabIndex = 0;
+    if (!root.getAttribute("aria-label")) root.setAttribute("aria-label", label);
+    prev.addEventListener("click", function () { nudgeCarousel(root, -1); });
+    next.addEventListener("click", function () { nudgeCarousel(root, 1); });
+    root.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      nudgeCarousel(root, event.key === "ArrowRight" ? 1 : -1);
+    });
+    root.addEventListener("scroll", syncCarouselEnds, { passive: true });
+    window.addEventListener("resize", syncCarouselEnds);
+    root._syncCarousel = syncCarouselEnds;
+
+    function syncCarouselEnds() {
+      if (!root.classList.contains("is-carousel")) {
+        prev.disabled = true;
+        next.disabled = true;
+        row.classList.remove("is-start", "is-end");
+        return;
+      }
+      var max = root.scrollWidth - root.clientWidth;
+      var atStart = root.scrollLeft <= 2;
+      var atEnd = max <= 2 || root.scrollLeft >= max - 2;
+      prev.disabled = atStart;
+      next.disabled = atEnd;
+      row.classList.toggle("is-start", atStart);
+      row.classList.toggle("is-end", atEnd);
+    }
+  }
+
+  function carouselButton(label, className) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "card-arrow " + className;
+    button.setAttribute("aria-label", label);
+    button.disabled = true;
+    return button;
+  }
+
+  function nudgeCarousel(root, dir) {
+    var card = root.querySelector(".market-card");
+    var styles = window.getComputedStyle(root);
+    var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+    var step = card ? card.getBoundingClientRect().width + gap : root.clientWidth;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.scrollBy({ left: dir * step, behavior: reduce ? "auto" : "smooth" });
+  }
+
   function startTrending() {
     var root = document.getElementById("trending-grid");
     if (!root) return;
@@ -435,6 +520,7 @@
       quotes.forEach(function (quote) {
         if (quote && quote.symbol && shown[quote.symbol]) root.appendChild(shown[quote.symbol].el);
       });
+      refreshCarousel(root);
     }
 
     function showQuiet() {
@@ -444,6 +530,7 @@
       article.className = "market-card";
       article.innerHTML = '<p class="market-price is-unavailable">—</p>';
       root.appendChild(article);
+      refreshCarousel(root);
     }
   }
 

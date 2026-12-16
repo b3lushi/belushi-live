@@ -2050,6 +2050,117 @@ stripe-buy-button {
   }
 }
 
+.card-row {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.card-track.is-carousel {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.card-track.is-carousel::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+
+.card-track.is-carousel .market-card {
+  flex: 0 0 calc((100% - 3.6rem) / 4.5);
+  max-width: none;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.card-row.is-carousel.is-start:not(.is-end) .card-track {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 1.75rem), transparent);
+}
+
+.card-row.is-carousel.is-end:not(.is-start) .card-track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 100%);
+}
+
+.card-row.is-carousel:not(.is-start):not(.is-end) .card-track {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1.75rem, #000 calc(100% - 1.75rem), transparent);
+}
+
+.card-arrow {
+  display: none;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--charcoal);
+  background: var(--ivory);
+  color: var(--charcoal);
+  cursor: pointer;
+}
+
+.card-arrow:disabled {
+  visibility: hidden;
+}
+
+.card-arrow:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.card-prev {
+  left: 0;
+}
+
+.card-next {
+  right: 0;
+}
+
+.card-arrow::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--charcoal);
+  border-right: 2px solid var(--charcoal);
+}
+
+.card-next::before {
+  transform: rotate(45deg);
+  margin-right: 0.15rem;
+}
+
+.card-prev::before {
+  transform: rotate(-135deg);
+  margin-left: 0.15rem;
+}
+
+@media (min-width: 701px) {
+  .card-row.is-carousel .card-arrow {
+    display: grid;
+  }
+
+  .card-row.is-carousel .card-track {
+    margin-inline: 2.35rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .card-track.is-carousel .market-card {
+    flex-basis: calc((100% - 0.9rem) / 1.65);
+    max-width: none;
+  }
+}
+
 @keyframes price-flash {
   0% { opacity: 0.35; }
   100% { opacity: 1; }

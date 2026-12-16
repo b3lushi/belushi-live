@@ -31,7 +31,12 @@ var QUOTES = [
   ["^RUT", "RUT"],
   ["^TNX", "TNX"],
   ["CL=F", "WTI"],
-  ["^VIX", "VIX"]
+  ["^VIX", "VIX"],
+  ["^TYX", "TYX"],
+  ["BZ=F", "BRENT"],
+  ["NG=F", "NG"],
+  ["HG=F", "COPPER"],
+  ["PL=F", "PLAT"]
 ];
 
 var MARKETS = [
@@ -46,7 +51,12 @@ var MARKETS = [
   ["^RUT", "Russell 2000", "^RUT"],
   ["^TNX", "10-Year Treasury", "^TNX"],
   ["CL=F", "WTI Crude Oil", "CL=F"],
-  ["^VIX", "VIX · CBOE Volatility Index", "^VIX"]
+  ["^VIX", "VIX · CBOE Volatility Index", "^VIX"],
+  ["^TYX", "30-Year Treasury", "^TYX"],
+  ["BZ=F", "Brent Crude", "BZ=F"],
+  ["NG=F", "Natural Gas", "NG=F"],
+  ["HG=F", "Copper", "HG=F"],
+  ["PL=F", "Platinum", "PL=F"]
 ];
 
 var SIZES = ["S", "M", "L", "XL", "2XL", "3XL"];

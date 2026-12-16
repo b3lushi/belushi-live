@@ -16,7 +16,12 @@ var PRICES = {
   "^RUT": 2585.55,
   "^TNX": 4.839,
   "CL=F": 76.65,
-  "^VIX": 25.4
+  "^VIX": 25.4,
+  "^TYX": 5.243,
+  "BZ=F": 82.47,
+  "NG=F": 3.883,
+  "HG=F": 5.3515,
+  "PL=F": 1287.6
 };
 
 var LABELS = {
@@ -31,7 +36,12 @@ var LABELS = {
   "^RUT": "RUT",
   "^TNX": "TNX",
   "CL=F": "WTI",
-  "^VIX": "VIX"
+  "^VIX": "VIX",
+  "^TYX": "TYX",
+  "BZ=F": "BRENT",
+  "NG=F": "NG",
+  "HG=F": "COPPER",
+  "PL=F": "PLAT"
 };
 
 var omit = "";
@@ -93,8 +103,10 @@ async function call(path, origin) {
 
 var quotes = await call("/api/quotes", "https://belushi.live");
 assert.deepEqual(quotes.quotes.map(function (quote) { return quote.symbol; }), [
-  "SPCX", "DJT", "NVDA", "NASDAQ", "S&P", "GOLD", "SILVER", "DOW", "RUT", "TNX", "WTI", "VIX"
+  "SPCX", "DJT", "NVDA", "NASDAQ", "S&P", "GOLD", "SILVER", "DOW", "RUT", "TNX", "WTI", "VIX",
+  "TYX", "BRENT", "NG", "COPPER", "PLAT"
 ]);
+assert.equal(quotes.quotes.some(function (quote) { return quote.symbol === "2YY=F" || quote.symbol === "2Y"; }), false);
 quotes.quotes.forEach(function (quote) {
   assert.deepEqual(Object.keys(quote), ["symbol", "price", "change"]);
   assert.equal(typeof quote.price, "number");
@@ -109,7 +121,7 @@ assert.equal(quotes.quotes.filter(function (quote) { return quote.symbol === "VI
 var markets = await call("/api/markets", "https://belushi.live");
 var bySymbol = {};
 markets.quotes.forEach(function (quote) { bySymbol[quote.symbol] = quote; });
-["SPCX", "DJT", "NVDA", "^IXIC", "^GSPC", "GC=F", "SI=F", "^DJI", "^RUT", "^TNX", "CL=F", "^VIX"].forEach(function (symbol) {
+["SPCX", "DJT", "NVDA", "^IXIC", "^GSPC", "GC=F", "SI=F", "^DJI", "^RUT", "^TNX", "CL=F", "^VIX", "^TYX", "BZ=F", "NG=F", "HG=F", "PL=F"].forEach(function (symbol) {
   var quote = bySymbol[symbol];
   assert.ok(quote, symbol);
   assert.equal(quote.price, PRICES[symbol]);
@@ -118,6 +130,12 @@ markets.quotes.forEach(function (quote) { bySymbol[quote.symbol] = quote; });
   assert.ok(Array.isArray(quote.points) && quote.points.length >= 2);
 });
 assert.equal(bySymbol["^TNX"].name, "10-Year Treasury");
+assert.equal(bySymbol["^TYX"].name, "30-Year Treasury");
+assert.equal(bySymbol["BZ=F"].name, "Brent Crude");
+assert.equal(bySymbol["NG=F"].name, "Natural Gas");
+assert.equal(bySymbol["HG=F"].name, "Copper");
+assert.equal(bySymbol["PL=F"].name, "Platinum");
+assert.equal(bySymbol["2YY=F"], undefined);
 assert.equal(bySymbol["^VIX"].name, "VIX · CBOE Volatility Index");
 assert.equal(bySymbol["GC=F"].name, "Gold");
 assert.equal(bySymbol["SI=F"].name, "Silver");
