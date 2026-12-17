@@ -124,6 +124,7 @@ h1.mk-show + .markets-group{margin-top:var(--s5)!important}
 .hero .eyebrow,.join-band .eyebrow,.section.charcoal .eyebrow,.site-footer .footer-title{color:var(--gold)!important}
 .section.charcoal .eyebrow::before,.site-footer .footer-title::before,.join-band h2::before{content:"";display:block;width:32px;height:1px;background:var(--gold);margin:0 auto var(--s3)}
 .section.charcoal .card-kicker,.section.charcoal .card-meta,.section.charcoal .text-link{color:var(--muted-on-navy)!important}
+.section.charcoal .section-head .text-link{color:var(--gold)!important}
 .join-band p,.section.charcoal .sponsors-intro,.sponsors-intro .deck{color:var(--muted-on-navy)}
 
 /* ---------- 7. Buttons: two variants, surface-aware ---------- */
