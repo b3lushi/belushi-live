@@ -238,7 +238,8 @@ main > section.hero:has(#hero-rotator) .feature-hero-media{border-color:var(--li
 main > section.hero:has(#hero-rotator) .feature-hero:focus-visible .feature-hero-media{outline-color:var(--navy)!important}
 .meet{background:var(--midnight)!important;color:var(--ivory)!important}
 .meet h2,.meet p{color:var(--ivory)!important}
-.meet .btn{background:var(--ivory)!important;color:var(--midnight)!important;border-color:var(--ivory)!important}
+.meet .btn{background:var(--navy)!important;color:var(--gold)!important;border-color:var(--gold)!important}
+.meet .btn:hover{background:var(--midnight)!important;color:var(--gold)!important;border-color:var(--gold)!important}
 .meet-photo{border-color:rgba(245,241,232,.45)!important}
 @media (max-width:860px){
   main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
