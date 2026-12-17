@@ -225,8 +225,21 @@ main > section.hero:has(#hero-rotator){padding-top:var(--s4)!important;padding-b
 main > section.hero:has(#hero-rotator){
   min-height:calc(100dvh - 146px);
   display:flex;flex-direction:column;justify-content:center;
-  background:var(--midnight)!important
+  background:var(--ivory)!important;
+  color:var(--navy)!important
 }
+main > section.hero:has(#hero-rotator) .tagline{color:var(--navy)!important}
+main > section.hero:has(#hero-rotator) .tagline::before,
+main > section.hero:has(#hero-rotator) .tagline::after{background:var(--navy)}
+main > section.hero:has(#hero-rotator) .hero-pause{color:var(--navy);border-color:rgba(22,32,47,.45)}
+main > section.hero:has(#hero-rotator) .hero-dot span{background:rgba(22,32,47,.35)!important}
+main > section.hero:has(#hero-rotator) .hero-dot[aria-selected="true"] span{background:var(--navy)!important}
+main > section.hero:has(#hero-rotator) .feature-hero-media{border-color:var(--line-strong)}
+main > section.hero:has(#hero-rotator) .feature-hero:focus-visible .feature-hero-media{outline-color:var(--navy)!important}
+.meet{background:var(--midnight)!important;color:var(--ivory)!important}
+.meet h2,.meet p{color:var(--ivory)!important}
+.meet .btn{background:var(--ivory)!important;color:var(--midnight)!important;border-color:var(--ivory)!important}
+.meet-photo{border-color:rgba(245,241,232,.45)!important}
 @media (max-width:860px){
   main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
 }
