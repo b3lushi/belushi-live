@@ -233,7 +233,7 @@ main > section.hero:has(#hero-rotator){
 main > section.hero:has(#hero-rotator) .tagline{color:var(--navy)!important;margin:0 auto var(--s4)!important;white-space:nowrap}
 main > section.hero:has(#hero-rotator) .tagline::before,
 main > section.hero:has(#hero-rotator) .tagline::after{background:var(--navy)}
-main > section.hero:has(#hero-rotator) .hero-pause{color:var(--navy);border-color:rgba(22,32,47,.45)}
+main > section.hero:has(#hero-rotator) .hero-pause{min-height:48px;padding:0 var(--s5);background:var(--navy);color:var(--ivory);border-color:var(--navy);font-size:var(--fs-label);letter-spacing:.16em}
 main > section.hero:has(#hero-rotator) .hero-dot span{background:rgba(22,32,47,.35)!important}
 main > section.hero:has(#hero-rotator) .hero-dot[aria-selected="true"] span{background:var(--navy)!important}
 main > section.hero:has(#hero-rotator) .feature-hero-media{border-color:var(--line-strong)}
