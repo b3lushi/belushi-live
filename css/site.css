@@ -1094,7 +1094,7 @@ main > .sponsors-intro.section:first-of-type {
 
 .meet-photo {
   margin: 0;
-  width: min(100%, 28rem);
+  width: min(70vw, 16rem);
   border: 1px solid var(--charcoal);
   background: var(--ivory);
 }
@@ -1129,9 +1129,9 @@ main > .sponsors-intro.section:first-of-type {
   }
 
   .meet-photo {
-    flex: 1 1 26rem;
-    width: auto;
-    max-width: 36rem;
+    flex: 0 0 16rem;
+    width: 16rem;
+    max-width: 16rem;
   }
 
   .meet-copy {

@@ -103,6 +103,7 @@ h1.mk-show{position:static!important;width:auto!important;height:auto!important;
 
 /* ---------- 5. Section rhythm ---------- */
 .section,.band,.join-page,.meet{padding-top:var(--s9)!important;padding-bottom:var(--s9)!important}
+.meet{padding-top:var(--s6)!important;padding-bottom:var(--s6)!important}
 main > :first-child, main > section:first-of-type{padding-top:var(--page-top)!important}
 .hero{padding-top:var(--s7)!important;padding-bottom:var(--s8)!important}
 .hero:has(#hero-rotator){padding-bottom:var(--s5)!important}
@@ -111,6 +112,7 @@ main > :first-child, main > section:first-of-type{padding-top:var(--page-top)!im
 h1.mk-show + .markets-group{margin-top:var(--s5)!important}
 @media (max-width:700px){
   .section,.band,.join-page,.meet{padding-top:var(--s8)!important;padding-bottom:var(--s8)!important}
+  .meet{padding-top:var(--s5)!important;padding-bottom:var(--s5)!important}
   main > :first-child, main > section:first-of-type{padding-top:var(--page-top)!important}
   .hero{padding-top:var(--s6)!important;padding-bottom:var(--s7)!important}
   .markets-group{margin-top:var(--s7)!important}
@@ -220,6 +222,14 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 .hero .feature-hero:focus-visible{outline:none!important}
 .hero .feature-hero:focus-visible .feature-hero-media{outline:2px solid var(--gold)!important;outline-offset:3px!important}
 main > section.hero:has(#hero-rotator){padding-top:var(--s4)!important;padding-bottom:var(--s3)!important}
+main > section.hero:has(#hero-rotator){
+  min-height:calc(100dvh - 146px);
+  display:flex;flex-direction:column;justify-content:center;
+  background:var(--midnight)!important
+}
+@media (max-width:860px){
+  main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
+}
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
   .site-footer a:hover,.site-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}

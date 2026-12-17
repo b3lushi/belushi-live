@@ -25,6 +25,19 @@
   applyCatalog();
   loadHero();
   loadWallet();
+  fillHeroFold();
+
+  function fillHeroFold() {
+    var hero = document.querySelector(".hero");
+    var header = document.querySelector(".site-header");
+    if (!hero || !header || !document.getElementById("hero-rotator")) return;
+    var apply = function () {
+      hero.style.minHeight = "calc(100dvh - " + header.offsetHeight + "px)";
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    if (typeof ResizeObserver === "function") new ResizeObserver(apply).observe(header);
+  }
 
   function loadWallet() {
     var button = document.getElementById("wallet-button");
