@@ -228,7 +228,7 @@ main > section.hero:has(#hero-rotator){
   background:var(--ivory)!important;
   color:var(--navy)!important
 }
-main > section.hero:has(#hero-rotator) .tagline{color:var(--navy)!important}
+main > section.hero:has(#hero-rotator) .tagline{color:var(--navy)!important;margin:0 auto var(--s4)!important;white-space:nowrap}
 main > section.hero:has(#hero-rotator) .tagline::before,
 main > section.hero:has(#hero-rotator) .tagline::after{background:var(--navy)}
 main > section.hero:has(#hero-rotator) .hero-pause{color:var(--navy);border-color:rgba(22,32,47,.45)}
@@ -241,6 +241,10 @@ main > section.hero:has(#hero-rotator) .feature-hero:focus-visible .feature-hero
 .meet .btn{background:var(--navy)!important;color:var(--gold)!important;border-color:var(--gold)!important}
 .meet .btn:hover{background:var(--midnight)!important;color:var(--gold)!important;border-color:var(--gold)!important}
 .meet-photo{border-color:rgba(245,241,232,.45)!important}
+.join-band{background:var(--ivory)!important;color:var(--navy)!important}
+.join-band h2,.join-band p{color:var(--navy)!important}
+.join-band h2::before{background:var(--navy)}
+.join-band .btn{background:var(--navy)!important;color:var(--ivory)!important;border-color:var(--navy)!important}
 @media (max-width:860px){
   main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
 }
@@ -273,8 +277,9 @@ body.pg-shows .card:hover .card-meta{color:var(--muted-on-navy)!important}
 .hero-controls{margin:0 auto var(--s2)!important;min-height:44px}
 .hero-bridge .hero-controls{margin:0!important}
 @media (max-width:420px){
-  .hero-bridge .tagline{letter-spacing:.14em!important;gap:var(--s2)!important}
-  .hero-bridge .tagline::before,.hero-bridge .tagline::after{width:18px}
+  main > section.hero:has(#hero-rotator) .tagline{letter-spacing:.14em!important;gap:var(--s2)!important}
+  main > section.hero:has(#hero-rotator) .tagline::before,
+  main > section.hero:has(#hero-rotator) .tagline::after{width:18px}
 }
 .hero-dot span{background:rgba(245,241,232,.45)!important;box-shadow:none!important}
 .hero-dot[aria-selected="true"] span{background:var(--gold)!important}
