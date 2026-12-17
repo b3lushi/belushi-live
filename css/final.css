@@ -207,13 +207,14 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 .qty-label input{min-width:72px;min-height:48px!important}
 
 /* ---------- 13. Footer ---------- */
-.site-footer{border-top:1px solid var(--gold-rule)!important;padding:var(--s8) 0 var(--s6)!important}
+.site-footer{border-top:1px solid var(--gold-rule)!important;padding:var(--s8) 0 0!important}
+.site-footer > .footer-inner:last-child{width:100%;max-width:none;margin:var(--s8) 0 0;padding:var(--s5) var(--gutter);background:var(--ivory)}
 .site-footer .footer-brand .bl-mono{width:48px;height:48px;font-size:22px}
 .site-footer .brand-mark-foot{display:inline-flex!important;align-items:center;gap:var(--s3);text-decoration:none!important}
 .site-footer a{text-decoration:none!important;color:var(--ivory)!important}
 .site-footer li a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 var(--s2);font-size:var(--fs-small)!important}
 .site-footer .footer-title{margin:0 0 var(--s3)!important}
-.site-footer .legal{color:var(--muted-on-navy)!important;font-size:var(--fs-label)!important;margin-top:var(--s6)!important}
+.site-footer .legal{color:var(--navy)!important;font-size:var(--fs-label)!important;margin:0!important}
 .footer-grid{gap:var(--s7)!important}
 @media (max-width:700px){.site-footer li a{min-height:44px}}
 
