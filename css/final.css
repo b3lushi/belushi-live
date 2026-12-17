@@ -91,6 +91,8 @@ h3,.card-title,.brand-name,.shop-card h2{font-size:var(--fs-title)!important;lin
 .tagline{font-family:var(--font-sans)!important;font-style:normal!important;font-weight:600!important;font-size:var(--fs-label)!important;letter-spacing:.28em!important;text-transform:uppercase;line-height:1.2!important}
 .hero .tagline,.site-footer .tagline{color:var(--gold)!important}
 .hero .tagline{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin:var(--s6) auto var(--s6)!important}
+.hero-bridge .tagline{margin:0!important;white-space:nowrap}
+.hero-bridge .hero-controls{margin:0!important}
 .hero .tagline::before,.hero .tagline::after,.site-footer .tagline::before,.site-footer .tagline::after{content:"";width:32px;height:1px;background:var(--gold);opacity:.8}
 .site-footer .tagline{display:flex;align-items:center;justify-content:center;gap:var(--s3)}
 .site-footer .tagline::before,.site-footer .tagline::after{width:16px}
@@ -139,7 +141,7 @@ h1.mk-show + .markets-group{margin-top:var(--s5)!important}
 
 /* ---------- 8. Hero controls (dots + pause) ---------- */
 .hero-rotator{position:relative}
-.hero-controls{display:flex;align-items:center;justify-content:center;gap:var(--s2);margin-top:var(--s3)}
+.hero-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .hero-controls .hero-dots{position:static!important;display:flex}
 .hero-pause{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   background:transparent;border:1px solid rgba(245,241,232,.4);color:var(--ivory);cursor:pointer;padding:0 10px;
@@ -215,6 +217,9 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 /* ---------- 14. Focus + motion ---------- */
 :focus-visible{outline:2px solid var(--charcoal)!important;outline-offset:3px!important}
 .site-header :focus-visible,.hero :focus-visible,.join-band :focus-visible,.section.charcoal :focus-visible,.site-footer :focus-visible,.live-banner :focus-visible{outline-color:var(--gold)!important}
+.hero .feature-hero:focus-visible{outline:none!important}
+.hero .feature-hero:focus-visible .feature-hero-media,
+.hero .feature-hero:focus-visible .hero-slide-title{outline:2px solid var(--gold)!important;outline-offset:3px!important}
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
   .site-footer a:hover,.site-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}
@@ -225,6 +230,11 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 /* ---------- 15. Corrections after first render ---------- */
 .hero-controls .hero-dots{margin:0!important;margin-top:0!important;pointer-events:auto!important;align-items:center}
 .hero-controls{margin:0 auto var(--s2)!important;min-height:44px}
+.hero-bridge .hero-controls{margin:0!important}
+@media (max-width:420px){
+  .hero-bridge .tagline{letter-spacing:.14em!important;gap:var(--s2)!important}
+  .hero-bridge .tagline::before,.hero-bridge .tagline::after{width:18px}
+}
 .hero-dot span{background:rgba(245,241,232,.45)!important;box-shadow:none!important}
 .hero-dot[aria-selected="true"] span{background:var(--gold)!important}
 .shop-card img,.product-photo{background:var(--ivory-card)!important}

@@ -141,7 +141,7 @@
       window.clearInterval(timer);
       timer = 0;
       if (slides.length < 2 || reduce.matches || hovering || focused || document.hidden || paused) return;
-      timer = window.setInterval(function () { show(index + 1); }, 30000);
+      timer = window.setInterval(function () { show(index + 1); }, 7000);
     }
 
     var zone = rotator.closest(".hero") || rotator;
@@ -219,19 +219,25 @@
     img.src = slide.thumbnail;
     img.alt = "";
     media.appendChild(img);
-    var label = document.createElement("span");
-    label.className = "eyebrow eyebrow-inverse" + (slide.status === "live" ? " eyebrow-live" : "");
-    label.textContent = slideLabel(slide);
+    var copy = document.createElement("div");
+    copy.className = "hero-slide-copy";
     var title = document.createElement("h2");
     title.className = "hero-slide-title";
     title.textContent = slide.title;
     var when = document.createElement("span");
     when.className = "feature-when";
     if (slide.status === "upcoming" && slide.startsAt) when.textContent = formatLocalTime(slide.startsAt);
+    copy.appendChild(title);
+    var badge = statusBadge(slide);
+    if (badge) {
+      var label = document.createElement("span");
+      label.className = "eyebrow eyebrow-inverse" + (slide.status === "live" ? " eyebrow-live" : "");
+      label.textContent = badge;
+      copy.appendChild(label);
+    }
+    copy.appendChild(when);
     link.appendChild(media);
-    link.appendChild(label);
-    link.appendChild(title);
-    link.appendChild(when);
+    link.appendChild(copy);
     return link;
   }
 
@@ -250,10 +256,10 @@
     return button;
   }
 
-  function slideLabel(slide) {
+  function statusBadge(slide) {
     if (slide.status === "live") return "LIVE";
     if (slide.status === "upcoming") return "UPCOMING";
-    return slide.show || "LATEST";
+    return "";
   }
 
   function formatLocalTime(iso) {
