@@ -218,8 +218,8 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 :focus-visible{outline:2px solid var(--charcoal)!important;outline-offset:3px!important}
 .site-header :focus-visible,.hero :focus-visible,.join-band :focus-visible,.section.charcoal :focus-visible,.site-footer :focus-visible,.live-banner :focus-visible{outline-color:var(--gold)!important}
 .hero .feature-hero:focus-visible{outline:none!important}
-.hero .feature-hero:focus-visible .feature-hero-media,
-.hero .feature-hero:focus-visible .hero-slide-title{outline:2px solid var(--gold)!important;outline-offset:3px!important}
+.hero .feature-hero:focus-visible .feature-hero-media{outline:2px solid var(--gold)!important;outline-offset:3px!important}
+main > section.hero:has(#hero-rotator){padding-top:var(--s4)!important;padding-bottom:var(--s3)!important}
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
   .site-footer a:hover,.site-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}

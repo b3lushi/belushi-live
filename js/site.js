@@ -209,6 +209,7 @@
     link.href = slide.url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label", slide.title);
     if (total > 1) {
       link.setAttribute("role", "tabpanel");
       link.setAttribute("aria-labelledby", "hero-dot-" + i);
@@ -219,25 +220,13 @@
     img.src = slide.thumbnail;
     img.alt = "";
     media.appendChild(img);
-    var copy = document.createElement("div");
-    copy.className = "hero-slide-copy";
-    var title = document.createElement("h2");
-    title.className = "hero-slide-title";
-    title.textContent = slide.title;
-    var when = document.createElement("span");
-    when.className = "feature-when";
-    if (slide.status === "upcoming" && slide.startsAt) when.textContent = formatLocalTime(slide.startsAt);
-    copy.appendChild(title);
-    var badge = statusBadge(slide);
-    if (badge) {
+    if (slide.status === "live") {
       var label = document.createElement("span");
-      label.className = "eyebrow eyebrow-inverse" + (slide.status === "live" ? " eyebrow-live" : "");
-      label.textContent = badge;
-      copy.appendChild(label);
+      label.className = "eyebrow eyebrow-inverse eyebrow-live";
+      label.textContent = "LIVE";
+      media.appendChild(label);
     }
-    copy.appendChild(when);
     link.appendChild(media);
-    link.appendChild(copy);
     return link;
   }
 
@@ -254,25 +243,6 @@
     mark.setAttribute("aria-hidden", "true");
     button.appendChild(mark);
     return button;
-  }
-
-  function statusBadge(slide) {
-    if (slide.status === "live") return "LIVE";
-    if (slide.status === "upcoming") return "UPCOMING";
-    return "";
-  }
-
-  function formatLocalTime(iso) {
-    var date = new Date(iso);
-    if (isNaN(date.getTime())) return "";
-    return new Intl.DateTimeFormat(undefined, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short"
-    }).format(date);
   }
 
   function loadLive(el) {

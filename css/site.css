@@ -336,9 +336,9 @@ a:hover {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  width: min(100% - 2rem, 40rem);
-  margin: 0 auto 1.5rem;
+  grid-template-rows: auto auto;
+  width: min(100% - 2rem, 40rem, calc((100dvh - 20rem) * 16 / 9));
+  margin: 0 auto;
 }
 
 .hero-slides {
@@ -367,8 +367,7 @@ a:hover {
   z-index: 1;
 }
 
-.hero-slides .feature-hero.is-active .feature-hero-media,
-.hero-slides .feature-hero.is-active .hero-slide-copy {
+.hero-slides .feature-hero.is-active .feature-hero-media {
   pointer-events: auto;
 }
 
@@ -470,16 +469,8 @@ a:hover {
   align-self: stretch;
 }
 
-.hero-slides .hero-slide-copy {
-  grid-row: 3;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
 .feature-hero-media {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -487,8 +478,12 @@ a:hover {
   border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
 }
 
-.hero-slide-copy .eyebrow {
-  margin: 0.7rem 0 0;
+.feature-hero-media .eyebrow-live {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 0.75rem;
+  margin: 0;
 }
 
 .feature-hero-media img {
