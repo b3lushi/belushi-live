@@ -230,6 +230,23 @@ main > section.hero:has(#hero-rotator){
 @media (max-width:860px){
   main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
 }
+/* Shows lineup: cream field, navy title, navy cards */
+body.pg-shows main{background:var(--ivory)!important;color:var(--ink)!important;display:flex;flex-direction:column}
+body.pg-shows main > .section{flex:1 0 auto;background:var(--ivory)!important;color:var(--ink)!important}
+body.pg-shows h1.mk-show{color:var(--navy)!important}
+body.pg-shows .card{background:var(--midnight)!important;color:var(--ivory)!important;border-color:var(--line-on-dark)!important}
+body.pg-shows .card .card-title,
+body.pg-shows .card h3{color:var(--ivory)!important}
+body.pg-shows .card .card-kicker,
+body.pg-shows .card .card-meta,
+body.pg-shows .card p{color:var(--muted-on-navy)!important}
+body.pg-shows .card .thumb{background:var(--midnight)!important;border-color:var(--line-on-dark)!important}
+body.pg-shows .card:hover{background:var(--navy)!important;border-color:rgba(245,241,232,.5)!important;color:var(--ivory)!important}
+body.pg-shows .card:hover .card-title,
+body.pg-shows .card:hover h3{color:var(--ivory)!important}
+body.pg-shows .card:hover .card-kicker,
+body.pg-shows .card:hover .card-meta{color:var(--muted-on-navy)!important}
+
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
   .site-footer a:hover,.site-nav a:hover{text-decoration:underline!important;text-underline-offset:4px}
