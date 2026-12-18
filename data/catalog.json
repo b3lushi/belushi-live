@@ -39,14 +39,21 @@
     {
       "id": "off-the-rails",
       "name": "Off the Rails",
-      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/41/s8/1/S/9/X/m/S9XmB.qR4e-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/d5/s8/1/Y/2/x/p/Y2xpB.qR4e.2-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
       "episodes": [
+        {
+          "title": "OFF THE RAILS LIVE! PANEL SHOW: TN, Duppy & Belushi | 8PM EDT",
+          "url": "https://rumble.com/v7k3esy-off-the-rails-live-panel-show-tn-duppy-and-belushi-8pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fww1/d5/s8/1/Y/2/x/p/Y2xpB.qR4e.2-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
+          "meta": "Dec 17, 2026 \u00b7 2:28:21 \u00b7 Rumble",
+          "latest": true,
+          "seq": 51
+        },
         {
           "title": "OFF THE RAILS LIVE! PANEL SHOW: TN, Duppy & Belushi | 8PM EDT",
           "url": "https://rumble.com/v7joui4-off-the-rails-live-panel-show-tn-duppy-and-belushi-8pm-edt.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/41/s8/1/S/9/X/m/S9XmB.qR4e-small-OFF-THE-RAILS-LIVE-PANEL-SH..jpg",
           "meta": "Dec 10, 2026 \u00b7 2:43:07 \u00b7 Rumble",
-          "latest": true,
           "seq": 33
         },
         {
