@@ -10,3 +10,10 @@
 
 /bootcamp/book/*
   X-Robots-Tag: noindex
+
+/presentations/*.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+
+/presentations/*
+  X-Robots-Tag: noindex
