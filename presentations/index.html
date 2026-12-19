@@ -3,54 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Presentations | Belushi Live</title>
+  <title>Presentations &amp; Reports | Belushi Live</title>
   <meta name="theme-color" content="#0E141D">
+  <meta name="description" content="Decks, briefings, and show clips from Belushi Live.">
   <link rel="canonical" href="https://belushi.live/presentations/">
   <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <meta property="og:site_name" content="Belushi Live">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://belushi.live/presentations/">
+  <meta property="og:title" content="Presentations &amp; Reports | Belushi Live">
+  <meta property="og:description" content="Decks, briefings, and show clips from Belushi Live.">
+  <meta property="og:image" content="https://belushi.live/presentations/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Presentations &amp; Reports, Belushi Live">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Presentations &amp; Reports | Belushi Live">
+  <meta name="twitter:description" content="Decks, briefings, and show clips from Belushi Live.">
+  <meta name="twitter:image" content="https://belushi.live/presentations/preview.jpg">
   <link rel="stylesheet" href="/css/presentations.css">
 </head>
 <body>
   <!--
-    To add a deck: create presentations/<slug>/, drop <slug>.pdf and a 1200x630
-    preview.jpg made from that deck's first slide, copy an existing viewer
-    index.html, then point its PDF path and og:image / twitter:image at the new
-    files. Add a link here. Do not add /presentations/ to the main site nav.
+    To add a future deck: create presentations/<slug>/ with <slug>.pdf and a
+    1200x630 preview.jpg, copy an existing chrome-free viewer, then add a card
+    in the matching show section below. If the deck does not name a show, put
+    it under Briefings.
+    To add a future clip: create presentations/<slug>/ with the mp4, a 1200x630
+    preview.jpg, and a chrome-free video viewer, then add a card in that show
+    section.
+    Do not add /presentations/ to the main site nav.
   -->
   <main class="library">
-    <h1>Presentations</h1>
-    <p>Decks and reports for sharing. Each item opens in a clean viewer.</p>
-    <ul class="deck-list">
-      <li>
-        <a href="/presentations/alex-pretti-dec-14-18-2026/">
-          <strong>Open Lines PYOP of the Week</strong>
-          <span>Alex Pretti · Week of Dec 14–18, 2026 · polished 20-slide deck</span>
-        </a>
-      </li>
-      <li>
-        <a href="/presentations/wheels-in-motion/">
-          <strong>Wheels in Motion</strong>
-          <span>Intelligence briefing · 17 slides</span>
-        </a>
-      </li>
-      <li>
-        <a href="/presentations/drop-1111/">
-          <strong>Condensed Summary of Drop 1111</strong>
-          <span>8 slides</span>
-        </a>
-      </li>
-      <li>
-        <a href="/presentations/year-end-2026-briefing-part-1/">
-          <strong>Year-End 2026 Briefing Part 1</strong>
-          <span>Domestic Policy, Macro &amp; G20 Miami · 18 slides</span>
-        </a>
-      </li>
-      <li>
-        <a href="/presentations/year-end-2026-briefing-part-2/">
-          <strong>Year-End 2026 Briefing Part 2</strong>
-          <span>G20 Miami · slides 18–40 · 23 slides</span>
-        </a>
-      </li>
-    </ul>
+    <p class="library-kicker">Belushi Live</p>
+    <h1>Presentations &amp; Reports</h1>
+    <p class="library-lede">Decks, briefings, and show clips. Each item opens in a clean viewer.</p>
+
+    <section class="library-section" aria-labelledby="open-lines-heading">
+      <h2 id="open-lines-heading">Open Lines</h2>
+      <ul class="deck-list">
+        <li>
+          <a href="/presentations/alex-pretti-dec-14-18-2026/">
+            <img src="/presentations/alex-pretti-dec-14-18-2026/preview.jpg" alt="" width="1200" height="630">
+            <strong>Open Lines PYOP of the Week</strong>
+            <span>Alex Pretti · Week of Dec 14–18, 2026 · polished 20-slide deck</span>
+          </a>
+        </li>
+        <li>
+          <a href="/presentations/open-lines-2026-12-18-clip/">
+            <img src="/presentations/open-lines-2026-12-18-clip/preview.jpg" alt="" width="1200" height="630">
+            <strong>Open Lines clip · December 18, 2026</strong>
+            <span>39:32 to 48:32 · PYOP deck presentation</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="library-section" aria-labelledby="briefings-heading">
+      <h2 id="briefings-heading">Briefings</h2>
+      <ul class="deck-list">
+        <li>
+          <a href="/presentations/wheels-in-motion/">
+            <img src="/presentations/wheels-in-motion/preview.jpg" alt="" width="1200" height="630">
+            <strong>Wheels in Motion</strong>
+            <span>Intelligence briefing · 17 slides</span>
+          </a>
+        </li>
+        <li>
+          <a href="/presentations/drop-1111/">
+            <img src="/presentations/drop-1111/preview.jpg" alt="" width="1200" height="630">
+            <strong>Condensed Summary of Drop 1111</strong>
+            <span>8 slides</span>
+          </a>
+        </li>
+        <li>
+          <a href="/presentations/year-end-2026-briefing-part-1/">
+            <img src="/presentations/year-end-2026-briefing-part-1/preview.jpg" alt="" width="1200" height="630">
+            <strong>Year-End 2026 Briefing Part 1</strong>
+            <span>Domestic Policy, Macro &amp; G20 Miami · 18 slides</span>
+          </a>
+        </li>
+        <li>
+          <a href="/presentations/year-end-2026-briefing-part-2/">
+            <img src="/presentations/year-end-2026-briefing-part-2/preview.jpg" alt="" width="1200" height="630">
+            <strong>Year-End 2026 Briefing Part 2</strong>
+            <span>G20 Miami · slides 18–40 · 23 slides</span>
+          </a>
+        </li>
+      </ul>
+    </section>
   </main>
 </body>
 </html>

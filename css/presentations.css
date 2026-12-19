@@ -67,50 +67,122 @@ body.viewer {
 }
 
 .library {
-  max-width: 40rem;
+  max-width: 68rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 3rem;
+  padding: 2.5rem 1.25rem 3.5rem;
+}
+
+.library-kicker {
+  margin: 0 0 0.65rem;
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 .library h1 {
   margin: 0 0 0.5rem;
   font-family: "Playfair Display", "Iowan Old Style", Palatino, Georgia, serif;
   font-weight: 500;
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
 }
 
-.library p {
-  margin: 0 0 1.75rem;
+.library-lede {
+  margin: 0 0 2.25rem;
   color: var(--muted);
   line-height: 1.55;
 }
 
+.library-section {
+  margin: 0 0 2.5rem;
+}
+
+.library-section h2 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--gold);
+  font-family: "Playfair Display", "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
 .deck-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 1rem;
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
-}
-
-.deck-list li {
-  border-bottom: 1px solid var(--line);
 }
 
 .deck-list a {
   display: block;
-  padding: 1rem 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--navy);
+  color: inherit;
   text-decoration: none;
+}
+
+.deck-list a:hover,
+.deck-list a:focus-visible {
+  border-color: var(--gold);
+}
+
+.deck-list img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  background: var(--midnight);
 }
 
 .deck-list strong {
   display: block;
+  padding: 0.9rem 1rem 0;
   color: var(--ivory);
   font-weight: 600;
 }
 
 .deck-list span {
   display: block;
-  margin-top: 0.25rem;
+  padding: 0.3rem 1rem 1rem;
   color: var(--muted);
   font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+body.clip {
+  min-height: 100dvh;
+}
+
+.clip-stage {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+}
+
+.clip-stage video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+
+.clip-caption,
+.clip-source {
+  margin: 1rem 0 0;
+  line-height: 1.55;
+}
+
+.clip-caption {
+  color: var(--ivory);
+}
+
+.clip-source a {
+  color: var(--gold);
 }
