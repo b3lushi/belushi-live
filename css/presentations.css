@@ -166,11 +166,32 @@ body.clip {
   padding: 1.5rem 1.25rem 2.5rem;
 }
 
-.clip-stage video {
+.clip-stage video,
+.clip-poster {
   display: block;
   width: 100%;
   height: auto;
   background: #000;
+}
+
+.clip-poster {
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+}
+
+.clip-embed {
+  margin: 1.25rem 0 0;
+  display: flex;
+  justify-content: center;
+}
+
+.clip-embed .twitter-tweet,
+.clip-embed .twitter-tweet-rendered {
+  margin: 0 auto;
+}
+
+.clip-embed iframe {
+  max-width: 100%;
 }
 
 .clip-caption,
