@@ -11,6 +11,9 @@
 /bootcamp/book/*
   X-Robots-Tag: noindex
 
-/pyop/alex-pretti-dec-14-18-2026.pdf
+/presentations/*.pdf
   Content-Type: application/pdf
   Content-Disposition: inline
+
+/presentations/*
+  X-Robots-Tag: noindex
