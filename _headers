@@ -14,3 +14,9 @@
 /presentations/*.pdf
   Content-Type: application/pdf
   Content-Disposition: inline
+
+/presentations/*.jpg
+  Content-Type: image/jpeg
+
+/presentations/*.mp4
+  Content-Type: video/mp4
