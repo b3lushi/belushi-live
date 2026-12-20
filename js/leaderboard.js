@@ -50,10 +50,12 @@
     var when = String(item.when || "").trim();
     var duration = String(item.duration || "").trim();
     var meta = [channel, when, duration].filter(Boolean).join(" · ");
+    var belushi = channel.toLowerCase() === "belushi";
+    var thumbClass = "thumb" + (item.thumbnail ? " has-image" : "") + (belushi ? " is-belushi" : "");
     var thumb = item.thumbnail
-      ? '<span class="thumb has-image"><img src="' + escapeAttr(item.thumbnail) + '" alt=""><span class="thumb-fallback">' + escapeHtml(rank) + "</span></span>"
-      : '<span class="thumb"><span class="thumb-fallback">' + escapeHtml(rank) + "</span></span>";
-    return '<a class="card" href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+      ? '<span class="' + thumbClass + '"><img src="' + escapeAttr(item.thumbnail) + '" alt=""><span class="thumb-fallback">' + escapeHtml(rank) + "</span></span>"
+      : '<span class="' + thumbClass + '"><span class="thumb-fallback">' + escapeHtml(rank) + "</span></span>";
+    return '<a class="card' + (belushi ? " is-belushi" : "") + '" href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener noreferrer">' +
       thumb +
       '<p class="card-kicker">Rank ' + escapeHtml(rank) + "</p>" +
       '<h3 class="card-title">' + escapeHtml(title) + "</h3>" +
