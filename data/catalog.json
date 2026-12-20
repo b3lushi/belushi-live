@@ -97,14 +97,21 @@
     {
       "id": "saturday-grab-bag",
       "name": "Saturday Grab Bag",
-      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/63/s8/1/s/8/9/p/s89pB.qR4e.1-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
       "episodes": [
+        {
+          "title": "SATURDAY GRAB BAG LIVE! 5PM EST",
+          "url": "https://rumble.com/v7k6r6a-saturday-grab-bag-live-5pm-est.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/63/s8/1/s/8/9/p/s89pB.qR4e.1-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
+          "meta": "Dec 19, 2026 \u00b7 2:10:28 \u00b7 Rumble",
+          "latest": true,
+          "seq": 53
+        },
         {
           "title": "SATURDAY GRAB BAG LIVE! 5PM EST",
           "url": "https://rumble.com/v7jt4r4-saturday-grab-bag-live-5pm-est.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/q/X/I/n/qXInB.qR4e-small-SATURDAY-GRAB-BAG-LIVE-5PM-..jpg",
           "meta": "Dec 12, 2026 \u00b7 2:02:45 \u00b7 Rumble",
-          "latest": true,
           "seq": 40
         },
         {
