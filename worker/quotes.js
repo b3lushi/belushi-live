@@ -6,6 +6,7 @@ import siteData from "../data/site.json";
 import { handleSubscribe } from "./subscribe.js";
 import { handleInboundEmail } from "./support-reply.js";
 import { heroShowsResponse, refreshHeroShows } from "./hero.js";
+import { leaderboardResponse, refreshLeaderboard } from "./leaderboard.js";
 import {
   handleCheckout,
   handleShippingQuote,
@@ -68,7 +69,7 @@ export default {
     await handleInboundEmail(message, env, ctx);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(Promise.all([refreshFeatured(env), refreshHeroShows(), retryFailedOrders(env, undefined, ctx)]));
+    ctx.waitUntil(Promise.all([refreshFeatured(env), refreshHeroShows(), refreshLeaderboard(), retryFailedOrders(env, undefined, ctx)]));
   },
   async fetch(request, env, ctx) {
     var url = new URL(request.url);
@@ -175,6 +176,15 @@ export default {
         return new Response("Not found", { status: 404, headers: cors() });
       }
       return trendingResponse(url, ctx);
+    }
+    if (url.pathname === "/api/leaderboard") {
+      if (request.method === "OPTIONS") {
+        return new Response(null, { status: 204, headers: cors() });
+      }
+      if (request.method !== "GET") {
+        return new Response("Not found", { status: 404, headers: cors() });
+      }
+      return leaderboardResponse(url, ctx);
     }
     if (url.pathname !== "/api/quotes") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
