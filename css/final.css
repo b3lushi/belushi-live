@@ -266,6 +266,11 @@ body.pg-shows .card:hover .card-title,
 body.pg-shows .card:hover h3{color:var(--ivory)!important}
 body.pg-shows .card:hover .card-kicker,
 body.pg-shows .card:hover .card-meta{color:var(--muted-on-navy)!important}
+body.pg-shows .card.is-belushi .thumb,
+body.pg-shows .card.is-belushi:hover .thumb{
+  border-color:var(--gold)!important;
+  box-shadow:0 0 0 2px var(--gold),0 0 16px 4px rgba(201,169,110,.72);
+}
 
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
