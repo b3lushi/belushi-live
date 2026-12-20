@@ -66,6 +66,10 @@ Leave `url` as `""` for automatic mode. The Worker bundles `data/featured.json`,
 
 `data/live.json` still controls the slim “Live now” bar. Set `isLive` to `true` and fill `show` and `rumbleUrl` while a show is on. `GET /api/featured` includes a `rumble` field (`ok`, `blocked`, or `empty`) so you can see whether the channel pages responded. The homepage LIVE badge comes from `/api/hero-shows` when Rumble marks a stream live.
 
+## Leaderboard
+
+`/leaderboard/` shows the Rumble battle leaderboard in the site layout. The Worker fetches `https://rumble.com/battle-leaderboard` on the server, parses the ranked videos, and caches a good result for 3 minutes. The page asks `GET /api/leaderboard` on each visit and again every 3 minutes while it stays open. Visitors’ browsers do not request the Rumble leaderboard page. A cron refresh also runs every 10 minutes. If Rumble blocks or the parse fails, the Worker returns the last good rankings for up to 24 hours. If none are stored, the page keeps the Rumble button and does not invent ranks. The page’s social preview is `/img/brand/og-leaderboard-belushi-live.png`, not Rumble’s leaderboard preview image.
+
 ## Markets
 
 `/markets/` shows crypto and the session for stocks, indexes, and metals. Crypto (BTC, ETH, SOL, XRP, DOGE, XLM, HBAR) streams from the Coinbase Exchange public ticker socket and falls back to CoinGecko every 30 seconds. Sparklines come from CoinGecko. Stocks, indexes, and metals come from `GET /api/markets`, which the Worker fills from Yahoo Finance’s public chart endpoint (`range=1d&interval=5m`), cached at the edge for about 30 seconds. The page polls that route every 30 seconds. A symbol that fails shows Unavailable. No API key is required.

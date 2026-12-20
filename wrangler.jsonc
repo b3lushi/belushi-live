@@ -50,6 +50,7 @@
       "/api/notify-test",
       "/api/featured",
       "/api/hero-shows",
+      "/api/leaderboard",
       "/bootcamp",
       "/bootcamp/*",
       "/watch",
