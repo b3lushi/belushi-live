@@ -282,6 +282,8 @@ body.pg-shows .card.is-belushi:hover .thumb{
 body.pg-shows .card.is-belushi .thumb img{
   display:block;
 }
+body.pg-leaderboard main > section:first-of-type{padding-bottom:0!important}
+body.pg-leaderboard main > section:nth-of-type(2){padding-top:var(--s6)!important}
 
 @media (prefers-reduced-motion:no-preference){
   a,button,.btn,.card,.shop-card,.market-card,input,select{transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
