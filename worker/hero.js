@@ -11,7 +11,8 @@ var EMBED_HEADERS = {
   "accept": "application/json"
 };
 
-var SEED_LIMIT = 4;
+var HERO_COUNT = 4;
+var SEED_LIMIT = 5;
 
 var HERO_CACHE = "https://belushi.live/api/hero-shows";
 var HERO_TTL = 480;
@@ -59,13 +60,13 @@ export function selectHeroShows(videos, now) {
   var upcoming = nextUpcoming(list.filter(function (video) { return video.status === "upcoming"; }), nowMs);
   var past = list.filter(function (video) { return video.status === "past"; });
   var lead = live || upcoming;
-  if (!lead) return past.slice().sort(newestFirst).slice(0, 3).map(toPublic);
+  if (!lead) return past.slice().sort(newestFirst).slice(0, HERO_COUNT).map(toPublic);
   var before = past.filter(function (video) {
     if (video.url === lead.url) return false;
     if (lead.sortTime == null || video.sortTime == null) return true;
     return video.sortTime < lead.sortTime;
   }).sort(newestFirst);
-  return [lead].concat(before.slice(0, 2)).map(toPublic);
+  return [lead].concat(before.slice(0, HERO_COUNT - 1)).map(toPublic);
 }
 
 export async function fetchHeroShows(fetchImpl, now, seeds) {

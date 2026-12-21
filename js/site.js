@@ -87,7 +87,7 @@
       return res.json();
     }).then(function (data) {
       if (!Array.isArray(data)) return;
-      var slides = data.map(normalizeShow).filter(Boolean).slice(0, 3);
+      var slides = data.map(normalizeShow).filter(Boolean).slice(0, 4);
       if (!slides.length) return;
       renderHero(rotator, slides);
     }).catch(function () {});
