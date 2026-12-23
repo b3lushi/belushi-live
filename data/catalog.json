@@ -3,14 +3,21 @@
     {
       "id": "fireside-lounge",
       "name": "Fireside Lounge",
-      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/5d/s8/1/c/H/b/r/cHbrB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
       "episodes": [
+        {
+          "title": "FIRESIDE LOUNGE LIVE! Episode 24 | Year-End Report 2026 | Dave, Delta & Belushi | 6PM EDT",
+          "url": "https://rumble.com/v7kcoqq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/5d/s8/1/c/H/b/r/cHbrB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
+          "meta": "Dec 22, 2026 \u00b7 1:57:14 \u00b7 Rumble",
+          "latest": true,
+          "seq": 54
+        },
         {
           "title": "FIRESIDE LOUNGE LIVE! Panel Show: Dave, Delta & Belushi | 6PM EDT",
           "url": "https://rumble.com/v7jxbaq-fireside-lounge-live-panel-show-dave-delta-and-belushi-6pm-edt.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/56/s8/1/Y/z/s/o/YzsoB.qR4e-small-FIRESIDE-LOUNGE-LIVE-Panel-..jpg",
           "meta": "Rumble",
-          "latest": true,
           "seq": 50
         },
         {
