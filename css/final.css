@@ -171,6 +171,21 @@ h1.mk-show + .markets-group{margin-top:var(--s5)!important}
 .shop-card > *:not(img){border:0!important}
 .mk-view{display:block;margin-top:var(--s3);font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .shop-support,.shop-help{margin-top:var(--s7)!important}
+.shop-card-rating{margin:var(--s2) 0 0!important;font-size:var(--fs-small)!important;color:var(--navy)!important}
+.product-reviews{max-width:40rem;margin:var(--s7) auto 0;text-align:left}
+.product-reviews h2{font-size:var(--fs-h3)!important;text-align:left}
+.review-summary{margin:0 0 var(--s4)}
+.review-stars{color:var(--navy);letter-spacing:.08em}
+.review-item{border-top:1px solid var(--line);padding:var(--s4) 0}
+.review-item h3{font-size:var(--fs-title)!important;text-align:left;margin:var(--s2) 0}
+.review-meta{color:var(--muted)!important;font-size:var(--fs-small)!important}
+.review-verified{display:inline-block;margin-left:var(--s2);font-size:var(--fs-label);letter-spacing:.08em;text-transform:uppercase;color:var(--navy)}
+.review-form{display:grid;gap:var(--s3);margin-top:var(--s5)}
+.review-form label{display:grid;gap:var(--s1);font-size:var(--fs-small)}
+.review-picker{display:flex;gap:var(--s2)}
+.review-picker button{min-width:44px;min-height:44px;border:1px solid var(--line-strong);background:var(--ivory-card);color:var(--line-strong);font-size:22px}
+.review-picker button.is-on{color:var(--navy);border-color:var(--navy)}
+.review-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 /* ---------- 10. Markets (additive only) ---------- */
 .market-price,.market-change{font-variant-numeric:tabular-nums}
