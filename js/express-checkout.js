@@ -20,6 +20,7 @@
         mount.hidden = false;
         document.getElementById("express-checkout-wrap").hidden = false;
         watchSelection();
+        waitForPrice();
       });
     }).catch(function () {});
 
@@ -61,6 +62,16 @@
     mountExpress();
   }
 
+  function waitForPrice() {
+    if (retailCents) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      refreshAmount();
+      if (retailCents || tries > 40) clearInterval(timer);
+    }, 150);
+  }
+
   function mountExpress() {
     if (!stripe || !retailCents) return;
     if (express) express.unmount();
@@ -81,6 +92,7 @@
       business: { name: "Belushi Live" },
       buttonTheme: { applePay: "black", googlePay: "black", paypal: "black" },
       buttonType: { applePay: "buy", googlePay: "buy", paypal: "buynow" },
+      paymentMethods: { applePay: "always", googlePay: "always", link: "auto", paypal: "auto" },
       layout: { maxColumns: 1, maxRows: 4 }
     });
     express.mount("#express-checkout");
