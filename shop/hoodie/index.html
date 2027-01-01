@@ -63,6 +63,11 @@
           <div class="swatches" id="color-swatches" role="radiogroup" aria-label="Color"></div>
           <div class="sizes" id="size-choices" role="radiogroup" aria-label="Size"></div>
           <label class="qty-label">Quantity <input id="shop-qty" type="number" min="1" max="10" value="1"></label>
+          <div class="express-checkout" id="express-checkout-wrap" hidden>
+            <p class="express-checkout-label">Express checkout</p>
+            <div id="express-checkout" hidden></div>
+            <p class="express-or">Or pay with a card below.</p>
+          </div>
           <form class="ship-form" id="ship-form">
             <label>Name <input name="name" required autocomplete="name"></label>
             <label>Address <input name="address1" required autocomplete="address-line1"></label>
@@ -191,6 +196,7 @@
   </footer>
   <script src="/js/site.js"></script>
   <script src="/js/product.js"></script>
+  <script src="/js/express-checkout.js"></script>
   <script src="/js/reviews.js"></script>
 </body>
 </html>

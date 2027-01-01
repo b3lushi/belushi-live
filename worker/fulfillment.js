@@ -461,12 +461,44 @@ export async function handleStripeWebhook(request, env, fetchImpl, nowMs, ctx) {
   var ok = await verifyStripeSignature(raw, request.headers.get("stripe-signature"), secret(env, "STRIPE_WEBHOOK_SECRET"), nowMs);
   if (!ok) return json({ ok: false }, 400);
   var event = JSON.parse(raw);
+  if (event && event.type === "payment_intent.succeeded") {
+    var intent = event.data && event.data.object;
+    if (!intent || intent.status !== "succeeded" || !intent.id || !intent.metadata || intent.metadata.checkout !== "express") {
+      return json({ ok: true });
+    }
+    var expressSession = sessionFromPaymentIntent(intent);
+    var expressPlaced = await placePaidOrder(expressSession, env, fetchImpl || fetch, ctx);
+    await sendCustomerConfirmation(expressSession, env, ctx);
+    return json({ ok: true, status: expressPlaced });
+  }
   if (!event || event.type !== "checkout.session.completed") return json({ ok: true });
   var session = event.data && event.data.object;
   if (!session || session.payment_status !== "paid" || !session.id) return json({ ok: true });
   var placed = await placePaidOrder(session, env, fetchImpl || fetch, ctx);
   await sendCustomerConfirmation(session, env, ctx);
   return json({ ok: true, status: placed });
+}
+
+export function sessionFromPaymentIntent(intent) {
+  var shipping = (intent && intent.shipping) || {};
+  var address = shipping.address || {};
+  return {
+    id: intent.id,
+    payment_status: "paid",
+    amount_total: intent.amount,
+    customer_email: intent.receipt_email || "",
+    customer_details: {
+      email: intent.receipt_email || "",
+      name: shipping.name || "",
+      phone: shipping.phone || ""
+    },
+    shipping_details: {
+      name: shipping.name || "",
+      address: address
+    },
+    shipping_cost: { amount_total: Number(intent.metadata && intent.metadata.shipping_cents) || 0 },
+    metadata: intent.metadata || {}
+  };
 }
 
 export async function placePaidOrder(session, env, doFetch, ctx) {
@@ -524,10 +556,18 @@ export async function retryFailedOrders(env, fetchImpl, ctx) {
 
 export async function handleThanks(request, env, fetchImpl) {
   var sessionId = new URL(request.url).searchParams.get("session_id") || "";
-  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId) || !secret(env, "STRIPE_SECRET_KEY")) {
-    return json({ ok: false }, 404);
-  }
+  if (!secret(env, "STRIPE_SECRET_KEY")) return json({ ok: false }, 404);
   var doFetch = fetchImpl || fetch;
+  if (/^pi_[A-Za-z0-9_]+$/.test(sessionId)) {
+    var intentRes = await doFetch("https://api.stripe.com/v1/payment_intents/" + encodeURIComponent(sessionId), {
+      headers: { authorization: "Bearer " + secret(env, "STRIPE_SECRET_KEY") }
+    });
+    var intent = await intentRes.json().catch(function () { return {}; });
+    if (!intentRes.ok || intent.status !== "succeeded") return json({ ok: false }, 404);
+    var intentName = (intent.shipping && intent.shipping.name) || "";
+    return json({ ok: true, name: intentName, orderNumber: await shortOrderId(intent.id || sessionId) });
+  }
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return json({ ok: false }, 404);
   var res = await doFetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(sessionId), {
     headers: { authorization: "Bearer " + secret(env, "STRIPE_SECRET_KEY") }
   });
@@ -962,7 +1002,7 @@ async function openOrders(env) {
   return db;
 }
 
-async function fetchRates(env, variant, quantity, address, doFetch) {
+export async function fetchRates(env, variant, quantity, address, doFetch) {
   try {
     var res = await doFetch("https://api.printful.com/shipping/rates", {
       method: "POST",
@@ -994,7 +1034,7 @@ async function fetchRates(env, variant, quantity, address, doFetch) {
   }
 }
 
-function normalizeAddress(data) {
+export function normalizeAddress(data) {
   if (!data) return null;
   var stateCode = String(data.state || "").trim().toUpperCase();
   var zip = String(data.zip || "").trim();
@@ -1018,7 +1058,7 @@ function normalizeAddress(data) {
   };
 }
 
-async function rememberCheckout(env, sessionId, variant, amount, address, shippingCents) {
+export async function rememberCheckout(env, sessionId, variant, amount, address, shippingCents) {
   var db = await openOrders(env);
   if (!db) return false;
   try {
@@ -1118,7 +1158,7 @@ function clientIp(request) {
   return request.headers.get("cf-connecting-ip") || "unknown";
 }
 
-async function readJson(request) {
+export async function readJson(request) {
   try {
     return await request.json();
   } catch (e) {
