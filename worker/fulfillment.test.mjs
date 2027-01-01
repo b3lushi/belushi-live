@@ -143,6 +143,8 @@ assert.equal(priceCents(69.99), 6999);
 assert.equal(priceCents(29.99), 2999);
 assert.equal(findVariant("hat", "charcoal", "One size").variantId, 12690);
 assert.equal(findVariant("hat", "pacific", "One size").variantId, 12693);
+assert.equal(findVariant("house-of-belushi-hat", "black", "One size").variantId, 12689);
+assert.equal(findVariant("house-of-belushi-hat", "pacific", "One size").variantId, 12693);
 assert.equal(findVariant("hat", "navy", "One size"), null);
 assert.equal(findVariant("hoodie", "black", "2XL").variantId, 21054);
 assert.equal(findVariant("hoodie", "black", "3XL").variantId, 21058);
@@ -358,7 +360,7 @@ var sent = JSON.parse(calls[0].body);
 assert.equal(sent.external_id, "cs_test_paidorder");
 assert.equal(sent.items[0].variant_id, 21323);
 assert.equal(env.SUBSCRIBERS_DB.rows[0].variant_id, 21323);
-assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/belushi-live-tee-front.png");
+assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/house-of-belushi-tee-front.png");
 assert.equal(sent.retail_costs.shipping, "5.50");
 assert.equal(sent.recipient.address1, "1 Main");
 assert.equal(env.SUBSCRIBERS_DB.rows[0].printful_order_id, "4242");
@@ -491,6 +493,19 @@ var hat = printfulOrderBody({
 assert.equal(hat.items[0].files[0].type, "embroidery_front_large");
 assert.equal(hat.items[0].files[0].position, undefined);
 assert.deepEqual(hat.items[0].options, [{ id: "thread_colors_front_large", value: ["#A67843"] }]);
+var houseHat = printfulOrderBody({
+  sessionId: "cs_test_house_hat",
+  variantId: 12693,
+  quantity: 1,
+  unitCents: 2499,
+  shippingCents: 400,
+  placement: "embroidery_front_large",
+  printFile: "https://belushi.live/img/print/house-of-belushi-hat-front.png",
+  threadColors: ["#FFFFFF", "#A67843"],
+  recipient: address
+});
+assert.equal(houseHat.items[0].files[0].url, "https://belushi.live/img/print/house-of-belushi-hat-front.png");
+assert.deepEqual(houseHat.items[0].options, [{ id: "thread_colors_front_large", value: ["#FFFFFF", "#A67843"] }]);
 
 calls = [];
 await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
@@ -541,6 +556,9 @@ assert.equal(mockupUrl("hoodie", "india-ink-grey"), "https://belushi.live/img/sh
 assert.equal(mockupUrl("hat", "black"), "https://belushi.live/img/shop/hat-black.webp");
 assert.equal(mockupUrl("hat", "charcoal"), "https://belushi.live/img/shop/hat-grey.webp");
 assert.equal(mockupUrl("hat", "pacific"), "https://belushi.live/img/shop/hat-pacific.webp");
+assert.equal(mockupUrl("house-of-belushi-hat", "black"), "https://belushi.live/img/shop/house-of-belushi-hat-black.webp");
+assert.equal(mockupUrl("house-of-belushi-hat", "charcoal"), "https://belushi.live/img/shop/house-of-belushi-hat-charcoal.webp");
+assert.equal(mockupUrl("house-of-belushi-hat", "pacific"), "https://belushi.live/img/shop/house-of-belushi-hat-pacific.webp");
 assert.equal(mockupUrl("tee", "missing"), "https://belushi.live/img/shop/tee-black.webp");
 
 env.SUBSCRIBERS_DB.rows.push({

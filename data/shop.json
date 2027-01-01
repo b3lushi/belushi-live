@@ -3,11 +3,11 @@
   "products": [
     {
       "id": "tee",
-      "name": "Belushi Live Tee",
+      "name": "House of Belushi Tee",
       "technique": "dtg",
       "placement": "front",
       "retailPrice": 29.99,
-      "printFile": "https://belushi.live/img/print/belushi-live-tee-front.png",
+      "printFile": "https://belushi.live/img/print/house-of-belushi-tee-front.png",
       "colors": [
         {
           "id": "black",
@@ -34,11 +34,11 @@
     },
     {
       "id": "hoodie",
-      "name": "Belushi Live Hoodie",
+      "name": "House of Belushi Hoodie",
       "technique": "dtg",
       "placement": "front",
       "retailPrice": 69.99,
-      "printFile": "https://belushi.live/img/print/belushi-live-hoodie-front.png",
+      "printFile": "https://belushi.live/img/print/house-of-belushi-hoodie-front.png",
       "colors": [
         {
           "id": "black",
@@ -91,6 +91,38 @@
           "label": "Pacific",
           "swatch": "#061226",
           "image": "/img/shop/hat-pacific.webp",
+          "sizes": { "One size": 12693 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-hat",
+      "name": "House of Belushi Hat",
+      "technique": "embroidery",
+      "placement": "embroidery_front_large",
+      "threadColors": ["#FFFFFF", "#A67843"],
+      "retailPrice": 24.99,
+      "printFile": "https://belushi.live/img/print/house-of-belushi-hat-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#141414",
+          "image": "/img/shop/house-of-belushi-hat-black.webp",
+          "sizes": { "One size": 12689 }
+        },
+        {
+          "id": "charcoal",
+          "label": "Charcoal",
+          "swatch": "#36454F",
+          "image": "/img/shop/house-of-belushi-hat-charcoal.webp",
+          "sizes": { "One size": 12690 }
+        },
+        {
+          "id": "pacific",
+          "label": "Pacific",
+          "swatch": "#061226",
+          "image": "/img/shop/house-of-belushi-hat-pacific.webp",
           "sizes": { "One size": 12693 }
         }
       ]

@@ -55,8 +55,9 @@ for (var p = 0; p < shop.products.length; p++) {
         files: [{ type: product.placement, url: product.printFile }]
       };
       if (known[externalId]) variant.id = known[externalId];
-      if (product.threadColor) {
-        variant.options = [{ id: threadOptionId(product.placement), value: [product.threadColor] }];
+      var threads = Array.isArray(product.threadColors) && product.threadColors.length ? product.threadColors : (product.threadColor ? [product.threadColor] : []);
+      if (threads.length) {
+        variant.options = [{ id: threadOptionId(product.placement), value: threads }];
       }
       variants.push(variant);
     });

@@ -230,7 +230,8 @@ function orderItem(input, unit, qty) {
     files: [{ type: input.placement || "front", url: input.printFile }],
     retail_price: unit
   };
-  if (input.threadColor) item.options = [{ id: threadOptionId(input.placement), value: [input.threadColor] }];
+  var threads = Array.isArray(input.threadColors) && input.threadColors.length ? input.threadColors : (input.threadColor ? [input.threadColor] : []);
+  if (threads.length) item.options = [{ id: threadOptionId(input.placement), value: threads }];
   return item;
 }
 
@@ -1026,6 +1027,7 @@ function orderInput(sessionId, variant, amount, recipient, shippingCents) {
     placement: variant.product.placement,
     printFile: variant.product.printFile,
     threadColor: variant.product.threadColor || "",
+    threadColors: variant.product.threadColors || null,
     recipient: recipient,
     productName: variant.product.name,
     colorLabel: variant.label,
