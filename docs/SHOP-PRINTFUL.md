@@ -1,6 +1,6 @@
 # Shop print fulfillment
 
-The shop sells three products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $29.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
+The shop sells three products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $24.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
 
 Checkout stays off until `PRINTFUL_API_TOKEN` and `STRIPE_SECRET_KEY` are both set and Printful accepts the token. `GET /api/shop-status` returns only `{ printful, stripe, stripeWebhook, db }`. It never returns a secret or an error string. `printful` is true only when the token is set and `GET https://api.printful.com/oauth/scopes` returns 200. That result is cached for five minutes.
 
@@ -70,6 +70,7 @@ Messages are multipart: a plain-text part and an HTML part. The HTML is a center
 | Tee | Anthracite | `img/shop/tee-grey.webp` |
 | Hoodie | Black | `img/shop/hoodie-black.webp` |
 | Hoodie | French Navy | `img/shop/hoodie-navy.webp` |
+| Hoodie | India Ink Grey | `img/shop/hoodie-india-ink-grey.webp` |
 | Hat | Black | `img/shop/hat-black.webp` |
 | Hat | Charcoal | `img/shop/hat-grey.webp` |
 
@@ -118,8 +119,10 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 
 | Product | Placement | File |
 | --- | --- | --- |
-| Tee, catalog 456 | `front`, 1800 × 2400 at 150 DPI | `img/print/belushi-live-tee-front.png` (3600 × 4800) |
-| Hoodie, catalog 479, Stanley/Stella STSU177 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
+| Tee, catalog 824, Stanley/Stella SATU007 | `front`, 1800 × 2400 at 150 DPI | `img/print/belushi-live-tee-front.png` (3600 × 4800) |
+| Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
 | Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 
-All three blanks are 100% organic cotton. The tee is catalog 456. The hoodie is Stanley/Stella STSU177, catalog 479, in Black and French Navy, S through 2XL. The hat is the Econscious EC7000, catalog 491, in Black (12689) and Charcoal (12690). The hat file is flat ivory, no gradients. LIVE is 0.29 in tall, above Printful’s 0.25 in embroidery minimum. The hat order sets `thread_colors_front_large` to `#FFFFFF`.
+Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The hat is the Econscious EC7000, catalog 491, in Black (12689) and Charcoal (12690). The hat file is flat ivory, no gradients. LIVE is 0.29 in tall, above Printful’s 0.25 in embroidery minimum. The hat order sets `thread_colors_front_large` to `#FFFFFF`.
+
+Paid checkouts and retries that carry a previous tee (456) or hoodie (479) variant are fulfilled with the matching US replacement in the same color and size. The previous 3XL tee, which catalog 824 does not offer, uses the US-fulfilled 100% organic cotton catalog 818 only for those earlier checkouts. Fulfillment keeps the price recorded when checkout started.

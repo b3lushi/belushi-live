@@ -48,6 +48,11 @@ function memoryDb() {
       });
       return {};
     }
+    if (sql.indexOf("UPDATE orders SET variant_id = ?") === 0) {
+      var changed = rows.filter(function (item) { return item.session_id === args[1]; })[0];
+      if (changed) changed.variant_id = args[0];
+      return {};
+    }
     if (sql.indexOf("customer_confirmation_at = ?") !== -1) {
       var confirmRow = rows.filter(function (item) { return item.session_id === args[1]; })[0];
       if (!confirmRow || confirmRow.customer_confirmation_at) return { meta: { changes: 0 } };
@@ -138,9 +143,10 @@ assert.equal(priceCents(69.99), 6999);
 assert.equal(priceCents(29.99), 2999);
 assert.equal(findVariant("hat", "charcoal", "One size").variantId, 12690);
 assert.equal(findVariant("hat", "navy", "One size"), null);
-assert.equal(findVariant("hoodie", "black", "2XL").variantId, 12376);
-assert.equal(findVariant("hoodie", "black", "3XL"), null);
-assert.equal(findVariant("hoodie", "french-navy", "S").variantId, 12387);
+assert.equal(findVariant("hoodie", "black", "2XL").variantId, 21054);
+assert.equal(findVariant("hoodie", "black", "3XL").variantId, 21058);
+assert.equal(findVariant("hoodie", "black", "6XL"), null);
+assert.equal(findVariant("hoodie", "french-navy", "S").variantId, 21039);
 var form = checkoutForm({
   product: "hoodie",
   color: "black",
@@ -150,6 +156,17 @@ var form = checkoutForm({
   shippingLabel: "Standard (3–5 business days)",
   address: address
 });
+var hatCheckout = checkoutForm({
+  product: "hat",
+  color: "black",
+  size: "One size",
+  quantity: 1,
+  shippingCents: 400,
+  shippingLabel: "Standard",
+  address: address
+});
+assert.equal(new URLSearchParams(hatCheckout).get("line_items[0][price_data][unit_amount]"), "2499");
+
 assert.ok(form.includes("unit_amount%5D=6999"));
 assert.ok(form.includes("fixed_amount%5D%5Bamount%5D=599"));
 assert.ok(form.includes("display_name%5D=Standard"));
@@ -338,7 +355,8 @@ assert.equal(calls.length, 1);
 assert.equal(calls[0].url, "https://api.printful.com/orders");
 var sent = JSON.parse(calls[0].body);
 assert.equal(sent.external_id, "cs_test_paidorder");
-assert.equal(sent.items[0].variant_id, 11870);
+assert.equal(sent.items[0].variant_id, 21323);
+assert.equal(env.SUBSCRIBERS_DB.rows[0].variant_id, 21323);
 assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/belushi-live-tee-front.png");
 assert.equal(sent.retail_costs.shipping, "5.50");
 assert.equal(sent.recipient.address1, "1 Main");
@@ -411,7 +429,7 @@ var rawConfirm = JSON.stringify({
   data: { object: {
     id: "cs_test_autoconfirm",
     payment_status: "paid",
-    metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
+    metadata: { product: "tee", color: "black", size: "M", variant_id: "21323", quantity: "1" },
     customer_details: { email: "ada@example.com", name: "Ada Lovelace" },
     shipping_details: { name: "Ada Lovelace", address: { line1: "1 Main", city: "Austin", state: "TX", postal_code: "78701", country: "US" } }
   } }
@@ -462,7 +480,7 @@ var hat = printfulOrderBody({
   sessionId: "cs_test_hat",
   variantId: 12689,
   quantity: 1,
-  unitCents: 2999,
+  unitCents: 2499,
   shippingCents: 400,
   placement: "embroidery_front_large",
   printFile: "https://belushi.live/img/print/belushi-live-hat-front.png",
@@ -518,6 +536,7 @@ assert.equal(mockupUrl("tee", "french-navy"), "https://belushi.live/img/shop/tee
 assert.equal(mockupUrl("tee", "anthracite"), "https://belushi.live/img/shop/tee-grey.webp");
 assert.equal(mockupUrl("hoodie", "black"), "https://belushi.live/img/shop/hoodie-black.webp");
 assert.equal(mockupUrl("hoodie", "french-navy"), "https://belushi.live/img/shop/hoodie-navy.webp");
+assert.equal(mockupUrl("hoodie", "india-ink-grey"), "https://belushi.live/img/shop/hoodie-india-ink-grey.webp");
 assert.equal(mockupUrl("hat", "black"), "https://belushi.live/img/shop/hat-black.webp");
 assert.equal(mockupUrl("hat", "charcoal"), "https://belushi.live/img/shop/hat-grey.webp");
 assert.equal(mockupUrl("tee", "missing"), "https://belushi.live/img/shop/tee-black.webp");
@@ -690,7 +709,7 @@ var rawBuyer = JSON.stringify({
     id: "cs_test_buyerfail",
     payment_status: "paid",
     amount_total: 2999,
-    metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
+    metadata: { product: "tee", color: "black", size: "M", variant_id: "21323", quantity: "1" },
     customer_details: { email: "buyer@example.com", name: "Buyer Example" },
     shipping_details: { name: "Buyer Example", address: { line1: "2 Side", city: "Nashville", state: "TN", postal_code: "37201", country: "US" } }
   } }
