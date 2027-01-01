@@ -20,6 +20,7 @@ import {
   handleThanks,
   retryFailedOrders
 } from "./fulfillment.js";
+import { handleExpressConfig, handleExpressIntent, handleExpressShipping } from "./express.js";
 
 var QUOTES = [
   ["SPCX", "SPCX"],
@@ -150,6 +151,15 @@ export default {
     }
     if (url.pathname === "/api/checkout" && request.method === "POST") {
       return handleCheckout(request, env);
+    }
+    if (url.pathname === "/api/express/config" && request.method === "GET") {
+      return handleExpressConfig(env);
+    }
+    if (url.pathname === "/api/express/shipping" && request.method === "POST") {
+      return handleExpressShipping(request, env);
+    }
+    if (url.pathname === "/api/express/intent" && request.method === "POST") {
+      return handleExpressIntent(request, env);
     }
     if (url.pathname === "/api/stripe-webhook" && request.method === "POST") {
       return handleStripeWebhook(request, env, undefined, undefined, ctx);

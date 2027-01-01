@@ -15,7 +15,15 @@ In Cloudflare: **Workers & Pages → belushi-live → Settings → Variables and
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for the endpoint below. |
 | `NOTIFY_TEST_TOKEN` | Optional. If set, `POST /api/notify-test` with header `X-Admin-Token` sends a test order alert. If unset, that path returns 404. |
 
-Stripe webhook: `https://belushi.live/api/stripe-webhook`, event `checkout.session.completed`.
+Stripe webhook: `https://belushi.live/api/stripe-webhook`, events `checkout.session.completed` and `payment_intent.succeeded`.
+
+## Express checkout
+
+Each product page shows Stripe Express Checkout above the card form when `STRIPE_PUBLISHABLE_KEY` is set. The shop has no separate cart. Checkout happens on the product page. The wallet sheet collects email and a US shipping address. `POST /api/express/shipping` quotes Printful the same way `POST /api/shipping-quote` does, including when the wallet first sends only city, state, and ZIP. `POST /api/express/intent` quotes again, creates a PaymentIntent with `automatic_payment_methods`, and stores the same unpaid D1 order used by card checkout. The order id is the PaymentIntent id. The paid webhook `payment_intent.succeeded` creates the Printful draft through the existing order path. Card checkout still uses Stripe Checkout Sessions and `checkout.session.completed`.
+
+`GET /api/express/config` returns the publishable key only. It never returns the secret key. The Worker also tries to register `belushi.live` for wallet payments. The Apple Pay domain file is served at `/.well-known/apple-developer-merchantid-domain-association`.
+
+Wallets appear only when they are enabled for the Stripe account. In the Stripe Dashboard open **Settings → Payment methods** and turn on Cards, Apple Pay, Google Pay, Link, PayPal, and Cash App Pay if those methods are offered for this US account. Then open **Settings → Payment methods → Apple Pay** and confirm `belushi.live` is registered. Add `payment_intent.succeeded` to the webhook endpoint if it is not already selected. The restricted secret key must be allowed to write PaymentIntents as well as Checkout Sessions.
 
 After the secrets exist, redeploy if the dashboard asks. `GET /api/shop-status` should then show the matching booleans.
 
