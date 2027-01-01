@@ -3,11 +3,11 @@
   "products": [
     {
       "id": "tee",
-      "name": "Belushi Live Tee",
+      "name": "House of Belushi Tee",
       "technique": "dtg",
       "placement": "front",
       "retailPrice": 29.99,
-      "printFile": "https://belushi.live/img/print/belushi-live-tee-front.png",
+      "printFile": "https://belushi.live/img/print/house-of-belushi-tee-front.png",
       "colors": [
         {
           "id": "black",
@@ -34,11 +34,11 @@
     },
     {
       "id": "hoodie",
-      "name": "Belushi Live Hoodie",
+      "name": "House of Belushi Hoodie",
       "technique": "dtg",
       "placement": "front",
       "retailPrice": 69.99,
-      "printFile": "https://belushi.live/img/print/belushi-live-hoodie-front.png",
+      "printFile": "https://belushi.live/img/print/house-of-belushi-hoodie-front.png",
       "colors": [
         {
           "id": "black",

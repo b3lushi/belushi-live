@@ -30,7 +30,7 @@ PRINTFUL_API_TOKEN=... node scripts/printful-sync-product.mjs
 PRINTFUL_API_TOKEN=... node scripts/printful-webhook-setup.mjs
 ```
 
-The sync script creates or updates Belushi Live Tee, Belushi Live Hoodie, and Belushi Live Hat in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
+The sync script creates or updates House of Belushi Tee, House of Belushi Hoodie, and Belushi Live Hat in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
 
 ## Orders
 
@@ -120,8 +120,8 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 
 | Product | Placement | File |
 | --- | --- | --- |
-| Tee, catalog 824, Stanley/Stella SATU007 | `front`, 1800 × 2400 at 150 DPI | `img/print/belushi-live-tee-front.png` (3600 × 4800) |
-| Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
+| Tee, catalog 824, Stanley/Stella SATU007 | `front`, 1800 × 2400 at 150 DPI | `img/print/house-of-belushi-tee-front.png` (1800 × 2400) |
+| Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/house-of-belushi-hoodie-front.png` (2100 × 2100) |
 | Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 
 Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The hat is the Econscious EC7000, catalog 491, in Black (12689), Charcoal (12690), and Pacific (12693). The hat file is a gold BL square, single thread color, no gradients. The hat order sets `thread_colors_front_large` to `#A67843` (Printful 1672 Old Gold).

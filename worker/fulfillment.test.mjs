@@ -358,7 +358,7 @@ var sent = JSON.parse(calls[0].body);
 assert.equal(sent.external_id, "cs_test_paidorder");
 assert.equal(sent.items[0].variant_id, 21323);
 assert.equal(env.SUBSCRIBERS_DB.rows[0].variant_id, 21323);
-assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/belushi-live-tee-front.png");
+assert.equal(sent.items[0].files[0].url, "https://belushi.live/img/print/house-of-belushi-tee-front.png");
 assert.equal(sent.retail_costs.shipping, "5.50");
 assert.equal(sent.recipient.address1, "1 Main");
 assert.equal(env.SUBSCRIBERS_DB.rows[0].printful_order_id, "4242");

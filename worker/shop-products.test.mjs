@@ -20,7 +20,8 @@ for (const [product, colors] of Object.entries(expected)) {
   assert.deepEqual(Object.fromEntries(byId[product].colors.map(c => [c.id, Object.values(c.sizes)])), colors);
   assert.equal(byId[product].placement, "front");
   assert.equal(byId[product].technique, "dtg");
-  assert.equal(byId[product].printFile, "https://belushi.live/img/print/belushi-live-" + product + "-front.png");
+  assert.equal(byId[product].printFile, "https://belushi.live/img/print/house-of-belushi-" + product + "-front.png");
+  assert.equal(byId[product].name, product === "tee" ? "House of Belushi Tee" : "House of Belushi Hoodie");
   for (const c of byId[product].colors) {
     assert.deepEqual(Object.keys(c.sizes), ["S","M","L","XL","2XL","3XL","4XL","5XL"].slice(0, colors[c.id].length));
     assert.match(c.swatch, /^#[0-9a-f]{6}$/i);
