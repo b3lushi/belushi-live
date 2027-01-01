@@ -230,12 +230,17 @@ main > section.hero:has(#hero-rotator){padding-top:var(--s4)!important;padding-b
 main > section.hero:has(#hero-rotator){
   min-height:calc(100dvh - 146px);
   display:flex;flex-direction:column;justify-content:center;
-  background:var(--ivory)!important;
-  color:var(--navy)!important
+  background:var(--midnight)!important;
+  color:var(--ivory)!important
 }
-main > section.hero:has(#hero-rotator) .tagline{color:var(--navy)!important;margin:0 auto var(--s4)!important;white-space:nowrap}
+main > section.hero:has(#hero-rotator) .tagline{color:var(--ivory)!important;margin:0 auto var(--s4)!important;white-space:normal}
 main > section.hero:has(#hero-rotator) .tagline::before,
-main > section.hero:has(#hero-rotator) .tagline::after{background:var(--navy)}
+main > section.hero:has(#hero-rotator) .tagline::after{display:none}
+.hero .hob-lockup{display:inline-flex!important;flex-direction:column;align-items:stretch;justify-content:center;gap:0.06em;width:max-content;max-width:100%;font-family:var(--font-sans)!important;font-size:clamp(28px,5.4vw,48px)!important;font-weight:900!important;letter-spacing:0!important;line-height:.9!important;text-transform:uppercase}
+.hob-line{display:block;text-align:center;font-weight:900;font-size:1em;letter-spacing:.02em;line-height:.9;color:#F5F1E8}
+.hob-of{display:flex;align-items:center;gap:.4em;width:100%;color:#C9A96E;font-weight:800;font-size:.58em;letter-spacing:.3em;line-height:1}
+.hob-of-word{flex:none;padding-left:.3em}
+.hob-rule{flex:1 1 auto;height:1px;background:#C9A96E}
 main > section.hero:has(#hero-rotator) .hero-pause{min-height:48px;padding:0 var(--s5);background:var(--navy);color:var(--ivory);border-color:var(--navy);font-size:var(--fs-label);letter-spacing:.16em}
 main > section.hero:has(#hero-rotator) .hero-dot span{background:rgba(22,32,47,.35)!important}
 main > section.hero:has(#hero-rotator) .hero-dot[aria-selected="true"] span{background:var(--navy)!important}
@@ -300,9 +305,7 @@ body.pg-leaderboard main > section:nth-of-type(2){padding-top:var(--s6)!importan
 .hero-controls{margin:0 auto var(--s2)!important;min-height:44px}
 .hero-bridge .hero-controls{margin:0!important}
 @media (max-width:420px){
-  main > section.hero:has(#hero-rotator) .tagline{letter-spacing:.14em!important;gap:var(--s2)!important}
-  main > section.hero:has(#hero-rotator) .tagline::before,
-  main > section.hero:has(#hero-rotator) .tagline::after{width:18px}
+  main > section.hero:has(#hero-rotator) .hob-lockup{font-size:clamp(24px,8vw,32px)!important}
 }
 .hero-dot span{background:rgba(245,241,232,.45)!important;box-shadow:none!important}
 .hero-dot[aria-selected="true"] span{background:var(--gold)!important}

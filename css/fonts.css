@@ -20,6 +20,20 @@
   src: url("/fonts/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCu173w5aXo.woff2") format("woff2");
 }
 @font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/montserrat-800.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/montserrat-900.woff2") format("woff2");
+}
+@font-face {
   font-family: "Playfair Display";
   font-style: normal;
   font-weight: 500;
