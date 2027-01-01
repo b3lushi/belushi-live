@@ -49,10 +49,10 @@ for (var p = 0; p < shop.products.length; p++) {
     Object.keys(color.sizes).forEach(function (size) {
       var externalId = "bl-" + product.id + "-" + color.id + "-" + size.toLowerCase().replace(/\s+/g, "-");
       var variant = {
-        retail_price: Number(product.retailPrice).toFixed(2),
+        retail_price: Number((product.sizePrices && product.sizePrices[size]) || product.retailPrice).toFixed(2),
         variant_id: color.sizes[size],
         external_id: externalId,
-        files: [{ type: product.placement, url: product.printFile }]
+        files: [{ type: product.placement, url: color.printFile || (product.printFiles && product.printFiles[size]) || product.printFile }]
       };
       if (known[externalId]) variant.id = known[externalId];
       var threads = Array.isArray(product.threadColors) && product.threadColors.length ? product.threadColors : (product.threadColor ? [product.threadColor] : []);

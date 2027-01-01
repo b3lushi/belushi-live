@@ -94,6 +94,157 @@
           "sizes": { "One size": 12693 }
         }
       ]
+    },
+    {
+      "id": "house-of-belushi-white-mug",
+      "name": "House of Belushi White Mug",
+      "technique": "sublimation",
+      "placement": "default",
+      "retailPrice": 19.99,
+      "sizePrices": { "11 oz": 19.99, "15 oz": 21.99 },
+      "printFile": "https://belushi.live/img/print/house-of-belushi-white-mug-11oz.png",
+      "printFiles": {
+        "11 oz": "https://belushi.live/img/print/house-of-belushi-white-mug-11oz.png",
+        "15 oz": "https://belushi.live/img/print/house-of-belushi-white-mug-15oz.png"
+      },
+      "colors": [
+        {
+          "id": "white",
+          "label": "White",
+          "swatch": "#ffffff",
+          "image": "/img/shop/house-of-belushi-white-mug.webp",
+          "sizes": { "11 oz": 1320, "15 oz": 4830 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-black-mug",
+      "name": "House of Belushi Black Mug",
+      "technique": "sublimation",
+      "placement": "default",
+      "retailPrice": 21.99,
+      "sizePrices": { "11 oz": 21.99, "15 oz": 22.99 },
+      "printFile": "https://belushi.live/img/print/house-of-belushi-black-mug-11oz.png",
+      "printFiles": {
+        "11 oz": "https://belushi.live/img/print/house-of-belushi-black-mug-11oz.png",
+        "15 oz": "https://belushi.live/img/print/house-of-belushi-black-mug-15oz.png"
+      },
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#000000",
+          "image": "/img/shop/house-of-belushi-black-mug-11oz.webp",
+          "sizeImages": {
+            "11 oz": "/img/shop/house-of-belushi-black-mug-11oz.webp",
+            "15 oz": "/img/shop/house-of-belushi-black-mug-15oz.webp"
+          },
+          "sizes": { "11 oz": 9323, "15 oz": 9324 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-tumbler",
+      "name": "House of Belushi Tumbler",
+      "technique": "sublimation",
+      "placement": "default",
+      "retailPrice": 36.99,
+      "printFile": "https://belushi.live/img/print/house-of-belushi-tumbler-20oz.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#000000",
+          "image": "/img/shop/house-of-belushi-tumbler-black.webp",
+          "sizes": { "20 oz": 19107 }
+        },
+        {
+          "id": "navy",
+          "label": "Navy",
+          "swatch": "#213c51",
+          "image": "/img/shop/house-of-belushi-tumbler-navy.webp",
+          "sizes": { "20 oz": 19109 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-beanie",
+      "name": "House of Belushi Beanie",
+      "technique": "embroidery",
+      "placement": "embroidery_front",
+      "threadColors": ["#FFFFFF", "#A67843"],
+      "retailPrice": 31.99,
+      "printFile": "https://belushi.live/img/print/house-of-belushi-beanie-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#232323",
+          "image": "/img/shop/house-of-belushi-beanie-black.webp",
+          "sizes": { "One size": 11706 }
+        },
+        {
+          "id": "oxford-navy",
+          "label": "Oxford Navy",
+          "swatch": "#1e2e3e",
+          "image": "/img/shop/house-of-belushi-beanie-oxford-navy.webp",
+          "sizes": { "One size": 11708 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-stickers",
+      "name": "House of Belushi Stickers",
+      "technique": "digital",
+      "placement": "default",
+      "retailPrice": 6.99,
+      "sizePrices": { "3 in": 6.99, "4 in": 7.49, "5.5 in": 7.99 },
+      "printFile": "https://belushi.live/img/print/house-of-belushi-sticker-3in.png",
+      "printFiles": {
+        "3 in": "https://belushi.live/img/print/house-of-belushi-sticker-3in.png",
+        "4 in": "https://belushi.live/img/print/house-of-belushi-sticker-4in.png",
+        "5.5 in": "https://belushi.live/img/print/house-of-belushi-sticker-5.5in.png"
+      },
+      "colors": [
+        {
+          "id": "white",
+          "label": "White",
+          "swatch": "#ffffff",
+          "image": "/img/shop/house-of-belushi-sticker-3in.webp",
+          "sizeImages": {
+            "3 in": "/img/shop/house-of-belushi-sticker-3in.webp",
+            "4 in": "/img/shop/house-of-belushi-sticker-4in.webp",
+            "5.5 in": "/img/shop/house-of-belushi-sticker-5.5in.webp"
+          },
+          "sizes": { "3 in": 10163, "4 in": 10164, "5.5 in": 10165 }
+        }
+      ]
+    },
+    {
+      "id": "house-of-belushi-tote",
+      "name": "House of Belushi Tote",
+      "technique": "dtg",
+      "placement": "front",
+      "retailPrice": 27.99,
+      "printFile": "https://belushi.live/img/print/house-of-belushi-tote-black-front.png",
+      "colors": [
+        {
+          "id": "black",
+          "label": "Black",
+          "swatch": "#101010",
+          "image": "/img/shop/house-of-belushi-tote-black.webp",
+          "printFile": "https://belushi.live/img/print/house-of-belushi-tote-black-front.png",
+          "sizes": { "One size": 10457 }
+        },
+        {
+          "id": "oyster",
+          "label": "Oyster",
+          "swatch": "#edcea5",
+          "image": "/img/shop/house-of-belushi-tote-oyster.webp",
+          "printFile": "https://belushi.live/img/print/house-of-belushi-tote-oyster-front.png",
+          "sizes": { "One size": 10458 }
+        }
+      ]
     }
   ]
 }
