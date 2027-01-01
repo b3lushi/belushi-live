@@ -484,12 +484,12 @@ var hat = printfulOrderBody({
   shippingCents: 400,
   placement: "embroidery_front_large",
   printFile: "https://belushi.live/img/print/belushi-live-hat-front.png",
-  threadColor: "#FFFFFF",
+  threadColor: "#A67843",
   recipient: address
 });
 assert.equal(hat.items[0].files[0].type, "embroidery_front_large");
 assert.equal(hat.items[0].files[0].position, undefined);
-assert.deepEqual(hat.items[0].options, [{ id: "thread_colors_front_large", value: ["#FFFFFF"] }]);
+assert.deepEqual(hat.items[0].options, [{ id: "thread_colors_front_large", value: ["#A67843"] }]);
 
 calls = [];
 await handlePrintfulWebhook(new Request("https://belushi.live/api/printful-webhook", {
