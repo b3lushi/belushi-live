@@ -60,6 +60,56 @@ export function findVariant(productId, colorId, size) {
   return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size] };
 }
 
+// Checkouts opened before the January 2027 US switch carry the old Printful variant.
+// Honor those paid checkouts with a US-fulfilled replacement in the same color and size.
+// Printful 824 has no 3XL; those previous checkouts use the 100% organic Printful 818.
+var LEGACY_VARIANTS = {
+  "11869": ["tee", "black", "S", 21322],
+  "11870": ["tee", "black", "M", 21323],
+  "11871": ["tee", "black", "L", 21324],
+  "11872": ["tee", "black", "XL", 21325],
+  "11873": ["tee", "black", "2XL", 21326],
+  "17229": ["tee", "black", "3XL", 21231],
+  "11879": ["tee", "french-navy", "S", 21332],
+  "11880": ["tee", "french-navy", "M", 21333],
+  "11881": ["tee", "french-navy", "L", 21334],
+  "11882": ["tee", "french-navy", "XL", 21335],
+  "11883": ["tee", "french-navy", "2XL", 21336],
+  "17231": ["tee", "french-navy", "3XL", 21240],
+  "12424": ["tee", "anthracite", "S", 21317],
+  "12425": ["tee", "anthracite", "M", 21318],
+  "12426": ["tee", "anthracite", "L", 21319],
+  "12427": ["tee", "anthracite", "XL", 21320],
+  "12428": ["tee", "anthracite", "2XL", 21321],
+  "12372": ["hoodie", "black", "S", 21038],
+  "12373": ["hoodie", "black", "M", 21042],
+  "12374": ["hoodie", "black", "L", 21046],
+  "12375": ["hoodie", "black", "XL", 21050],
+  "12376": ["hoodie", "black", "2XL", 21054],
+  "12387": ["hoodie", "french-navy", "S", 21039],
+  "12388": ["hoodie", "french-navy", "M", 21043],
+  "12389": ["hoodie", "french-navy", "L", 21047],
+  "12390": ["hoodie", "french-navy", "XL", 21051],
+  "12391": ["hoodie", "french-navy", "2XL", 21055],
+};
+
+function legacyVariant(productId, colorId, size, oldId) {
+  var old = Object.prototype.hasOwnProperty.call(LEGACY_VARIANTS, String(oldId)) ? LEGACY_VARIANTS[String(oldId)] : null;
+  if (!old || old[0] !== productId || old[1] !== colorId || old[2] !== size) return null;
+  var product = findProduct(productId);
+  var color = product && product.colors.filter(function (item) { return item.id === colorId; })[0];
+  if (!product || !color) return null;
+  return { product: product, color: color.id, label: color.label, size: size, variantId: old[3] };
+}
+
+// Keep the price recorded when checkout started, even if the catalog price has since changed.
+function storedAmount(amount, quantity, totalCents, shippingCents) {
+  if (!amount || totalCents == null || shippingCents == null) return amount;
+  var unit = (Number(totalCents) - Number(shippingCents)) / quantity;
+  if (!Number.isInteger(unit) || unit < 0) return amount;
+  return { quantity: amount.quantity, unitCents: unit };
+}
+
 export function priceCents(value) {
   var parts = Number(value).toFixed(2).split(".");
   return Number(parts[0]) * 100 + Number(parts[1]);
@@ -386,16 +436,27 @@ export async function placePaidOrder(session, env, doFetch, ctx) {
   var db = await openOrders(env);
   if (!db) return "no_db";
   var meta = session.metadata || {};
-  var existing = await db.prepare("SELECT status, printful_order_id, recipient_json, shipping_cents, product FROM orders WHERE session_id = ?").bind(session.id).first();
+  var existing = await db.prepare("SELECT status, printful_order_id, recipient_json, shipping_cents, product, amount_cents FROM orders WHERE session_id = ?").bind(session.id).first();
   if (existing && existing.printful_order_id) return "exists";
   var productId = (existing && existing.product) || meta.product;
   var variant = findVariant(productId, meta.color, meta.size);
   var quantity = normalizeQuantity(meta.quantity) || 1;
-  if (!variant || String(variant.variantId) !== String(meta.variant_id)) return "bad_variant";
+  var legacy = false;
+  if (!variant || String(variant.variantId) !== String(meta.variant_id)) {
+    variant = legacyVariant(productId, meta.color, meta.size, meta.variant_id);
+    legacy = !!variant;
+  }
+  if (!variant) return "bad_variant";
   var amount = checkoutAmount(variant.product, quantity);
   var storedRecipient = parseRecipient(existing && existing.recipient_json);
   var recipient = storedRecipient && storedRecipient.address1 ? storedRecipient : recipientFromSession(session);
   var shippingCents = existing && existing.shipping_cents != null ? Number(existing.shipping_cents) : sessionShippingCents(session);
+  if (existing) {
+    amount = storedAmount(amount, quantity, existing.amount_cents, existing.shipping_cents);
+    if (legacy) {
+      await db.prepare("UPDATE orders SET variant_id = ? WHERE session_id = ?").bind(variant.variantId, session.id).run();
+    }
+  }
   if (!existing) {
     try {
       await insertOrder(db, session.id, variant, amount, recipient, shippingCents, "pending");
@@ -412,14 +473,14 @@ export async function retryFailedOrders(env, fetchImpl, ctx) {
   var db = await openOrders(env);
   if (!db) return;
   var rows = await db.prepare(
-    "SELECT session_id, product, color, size, variant_id, quantity, shipping_cents, recipient_json FROM orders WHERE status = 'failed' AND printful_order_id IS NULL AND attempts < 3"
+    "SELECT session_id, product, color, size, variant_id, quantity, shipping_cents, amount_cents, recipient_json FROM orders WHERE status = 'failed' AND printful_order_id IS NULL AND attempts < 3"
   ).all();
   var list = (rows && rows.results) || [];
   for (var i = 0; i < list.length; i++) {
     var row = list[i];
-    var variant = findVariant(row.product, row.color, row.size);
+    var variant = legacyVariant(row.product, row.color, row.size, row.variant_id) || findVariant(row.product, row.color, row.size);
     if (!variant) continue;
-    var amount = checkoutAmount(variant.product, row.quantity);
+    var amount = storedAmount(checkoutAmount(variant.product, row.quantity), row.quantity, row.amount_cents, row.shipping_cents);
     await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch, ctx);
   }
 }
