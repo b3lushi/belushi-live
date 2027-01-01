@@ -7,6 +7,7 @@ import { handleSubscribe } from "./subscribe.js";
 import { handleInboundEmail } from "./support-reply.js";
 import { heroShowsResponse, refreshHeroShows } from "./hero.js";
 import { leaderboardResponse, refreshLeaderboard } from "./leaderboard.js";
+import { handleReviewSubmit, handleReviewsAdmin, handleReviewsGet, handleReviewsSummary } from "./reviews.js";
 import {
   handleCheckout,
   handleShippingQuote,
@@ -128,6 +129,18 @@ export default {
     }
     if (url.pathname === "/api/shop" && request.method === "GET") {
       return handleShopGetWithEnv(env);
+    }
+    if (url.pathname === "/api/reviews" && request.method === "GET") {
+      return handleReviewsGet(request, env);
+    }
+    if (url.pathname === "/api/reviews/summary" && request.method === "GET") {
+      return handleReviewsSummary(env);
+    }
+    if (url.pathname === "/api/reviews" && request.method === "POST") {
+      return handleReviewSubmit(request, env);
+    }
+    if (url.pathname === "/api/reviews/admin" && (request.method === "GET" || request.method === "POST")) {
+      return handleReviewsAdmin(request, env);
     }
     if (url.pathname === "/api/shop-status" && request.method === "GET") {
       return handleShopStatus(env);

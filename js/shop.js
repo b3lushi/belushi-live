@@ -13,10 +13,12 @@
   function loadShop() {
     Promise.all([
       fetch("/api/shop-status", { cache: "no-store" }).then(function (res) { return res.json(); }),
-      fetch("/api/shop", { cache: "no-store" }).then(function (res) { return res.json(); })
+      fetch("/api/shop", { cache: "no-store" }).then(function (res) { return res.json(); }),
+      fetch("/api/reviews/summary", { cache: "no-store" }).then(function (res) { return res.json(); }).catch(function () { return { products: {} }; })
     ]).then(function (pair) {
       var status = pair[0] || {};
       var catalog = pair[1] || {};
+      catalog.reviewSummary = (pair[2] && pair[2].products) || {};
       if (status.printful && status.stripe && catalog.products) showCatalog(catalog);
     }).catch(function () {});
   }
@@ -46,7 +48,15 @@
       var view = document.createElement("span");
       view.className = "mk-view";
       view.textContent = "View";
-      card.append(img, name, price, view);
+      card.append(img, name, price);
+      var rating = catalog.reviewSummary && catalog.reviewSummary[product.id];
+      if (rating && rating.count) {
+        var stars = document.createElement("p");
+        stars.className = "shop-card-rating";
+        stars.textContent = "★ " + Number(rating.average).toFixed(1) + " · " + rating.count;
+        card.appendChild(stars);
+      }
+      card.appendChild(view);
       grid.appendChild(card);
     });
   }
