@@ -85,6 +85,13 @@
           "swatch": "#36454F",
           "image": "/img/shop/hat-grey.webp",
           "sizes": { "One size": 12690 }
+        },
+        {
+          "id": "pacific",
+          "label": "Pacific",
+          "swatch": "#061226",
+          "image": "/img/shop/hat-pacific.webp",
+          "sizes": { "One size": 12693 }
         }
       ]
     }

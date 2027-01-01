@@ -73,6 +73,7 @@ Messages are multipart: a plain-text part and an HTML part. The HTML is a center
 | Hoodie | India Ink Grey | `img/shop/hoodie-india-ink-grey.webp` |
 | Hat | Black | `img/shop/hat-black.webp` |
 | Hat | Charcoal | `img/shop/hat-grey.webp` |
+| Hat | Pacific | `img/shop/hat-pacific.webp` |
 
 A color without a file uses that product's first mockup. The public URL is `https://belushi.live` plus the file path.
 
@@ -123,6 +124,6 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 | Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/belushi-live-hoodie-front.png` (4200 × 4200) |
 | Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 
-Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The hat is the Econscious EC7000, catalog 491, in Black (12689) and Charcoal (12690). The hat file is a gold BL square, single thread color, no gradients. The hat order sets `thread_colors_front_large` to `#A67843` (Printful 1672 Old Gold).
+Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The hat is the Econscious EC7000, catalog 491, in Black (12689), Charcoal (12690), and Pacific (12693). The hat file is a gold BL square, single thread color, no gradients. The hat order sets `thread_colors_front_large` to `#A67843` (Printful 1672 Old Gold).
 
 Paid checkouts and retries that carry a previous tee (456) or hoodie (479) variant are fulfilled with the matching US replacement in the same color and size. The previous 3XL tee, which catalog 824 does not offer, uses the US-fulfilled 100% organic cotton catalog 818 only for those earlier checkouts. Fulfillment keeps the price recorded when checkout started.

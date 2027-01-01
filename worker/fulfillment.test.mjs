@@ -142,6 +142,7 @@ assert.equal(priceCents(39.99), 3999);
 assert.equal(priceCents(69.99), 6999);
 assert.equal(priceCents(29.99), 2999);
 assert.equal(findVariant("hat", "charcoal", "One size").variantId, 12690);
+assert.equal(findVariant("hat", "pacific", "One size").variantId, 12693);
 assert.equal(findVariant("hat", "navy", "One size"), null);
 assert.equal(findVariant("hoodie", "black", "2XL").variantId, 21054);
 assert.equal(findVariant("hoodie", "black", "3XL").variantId, 21058);
@@ -539,6 +540,7 @@ assert.equal(mockupUrl("hoodie", "french-navy"), "https://belushi.live/img/shop/
 assert.equal(mockupUrl("hoodie", "india-ink-grey"), "https://belushi.live/img/shop/hoodie-india-ink-grey.webp");
 assert.equal(mockupUrl("hat", "black"), "https://belushi.live/img/shop/hat-black.webp");
 assert.equal(mockupUrl("hat", "charcoal"), "https://belushi.live/img/shop/hat-grey.webp");
+assert.equal(mockupUrl("hat", "pacific"), "https://belushi.live/img/shop/hat-pacific.webp");
 assert.equal(mockupUrl("tee", "missing"), "https://belushi.live/img/shop/tee-black.webp");
 
 env.SUBSCRIBERS_DB.rows.push({
