@@ -1,6 +1,6 @@
 # Shop print fulfillment
 
-The shop sells three products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $24.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
+The shop sells nine products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $24.99, White Mug $19.99 / $21.99, Black Mug $21.99 / $22.99, Tumbler $36.99, Beanie $31.99, Stickers $6.99 / $7.49 / $7.99, Tote $27.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
 
 Checkout stays off until `PRINTFUL_API_TOKEN` and `STRIPE_SECRET_KEY` are both set and Printful accepts the token. `GET /api/shop-status` returns only `{ printful, stripe, stripeWebhook, db }`. It never returns a secret or an error string. `printful` is true only when the token is set and `GET https://api.printful.com/oauth/scopes` returns 200. That result is cached for five minutes.
 
@@ -30,7 +30,7 @@ PRINTFUL_API_TOKEN=... node scripts/printful-sync-product.mjs
 PRINTFUL_API_TOKEN=... node scripts/printful-webhook-setup.mjs
 ```
 
-The sync script creates or updates House of Belushi Tee, House of Belushi Hoodie, and House of Belushi Hat in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
+The sync script creates or updates the nine House of Belushi shop products in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
 
 ## Orders
 
@@ -74,6 +74,18 @@ Messages are multipart: a plain-text part and an HTML part. The HTML is a center
 | House of Belushi Hat | Black | `img/shop/house-of-belushi-hat-black.webp` |
 | House of Belushi Hat | Charcoal | `img/shop/house-of-belushi-hat-charcoal.webp` |
 | House of Belushi Hat | Pacific | `img/shop/house-of-belushi-hat-pacific.webp` |
+| House of Belushi White Mug | White | `img/shop/house-of-belushi-white-mug.webp` |
+| House of Belushi Black Mug | Black, 11 oz | `img/shop/house-of-belushi-black-mug-11oz.webp` |
+| House of Belushi Black Mug | Black, 15 oz | `img/shop/house-of-belushi-black-mug-15oz.webp` |
+| House of Belushi Tumbler | Black | `img/shop/house-of-belushi-tumbler-black.webp` |
+| House of Belushi Tumbler | Navy | `img/shop/house-of-belushi-tumbler-navy.webp` |
+| House of Belushi Beanie | Black | `img/shop/house-of-belushi-beanie-black.webp` |
+| House of Belushi Beanie | Oxford Navy | `img/shop/house-of-belushi-beanie-oxford-navy.webp` |
+| House of Belushi Stickers | 3 in | `img/shop/house-of-belushi-sticker-3in.webp` |
+| House of Belushi Stickers | 4 in | `img/shop/house-of-belushi-sticker-4in.webp` |
+| House of Belushi Stickers | 5.5 in | `img/shop/house-of-belushi-sticker-5.5in.webp` |
+| House of Belushi Tote | Black | `img/shop/house-of-belushi-tote-black.webp` |
+| House of Belushi Tote | Oyster | `img/shop/house-of-belushi-tote-oyster.webp` |
 
 A color without a file uses that product's first mockup. The public URL is `https://belushi.live` plus the file path.
 
@@ -123,7 +135,15 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 | Tee, catalog 824, Stanley/Stella SATU007 | `front`, 1800 × 2400 at 150 DPI | `img/print/house-of-belushi-tee-front.png` (1800 × 2400) |
 | Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/house-of-belushi-hoodie-front.png` (2100 × 2100) |
 | House of Belushi Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/house-of-belushi-hat-front.png` (1650 × 600) |
+| House of Belushi White Mug, catalog 19 | `default` | `img/print/house-of-belushi-white-mug-11oz.png` (2700 × 1050), `img/print/house-of-belushi-white-mug-15oz.png` (2700 × 1140) |
+| House of Belushi Black Mug, catalog 300 | `default` | `img/print/house-of-belushi-black-mug-11oz.png` (2250 × 925), `img/print/house-of-belushi-black-mug-15oz.png` (2253 × 1084) |
+| House of Belushi Tumbler, catalog 742 | `default` | `img/print/house-of-belushi-tumbler-20oz.png` (3017 × 1200) |
+| House of Belushi Beanie, catalog 449 | `embroidery_front`, 1500 × 525 at 300 DPI | `img/print/house-of-belushi-beanie-front.png` (1500 × 525) |
+| House of Belushi Stickers, catalog 358, kiss-cut | `default` | `img/print/house-of-belushi-sticker-3in.png` (900 × 900), `img/print/house-of-belushi-sticker-4in.png` (1200 × 1200), `img/print/house-of-belushi-sticker-5.5in.png` (1650 × 1650) |
+| House of Belushi Tote, catalog 367 | `front`, 1500 × 1500 at 150 DPI | `img/print/house-of-belushi-tote-black-front.png`, `img/print/house-of-belushi-tote-oyster-front.png` |
 
 Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The House of Belushi Hat is the Econscious EC7000, catalog 491, in Black (12689), Charcoal (12690), and Pacific (12693). Its file is white HOUSE and BELUSHI with gold OF and rules. That order sets `thread_colors_front_large` to `#FFFFFF` and `#A67843`. `/shop/hat/` redirects to `/shop/house-of-belushi-hat/`.
+
+The White Mug is catalog 19, variants 1320 (11 oz, $19.99) and 4830 (15 oz, $21.99). The Black Mug is catalog 300, variants 9323 (11 oz, $21.99) and 9324 (15 oz, $22.99). The Tumbler is catalog 742, 20 oz, Black 19107 and Navy 19109, $36.99. The Beanie is catalog 449, Black 11706 and Oxford Navy 11708, $31.99. Its order sets `thread_colors` to `#FFFFFF` and `#A67843`. The Stickers are catalog 358 kiss-cut, 10163 / 10164 / 10165. The Tote is catalog 367, Black 10457 and Oyster 10458 only, $27.99, with a print file for each color. These variants were checked in the Printful catalog as in stock in the US. Shipping stays a Printful quote for the address the customer enters.
 
 Paid checkouts and retries that carry a previous tee (456) or hoodie (479) variant are fulfilled with the matching US replacement in the same color and size. The previous 3XL tee, which catalog 824 does not offer, uses the US-fulfilled 100% organic cotton catalog 818 only for those earlier checkouts. Fulfillment keeps the price recorded when checkout started.

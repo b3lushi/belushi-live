@@ -148,9 +148,11 @@
       });
       var img = document.getElementById("tee-img");
       if (img) {
-        img.src = current.image;
+        img.src = (size && current.sizeImages && current.sizeImages[size]) || current.image;
         img.alt = current.label + " " + product.name;
       }
+      var shown = size && product.sizePrices && product.sizePrices[size] != null ? product.sizePrices[size] : product.retailPrice;
+      price.textContent = "$" + Number(shown).toFixed(2);
     }
   }
 

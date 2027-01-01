@@ -30,12 +30,14 @@ export function shopCatalog() {
         id: product.id,
         name: product.name,
         retailPrice: product.retailPrice,
+        sizePrices: product.sizePrices || null,
         colors: product.colors.map(function (color) {
           return {
             id: color.id,
             label: color.label,
             swatch: color.swatch,
             image: color.image,
+            sizeImages: color.sizeImages || null,
             sizes: Object.keys(color.sizes)
           };
         })
@@ -73,7 +75,7 @@ function findFulfillmentVariant(productId, colorId, size) {
   if (!product) return null;
   var color = product.colors.filter(function (item) { return item.id === colorId; })[0];
   if (!color || !color.sizes[size]) return null;
-  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size] };
+  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size], printFile: product.printFile };
 }
 
 export function checkoutEnabled(env) {
@@ -85,7 +87,8 @@ export function findVariant(productId, colorId, size) {
   if (!product) return null;
   var color = product.colors.filter(function (item) { return item.id === colorId; })[0];
   if (!color || !color.sizes[size]) return null;
-  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size] };
+  var printFile = color.printFile || (product.printFiles && product.printFiles[size]) || product.printFile;
+  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size], printFile: printFile };
 }
 
 // Checkouts opened before the January 2027 US switch carry the old Printful variant.
@@ -143,10 +146,15 @@ export function priceCents(value) {
   return Number(parts[0]) * 100 + Number(parts[1]);
 }
 
-export function checkoutAmount(product, quantity) {
+export function checkoutAmount(product, quantity, size) {
   var qty = normalizeQuantity(quantity);
   if (!product || !qty) return null;
-  return { quantity: qty, unitCents: priceCents(product.retailPrice) };
+  var price = product.retailPrice;
+  if (product.sizePrices) {
+    if (!size || product.sizePrices[size] == null) return null;
+    price = product.sizePrices[size];
+  }
+  return { quantity: qty, unitCents: priceCents(price) };
 }
 
 export function presentRates(list) {
@@ -167,7 +175,7 @@ export function presentRates(list) {
 
 export function checkoutForm(selection) {
   var product = findProduct(selection.product);
-  var amount = product && checkoutAmount(product, selection.quantity);
+  var amount = product && checkoutAmount(product, selection.quantity, selection.size);
   var variant = product && findVariant(selection.product, selection.color, selection.size);
   var address = selection.address;
   if (!amount || !variant || !address || typeof selection.shippingCents !== "number") return null;
@@ -376,7 +384,7 @@ export async function handleShippingQuote(request, env, fetchImpl) {
   if (!secret(env, "PRINTFUL_API_TOKEN")) return json({ ok: false, error: SHIP_ERROR }, 503);
   var data = await readJson(request);
   var variant = data && findVariant(data.product, data.color, data.size);
-  var amount = variant && checkoutAmount(variant.product, data.quantity);
+  var amount = variant && checkoutAmount(variant.product, data.quantity, variant.size);
   var address = normalizeAddress(data);
   if (!variant || !amount || !address) return json({ ok: false, error: "Check the address, color, and size." }, 400);
   var quoted = await fetchRates(env, variant, amount.quantity, address, fetchImpl || fetch);
@@ -403,7 +411,7 @@ export async function handleCheckout(request, env, fetchImpl) {
   if (!checkoutEnabled(env)) return json({ ok: false, error: "Checkout is not open yet." }, 503);
   var data = await readJson(request);
   var variant = data && findVariant(data.product, data.color, data.size);
-  var amount = variant && checkoutAmount(variant.product, data.quantity);
+  var amount = variant && checkoutAmount(variant.product, data.quantity, variant.size);
   var address = normalizeAddress(data);
   if (!variant || !amount || !address) return json({ ok: false, error: "Check the address, color, and size." }, 400);
   var doFetch = fetchImpl || fetch;
@@ -476,7 +484,7 @@ export async function placePaidOrder(session, env, doFetch, ctx) {
     legacy = !!variant;
   }
   if (!variant) return "bad_variant";
-  var amount = checkoutAmount(variant.product, quantity);
+  var amount = checkoutAmount(variant.product, quantity, variant.size);
   var storedRecipient = parseRecipient(existing && existing.recipient_json);
   var recipient = storedRecipient && storedRecipient.address1 ? storedRecipient : recipientFromSession(session);
   var shippingCents = existing && existing.shipping_cents != null ? Number(existing.shipping_cents) : sessionShippingCents(session);
@@ -509,7 +517,7 @@ export async function retryFailedOrders(env, fetchImpl, ctx) {
     var row = list[i];
     var variant = legacyVariant(row.product, row.color, row.size, row.variant_id) || findVariant(row.product, row.color, row.size) || findFulfillmentVariant(row.product, row.color, row.size);
     if (!variant) continue;
-    var amount = storedAmount(checkoutAmount(variant.product, row.quantity), row.quantity, row.amount_cents, row.shipping_cents);
+    var amount = storedAmount(checkoutAmount(variant.product, row.quantity, row.size), row.quantity, row.amount_cents, row.shipping_cents);
     await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch, ctx);
   }
 }
@@ -1053,7 +1061,7 @@ function orderInput(sessionId, variant, amount, recipient, shippingCents) {
     unitCents: amount.unitCents,
     shippingCents: shippingCents,
     placement: variant.product.placement,
-    printFile: variant.product.printFile,
+    printFile: variant.printFile || variant.product.printFile,
     threadColor: variant.product.threadColor || "",
     threadColors: variant.product.threadColors || null,
     recipient: recipient,

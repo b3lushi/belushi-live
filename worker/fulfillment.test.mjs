@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  checkoutAmount,
   checkoutForm,
   findVariant,
   customerOrderStatus,
@@ -145,6 +146,20 @@ assert.equal(findVariant("hat", "charcoal", "One size"), null);
 assert.equal(findVariant("hat", "pacific", "One size"), null);
 assert.equal(findVariant("house-of-belushi-hat", "black", "One size").variantId, 12689);
 assert.equal(findVariant("house-of-belushi-hat", "pacific", "One size").variantId, 12693);
+assert.equal(findVariant("house-of-belushi-white-mug", "white", "15 oz").printFile, "https://belushi.live/img/print/house-of-belushi-white-mug-15oz.png");
+assert.equal(checkoutAmount(findVariant("house-of-belushi-stickers", "white", "5.5 in").product, 1, "5.5 in").unitCents, 799);
+var beanieOrder = printfulOrderBody({
+  sessionId: "cs_test_beanie",
+  variantId: 11706,
+  quantity: 1,
+  unitCents: 3199,
+  shippingCents: 469,
+  placement: "embroidery_front",
+  printFile: "https://belushi.live/img/print/house-of-belushi-beanie-front.png",
+  threadColors: ["#FFFFFF", "#A67843"],
+  recipient: address
+});
+assert.deepEqual(beanieOrder.items[0].options, [{ id: "thread_colors", value: ["#FFFFFF", "#A67843"] }]);
 assert.equal(findVariant("hat", "navy", "One size"), null);
 assert.equal(findVariant("hoodie", "black", "2XL").variantId, 21054);
 assert.equal(findVariant("hoodie", "black", "3XL").variantId, 21058);
