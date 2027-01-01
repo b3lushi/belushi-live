@@ -226,12 +226,20 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{min-height:48px!imp
 .site-header :focus-visible,.hero :focus-visible,.join-band :focus-visible,.section.charcoal :focus-visible,.site-footer :focus-visible,.live-banner :focus-visible{outline-color:var(--gold)!important}
 .hero .feature-hero:focus-visible{outline:none!important}
 .hero .feature-hero:focus-visible .feature-hero-media{outline:2px solid var(--gold)!important;outline-offset:3px!important}
-main > section.hero:has(#hero-rotator){padding-top:var(--s4)!important;padding-bottom:var(--s3)!important}
+main > section.hero:has(#hero-rotator){padding:var(--s6) var(--gutter)!important}
 main > section.hero:has(#hero-rotator){
-  min-height:calc(100dvh - 146px);
-  display:flex;flex-direction:column;justify-content:center;
-  background:var(--midnight)!important;
-  color:var(--ivory)!important
+  min-height:0;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  background:var(--ivory)!important;
+  color:var(--navy)!important
+}
+main > section.hero:has(#hero-rotator) .hero-inner{
+  width:min(100%,44rem);
+  margin-inline:auto;
+  padding:var(--s6) var(--s5) var(--s5);
+  background:var(--midnight);
+  color:var(--ivory);
+  border:1px solid var(--line-on-dark);
 }
 main > section.hero:has(#hero-rotator) .tagline{color:var(--ivory)!important;margin:0 auto var(--s4)!important;white-space:normal}
 main > section.hero:has(#hero-rotator) .tagline::before,
@@ -242,8 +250,8 @@ main > section.hero:has(#hero-rotator) .tagline::after{display:none}
 .hob-of-word{flex:none;padding-left:.3em}
 .hob-rule{flex:1 1 auto;height:1px;background:#C9A96E}
 main > section.hero:has(#hero-rotator) .hero-pause{min-height:48px;padding:0 var(--s5);background:var(--navy);color:var(--ivory);border-color:var(--navy);font-size:var(--fs-label);letter-spacing:.16em}
-main > section.hero:has(#hero-rotator) .hero-dot span{background:rgba(22,32,47,.35)!important}
-main > section.hero:has(#hero-rotator) .hero-dot[aria-selected="true"] span{background:var(--navy)!important}
+main > section.hero:has(#hero-rotator) .hero-dot span{background:rgba(245,241,232,.4)!important;box-shadow:none!important}
+main > section.hero:has(#hero-rotator) .hero-dot[aria-selected="true"] span{background:var(--gold)!important}
 main > section.hero:has(#hero-rotator) .feature-hero-media{border-color:var(--line-strong)}
 main > section.hero:has(#hero-rotator) .feature-hero:focus-visible .feature-hero-media{outline-color:var(--navy)!important}
 .meet{background:var(--midnight)!important;color:var(--ivory)!important}
@@ -256,7 +264,8 @@ main > section.hero:has(#hero-rotator) .feature-hero:focus-visible .feature-hero
 .join-band h2::before{background:var(--navy)}
 .join-band .btn{background:var(--navy)!important;color:var(--ivory)!important;border-color:var(--navy)!important}
 @media (max-width:860px){
-  main > section.hero:has(#hero-rotator){min-height:calc(100dvh - 65px)}
+  main > section.hero:has(#hero-rotator){min-height:0;padding:var(--s4) 12px!important}
+  main > section.hero:has(#hero-rotator) .hero-inner{width:100%;padding:var(--s5) var(--s4) var(--s4)}
 }
 /* Shows lineup: cream field, navy title, navy cards */
 body.pg-shows main{background:var(--ivory)!important;color:var(--ink)!important;display:flex;flex-direction:column}
@@ -307,7 +316,7 @@ body.pg-leaderboard main > section:nth-of-type(2){padding-top:var(--s6)!importan
 @media (max-width:420px){
   main > section.hero:has(#hero-rotator) .hob-lockup{font-size:clamp(24px,8vw,32px)!important}
 }
-.hero-dot span{background:rgba(245,241,232,.45)!important;box-shadow:none!important}
+.hero-dot span{background:rgba(245,241,232,.4)!important;box-shadow:none!important}
 .hero-dot[aria-selected="true"] span{background:var(--gold)!important}
 .shop-card img,.product-photo{background:var(--ivory-card)!important}
 .tee img,.picture.tee img{background:transparent!important;border:0!important}
