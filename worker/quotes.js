@@ -81,6 +81,9 @@ export default {
         return new Response("Not found", { status: 404, headers: cors() });
       }
     }
+    if (url.pathname === "/shop/hat" || url.pathname === "/shop/hat/") {
+      return Response.redirect(new URL("/shop/house-of-belushi-hat/", request.url).toString(), 301);
+    }
     if (!watchEnabled(env) && (url.pathname === "/watch" || url.pathname.startsWith("/watch/"))) {
       return new Response(null, {
         status: 302,

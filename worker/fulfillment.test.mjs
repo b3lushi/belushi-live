@@ -141,8 +141,8 @@ var address = {
 assert.equal(priceCents(39.99), 3999);
 assert.equal(priceCents(69.99), 6999);
 assert.equal(priceCents(29.99), 2999);
-assert.equal(findVariant("hat", "charcoal", "One size").variantId, 12690);
-assert.equal(findVariant("hat", "pacific", "One size").variantId, 12693);
+assert.equal(findVariant("hat", "charcoal", "One size"), null);
+assert.equal(findVariant("hat", "pacific", "One size"), null);
 assert.equal(findVariant("house-of-belushi-hat", "black", "One size").variantId, 12689);
 assert.equal(findVariant("house-of-belushi-hat", "pacific", "One size").variantId, 12693);
 assert.equal(findVariant("hat", "navy", "One size"), null);
@@ -159,8 +159,17 @@ var form = checkoutForm({
   shippingLabel: "Standard (3–5 business days)",
   address: address
 });
-var hatCheckout = checkoutForm({
+assert.equal(checkoutForm({
   product: "hat",
+  color: "black",
+  size: "One size",
+  quantity: 1,
+  shippingCents: 400,
+  shippingLabel: "Standard",
+  address: address
+}), null);
+var hatCheckout = checkoutForm({
+  product: "house-of-belushi-hat",
   color: "black",
   size: "One size",
   quantity: 1,

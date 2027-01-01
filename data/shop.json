@@ -64,38 +64,6 @@
       ]
     },
     {
-      "id": "hat",
-      "name": "Belushi Live Hat",
-      "technique": "embroidery",
-      "placement": "embroidery_front_large",
-      "threadColor": "#A67843",
-      "retailPrice": 24.99,
-      "printFile": "https://belushi.live/img/print/belushi-live-hat-front.png",
-      "colors": [
-        {
-          "id": "black",
-          "label": "Black",
-          "swatch": "#141414",
-          "image": "/img/shop/hat-black.webp",
-          "sizes": { "One size": 12689 }
-        },
-        {
-          "id": "charcoal",
-          "label": "Charcoal",
-          "swatch": "#36454F",
-          "image": "/img/shop/hat-grey.webp",
-          "sizes": { "One size": 12690 }
-        },
-        {
-          "id": "pacific",
-          "label": "Pacific",
-          "swatch": "#061226",
-          "image": "/img/shop/hat-pacific.webp",
-          "sizes": { "One size": 12693 }
-        }
-      ]
-    },
-    {
       "id": "house-of-belushi-hat",
       "name": "House of Belushi Hat",
       "technique": "embroidery",

@@ -48,6 +48,34 @@ export function findProduct(productId) {
   return shop.products.filter(function (item) { return item.id === productId; })[0] || null;
 }
 
+// The BL hat is no longer sold. Keep its Printful mapping so a checkout that was already paid can still be fulfilled.
+var RETIRED_HAT = {
+  id: "hat",
+  name: "Belushi Live Hat",
+  technique: "embroidery",
+  placement: "embroidery_front_large",
+  threadColor: "#A67843",
+  retailPrice: 24.99,
+  printFile: "https://belushi.live/img/print/belushi-live-hat-front.png",
+  colors: [
+    { id: "black", label: "Black", sizes: { "One size": 12689 } },
+    { id: "charcoal", label: "Charcoal", sizes: { "One size": 12690 } },
+    { id: "pacific", label: "Pacific", sizes: { "One size": 12693 } }
+  ]
+};
+
+function findFulfillmentProduct(productId) {
+  return findProduct(productId) || (productId === "hat" ? RETIRED_HAT : null);
+}
+
+function findFulfillmentVariant(productId, colorId, size) {
+  var product = findFulfillmentProduct(productId);
+  if (!product) return null;
+  var color = product.colors.filter(function (item) { return item.id === colorId; })[0];
+  if (!color || !color.sizes[size]) return null;
+  return { product: product, color: color.id, label: color.label, size: size, variantId: color.sizes[size] };
+}
+
 export function checkoutEnabled(env) {
   return !!(secret(env, "STRIPE_SECRET_KEY") && secret(env, "PRINTFUL_API_TOKEN"));
 }
@@ -440,7 +468,7 @@ export async function placePaidOrder(session, env, doFetch, ctx) {
   var existing = await db.prepare("SELECT status, printful_order_id, recipient_json, shipping_cents, product, amount_cents FROM orders WHERE session_id = ?").bind(session.id).first();
   if (existing && existing.printful_order_id) return "exists";
   var productId = (existing && existing.product) || meta.product;
-  var variant = findVariant(productId, meta.color, meta.size);
+  var variant = findVariant(productId, meta.color, meta.size) || findFulfillmentVariant(productId, meta.color, meta.size);
   var quantity = normalizeQuantity(meta.quantity) || 1;
   var legacy = false;
   if (!variant || String(variant.variantId) !== String(meta.variant_id)) {
@@ -479,7 +507,7 @@ export async function retryFailedOrders(env, fetchImpl, ctx) {
   var list = (rows && rows.results) || [];
   for (var i = 0; i < list.length; i++) {
     var row = list[i];
-    var variant = legacyVariant(row.product, row.color, row.size, row.variant_id) || findVariant(row.product, row.color, row.size);
+    var variant = legacyVariant(row.product, row.color, row.size, row.variant_id) || findVariant(row.product, row.color, row.size) || findFulfillmentVariant(row.product, row.color, row.size);
     if (!variant) continue;
     var amount = storedAmount(checkoutAmount(variant.product, row.quantity), row.quantity, row.amount_cents, row.shipping_cents);
     await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch, ctx);

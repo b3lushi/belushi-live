@@ -30,16 +30,9 @@ for (const [product, colors] of Object.entries(expected)) {
 }
 assert.equal(byId.tee.retailPrice, 29.99);
 assert.equal(byId.hoodie.retailPrice, 69.99);
-assert.equal(byId.hat.retailPrice, 24.99);
-assert.equal(checkoutAmount(byId.hat, 2).unitCents, 2499);
-assert.deepEqual(byId.hat.colors.map(c => c.sizes), [{ "One size": 12689 }, { "One size": 12690 }, { "One size": 12693 }]);
-assert.deepEqual(byId.hat.colors.map(c => c.id), ["black", "charcoal", "pacific"]);
-assert.equal(byId.hat.colors[2].image, "/img/shop/hat-pacific.webp");
-assert.equal(byId.hat.colors[2].swatch, "#061226");
-assert.ok(existsSync(new URL("../img/shop/hat-pacific.webp", import.meta.url)));
-assert.equal(byId.hat.name, "Belushi Live Hat");
-assert.equal(byId.hat.printFile, "https://belushi.live/img/print/belushi-live-hat-front.png");
-assert.equal(byId.hat.threadColor, "#A67843");
+assert.equal(byId.hat, undefined);
+assert.equal(findVariant("hat", "black", "One size"), null);
+assert.deepEqual(shop.products.map(p => p.id), ["tee", "hoodie", "house-of-belushi-hat"]);
 assert.equal(byId["house-of-belushi-hat"].name, "House of Belushi Hat");
 assert.equal(byId["house-of-belushi-hat"].retailPrice, 24.99);
 assert.equal(checkoutAmount(byId["house-of-belushi-hat"], 1).unitCents, 2499);
@@ -60,7 +53,8 @@ assert.ok(existsSync(new URL("../shop/house-of-belushi-hat/index.html", import.m
 assert.equal(findVariant("tee", "black", "3XL"), null);
 assert.equal(findVariant("tee", "white", "L"), null);
 const docs = readFileSync(new URL("../docs/SHOP-PRINTFUL.md", import.meta.url), "utf8");
-assert.ok(docs.includes("hats $24.99"));
+assert.ok(docs.includes("hat $24.99"));
+assert.equal(docs.includes("Belushi Live Hat"), false);
 const recipient = {name:"Ada Lovelace",address1:"1 Main",city:"Austin",stateCode:"TX",zip:"78701",email:"ada@example.com"};
 
 async function run(product, color, size, oldVariant, retailCents, retry) {
@@ -124,13 +118,11 @@ for (const retry of [false,true]) {
     assert.equal(out.sent[0].retail_costs.subtotal,"35.00");
     if (!retry && oldVariant !== newVariant) assert.equal(out.row.variant_id,newVariant);
   }
-  const previousHat = await run("hat","black","One size",12689,2999,retry);
+  const previousHat = await run("hat","black","One size",12689,2499,retry);
   assert.equal(previousHat.sent.length,1);
   assert.equal(previousHat.sent[0].items[0].variant_id,12689);
-  assert.equal(previousHat.sent[0].retail_costs.subtotal,"29.99");
-  const newHat = await run("hat","black","One size",12689,2499,retry);
-  assert.equal(newHat.sent[0].retail_costs.subtotal,"24.99");
-  assert.deepEqual(newHat.sent[0].items[0].options, [{ id: "thread_colors_front_large", value: ["#A67843"] }]);
+  assert.equal(previousHat.sent[0].items[0].files[0].url,"https://belushi.live/img/print/belushi-live-hat-front.png");
+  assert.deepEqual(previousHat.sent[0].items[0].options, [{ id: "thread_colors_front_large", value: ["#A67843"] }]);
   const houseHat = await run("house-of-belushi-hat","pacific","One size",12693,2499,retry);
   assert.equal(houseHat.sent.length,1);
   assert.equal(houseHat.sent[0].items[0].variant_id,12693);

@@ -54,7 +54,9 @@
       "/bootcamp",
       "/bootcamp/*",
       "/watch",
-      "/watch/*"
+      "/watch/*",
+      "/shop/hat",
+      "/shop/hat/"
     ]
   }
 }
