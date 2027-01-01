@@ -44,7 +44,7 @@ main{flex:1 0 auto}
 /* ---------- 3. Header (midnight masthead + gold lockup) ---------- */
 .site-header{background:var(--midnight)!important;border-bottom:1px solid var(--gold-rule)!important}
 .header-bar{padding:var(--s4) var(--gutter)!important;min-height:0!important}
-.brand-mark{display:inline-flex!important;align-items:center;gap:var(--s3);text-decoration:none!important;min-height:44px}
+.brand-mark,.site-header .brand-mark-foot{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:var(--s3);text-decoration:none!important;min-height:44px;justify-self:center}
 .site-header .brand-mark img,.site-footer .footer-brand img{display:none!important}
 .bl-mono{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
   border:1px solid var(--gold);color:var(--gold);background:transparent;
@@ -60,20 +60,23 @@ main{flex:1 0 auto}
   color:var(--ivory)!important;font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em}
 .nav-toggle{min-height:44px;min-width:44px;padding:0 var(--s2)!important;color:var(--ivory)!important;font-size:var(--fs-label)!important;font-weight:600!important;letter-spacing:.16em;text-transform:uppercase}
 .live-banner{background:var(--navy)!important;border-bottom:1px solid var(--gold-rule)}
-@media (min-width:861px){
-  .site-header .brand-mark{flex-direction:column;gap:var(--s2)}
-}
+.site-header .brand-mark-foot .bl-mono{width:48px;height:48px;font-size:22px}
 @media (max-width:860px){
   .header-bar{min-height:64px!important;padding:10px var(--gutter)!important}
   .header-side{top:10px!important}
   .header-side:first-child{left:var(--gutter)!important}
   .header-side-end{right:var(--gutter)!important}
-  .bl-mono{width:36px;height:36px;font-size:16px}
-  .bl-word{font-size:12px;letter-spacing:.2em}
-  .brand-mark{gap:10px}
+  .site-header .bl-mono,.site-header .brand-mark-foot .bl-mono{width:36px;height:36px;font-size:16px}
+  .site-header .bl-word{font-size:12px;letter-spacing:.2em}
+  .brand-mark,.site-header .brand-mark-foot{gap:10px}
+  .site-header .brand-mark-foot{max-width:calc(100vw - 9.5rem)}
   .site-nav.is-open{padding:var(--s2) var(--gutter) var(--s4)!important;gap:0!important;border-top:1px solid var(--line-on-dark);margin-top:var(--s2)}
   .site-nav a{width:100%;min-height:48px!important;font-size:13px!important}
   .site-nav a[aria-current]{box-shadow:none;color:var(--gold)!important}
+}
+@media (max-width:380px){
+  .site-header .bl-word{letter-spacing:.08em;font-size:11px}
+  .site-header .brand-mark-foot{gap:8px}
 }
 
 /* ---------- 4. Typography ---------- */

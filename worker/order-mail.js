@@ -26,7 +26,18 @@ function dollars(cents) {
 }
 
 function findProduct(productId) {
-  return (shop.products || []).filter(function (product) { return product.id === productId; })[0] || null;
+  var current = (shop.products || []).filter(function (product) { return product.id === productId; })[0];
+  if (current) return current;
+  if (productId !== "hat") return null;
+  return {
+    id: "hat",
+    name: "Belushi Live Hat",
+    colors: [
+      { id: "black", label: "Black", image: "/img/shop/hat-black.webp" },
+      { id: "charcoal", label: "Charcoal", image: "/img/shop/hat-grey.webp" },
+      { id: "pacific", label: "Pacific", image: "/img/shop/hat-pacific.webp" }
+    ]
+  };
 }
 
 export function mockupUrl(productId, colorId) {

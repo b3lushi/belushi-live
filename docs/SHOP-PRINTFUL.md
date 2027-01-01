@@ -1,6 +1,6 @@
 # Shop print fulfillment
 
-The shop sells four products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hats $24.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
+The shop sells three products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $24.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
 
 Checkout stays off until `PRINTFUL_API_TOKEN` and `STRIPE_SECRET_KEY` are both set and Printful accepts the token. `GET /api/shop-status` returns only `{ printful, stripe, stripeWebhook, db }`. It never returns a secret or an error string. `printful` is true only when the token is set and `GET https://api.printful.com/oauth/scopes` returns 200. That result is cached for five minutes.
 
@@ -30,7 +30,7 @@ PRINTFUL_API_TOKEN=... node scripts/printful-sync-product.mjs
 PRINTFUL_API_TOKEN=... node scripts/printful-webhook-setup.mjs
 ```
 
-The sync script creates or updates House of Belushi Tee, House of Belushi Hoodie, Belushi Live Hat, and House of Belushi Hat in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
+The sync script creates or updates House of Belushi Tee, House of Belushi Hoodie, and House of Belushi Hat in store 19241893. The webhook script registers `https://belushi.live/api/printful-webhook` for `package_shipped`, `order_failed`, `order_canceled`, and `order_updated`.
 
 ## Orders
 
@@ -71,9 +71,6 @@ Messages are multipart: a plain-text part and an HTML part. The HTML is a center
 | Hoodie | Black | `img/shop/hoodie-black.webp` |
 | Hoodie | French Navy | `img/shop/hoodie-navy.webp` |
 | Hoodie | India Ink Grey | `img/shop/hoodie-india-ink-grey.webp` |
-| Hat | Black | `img/shop/hat-black.webp` |
-| Hat | Charcoal | `img/shop/hat-grey.webp` |
-| Hat | Pacific | `img/shop/hat-pacific.webp` |
 | House of Belushi Hat | Black | `img/shop/house-of-belushi-hat-black.webp` |
 | House of Belushi Hat | Charcoal | `img/shop/house-of-belushi-hat-charcoal.webp` |
 | House of Belushi Hat | Pacific | `img/shop/house-of-belushi-hat-pacific.webp` |
@@ -125,9 +122,8 @@ Print files match the live `GET /mockup-generator/printfiles/{id}` areas, export
 | --- | --- | --- |
 | Tee, catalog 824, Stanley/Stella SATU007 | `front`, 1800 × 2400 at 150 DPI | `img/print/house-of-belushi-tee-front.png` (1800 × 2400) |
 | Hoodie, catalog 834, Stanley/Stella SASU003 | `front`, 2100 × 2100 at 150 DPI | `img/print/house-of-belushi-hoodie-front.png` (2100 × 2100) |
-| Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/belushi-live-hat-front.png` (1650 × 600) |
 | House of Belushi Hat, catalog 491, Econscious EC7000 | `embroidery_front_large`, 1650 × 600 at 300 DPI | `img/print/house-of-belushi-hat-front.png` (1650 × 600) |
 
-Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The BL hat is the Econscious EC7000, catalog 491, in Black (12689), Charcoal (12690), and Pacific (12693). The BL hat file is a gold BL square, single thread color, no gradients. The BL hat order sets `thread_colors_front_large` to `#A67843` (Printful 1672 Old Gold). The House of Belushi Hat uses the same blank, colors, and price. Its file is white HOUSE and BELUSHI with gold OF and rules. That order sets `thread_colors_front_large` to `#FFFFFF` and `#A67843`.
+Every tee and hoodie variant sold in the shop was verified through the Printful API as in stock and fulfilled from the US. The tee is Stanley/Stella SATU007, catalog 824, 100% organic cotton (155 g/m²), in Black, French Navy, and Anthracite, S through 2XL. The hoodie is Stanley/Stella SASU003, catalog 834, 80% organic cotton and 20% recycled polyester (350 g/m²), in Black and French Navy, S through 5XL, and India Ink Grey, S through 2XL. Light colors are not offered because the ivory front artwork would be hard to read on them. The House of Belushi Hat is the Econscious EC7000, catalog 491, in Black (12689), Charcoal (12690), and Pacific (12693). Its file is white HOUSE and BELUSHI with gold OF and rules. That order sets `thread_colors_front_large` to `#FFFFFF` and `#A67843`. `/shop/hat/` redirects to `/shop/house-of-belushi-hat/`.
 
 Paid checkouts and retries that carry a previous tee (456) or hoodie (479) variant are fulfilled with the matching US replacement in the same color and size. The previous 3XL tee, which catalog 824 does not offer, uses the US-fulfilled 100% organic cotton catalog 818 only for those earlier checkouts. Fulfillment keeps the price recorded when checkout started.
