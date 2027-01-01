@@ -220,7 +220,7 @@ var started = await handleCheckout(new Request("https://belushi.live/api/checkou
 }));
 assert.equal((await started.json()).url, "https://checkout.stripe.com/c/pay/cs_test_paidorder");
 var stripeBody = calls.filter(function (call) { return String(call.url).includes("stripe.com"); })[0].body;
-assert.ok(stripeBody.includes("unit_amount%5D=3999"));
+assert.ok(stripeBody.includes("unit_amount%5D=2999"));
 assert.ok(stripeBody.includes("amount%5D=550"));
 assert.equal(stripeBody.includes("unit_amount%5D=1&"), false);
 assert.equal(env.SUBSCRIBERS_DB.rows[0].status, "unpaid");
@@ -301,7 +301,7 @@ var raw = JSON.stringify({
     id: "cs_test_paidorder",
     payment_status: "paid",
     metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
-    amount_total: 4549,
+    amount_total: 3549,
     shipping_cost: { amount_total: 550 },
     customer_details: { email: "ada@example.com", name: "Ada Lovelace" }
   } }
@@ -363,7 +363,7 @@ assert.ok(ownerNew.raw.includes("Content-Type: text/plain; charset=UTF-8"));
 assert.ok(ownerNew.raw.includes("Content-Type: text/html; charset=UTF-8"));
 assert.ok(ownerNew.raw.includes("multipart/alternative"));
 assert.ok(ownerNew.raw.includes("Order code: " + env.SUBSCRIBERS_DB.rows[0].short_id));
-assert.ok(ownerNew.raw.includes("Amount paid: $45.49"));
+assert.ok(ownerNew.raw.includes("Amount paid: $35.49"));
 assert.ok(ownerNew.raw.includes("Shipping charged: $5.50"));
 assert.ok(ownerNew.raw.includes("Customer: Ada, Austin, TX"));
 assert.equal(ownerNew.raw.includes("1 Main"), false);
@@ -378,7 +378,7 @@ assert.ok(buyerNew.raw.includes("Questions? Write support@belushi.live."));
 assert.equal(ownerNew.to, "belushi1@protonmail.com");
 assert.ok(buyerNew.raw.includes("Track your order: https://belushi.live/shop/order/"));
 assert.ok(buyerNew.raw.includes("Ship to: Ada Lovelace, Austin"));
-assert.ok(buyerNew.raw.includes("Amount paid: $45.49"));
+assert.ok(buyerNew.raw.includes("Amount paid: $35.49"));
 assert.ok(buyerNew.raw.includes("https://belushi.live/img/shop/tee-black.webp"));
 assert.equal(buyerNew.raw.toLowerCase().includes("printful"), false);
 assert.equal(buyerNew.raw.toLowerCase().includes("draft"), false);
@@ -631,7 +631,7 @@ env.SUBSCRIBERS_DB.rows.push({
   color: "black",
   size: "M",
   quantity: 1,
-  amount_cents: 3999,
+  amount_cents: 2999,
   shipping_cents: 0,
   status: "draft",
   recipient_json: JSON.stringify({ name: "Ada Lovelace", city: "Austin", stateCode: "TX" }),
@@ -689,7 +689,7 @@ var rawBuyer = JSON.stringify({
   data: { object: {
     id: "cs_test_buyerfail",
     payment_status: "paid",
-    amount_total: 3999,
+    amount_total: 2999,
     metadata: { product: "tee", color: "black", size: "M", variant_id: "11870", quantity: "1" },
     customer_details: { email: "buyer@example.com", name: "Buyer Example" },
     shipping_details: { name: "Buyer Example", address: { line1: "2 Side", city: "Nashville", state: "TN", postal_code: "37201", country: "US" } }
