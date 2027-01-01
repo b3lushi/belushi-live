@@ -1,6 +1,6 @@
 # Shop print fulfillment
 
-The shop sells three products from `data/shop.json`. Prices are final: tee $39.99, hoodie $69.99, hat $29.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
+The shop sells three products from `data/shop.json`. Prices are final: tee $29.99, hoodie $69.99, hat $29.99. Shipping is quoted from Printful for the address the customer enters. Nothing on the page names Printful.
 
 Checkout stays off until `PRINTFUL_API_TOKEN` and `STRIPE_SECRET_KEY` are both set and Printful accepts the token. `GET /api/shop-status` returns only `{ printful, stripe, stripeWebhook, db }`. It never returns a secret or an error string. `printful` is true only when the token is set and `GET https://api.printful.com/oauth/scopes` returns 200. That result is cached for five minutes.
 
