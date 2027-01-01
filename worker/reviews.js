@@ -164,15 +164,19 @@ export async function handleReviewSubmit(request, env) {
   return json({ ok: true, status: status, verifiedBuyer: verified });
 }
 
+function adminToken(env) {
+  return secret(env, "REVIEWS_ADMIN_TOKEN") || secret(env, "NOTIFY_TEST_TOKEN");
+}
+
 function adminOk(request, env) {
-  var token = secret(env, "REVIEWS_ADMIN_TOKEN");
+  var token = adminToken(env);
   if (!token) return false;
   var given = request.headers.get("x-admin-token") || "";
   return given === token;
 }
 
 export async function handleReviewsAdmin(request, env) {
-  if (!secret(env, "REVIEWS_ADMIN_TOKEN")) return json({ ok: false }, 404);
+  if (!adminToken(env)) return json({ ok: false }, 404);
   if (!adminOk(request, env)) return json({ ok: false, error: "Not allowed." }, 401);
   var db = await openReviews(env);
   if (!db) return json({ ok: false, error: "Reviews are unavailable." }, 503);

@@ -16,11 +16,8 @@ If the email matches a paid order for that same product (`orders.status` other t
 
 Pending reviews are approved or rejected at https://belushi.live/shop/reviews/.
 
-1. In Cloudflare, open **Workers & Pages → belushi-live → Settings → Variables and Secrets**.
-2. Add an encrypted secret named `REVIEWS_ADMIN_TOKEN`.
-3. Redeploy if the dashboard asks.
-4. Open https://belushi.live/shop/reviews/ and enter that token.
+The page asks for the admin token. Use the existing Worker secret `NOTIFY_TEST_TOKEN`, or set a separate encrypted secret named `REVIEWS_ADMIN_TOKEN` in **Workers & Pages → belushi-live → Settings → Variables and Secrets**. If both are set, `REVIEWS_ADMIN_TOKEN` is the one the page accepts.
 
-The admin API is `GET /api/reviews/admin` and `POST /api/reviews/admin` with header `X-Admin-Token`. If the secret is unset, the admin API returns 404.
+The admin API is `GET /api/reviews/admin` and `POST /api/reviews/admin` with header `X-Admin-Token`. If neither secret is set, the admin API returns 404.
 
 When a pending review arrives, the Worker tries to email `contact@belushi.live`. A mail failure does not reject the review.

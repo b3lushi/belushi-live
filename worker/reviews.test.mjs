@@ -69,7 +69,7 @@ function memoryDb() {
 }
 
 function envFor(db) {
-  return { SUBSCRIBERS_DB: db, REVIEWS_ADMIN_TOKEN: "review-secret" };
+  return { SUBSCRIBERS_DB: db, NOTIFY_TEST_TOKEN: "review-secret" };
 }
 
 function post(body, ip) {
