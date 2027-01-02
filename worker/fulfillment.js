@@ -534,7 +534,24 @@ export async function placePaidOrder(session, env, doFetch, ctx) {
       if (existing && existing.printful_order_id) return "exists";
     }
   }
+  var claimed = await claimPlacement(db, session.id);
+  if (!claimed) {
+    var current = await db.prepare("SELECT printful_order_id, status FROM orders WHERE session_id = ?").bind(session.id).first();
+    if (current && current.printful_order_id) return "exists";
+    return "exists";
+  }
   return submitPrintful(db, session.id, orderInput(session.id, variant, amount, recipient, shippingCents), env, doFetch, ctx);
+}
+
+async function claimPlacement(db, sessionId) {
+  try {
+    var result = await db.prepare(
+      "UPDATE orders SET status = 'placing', updated_at = ? WHERE session_id = ? AND printful_order_id IS NULL AND status != 'placing'"
+    ).bind(new Date().toISOString(), sessionId).run();
+    return !!(result && result.meta && result.meta.changes);
+  } catch (e) {
+    return false;
+  }
 }
 
 export async function retryFailedOrders(env, fetchImpl, ctx) {
@@ -550,11 +567,12 @@ export async function retryFailedOrders(env, fetchImpl, ctx) {
     var variant = legacyVariant(row.product, row.color, row.size, row.variant_id) || findVariant(row.product, row.color, row.size) || findFulfillmentVariant(row.product, row.color, row.size);
     if (!variant) continue;
     var amount = storedAmount(checkoutAmount(variant.product, row.quantity, row.size), row.quantity, row.amount_cents, row.shipping_cents);
+    if (!(await claimPlacement(db, row.session_id))) continue;
     await submitPrintful(db, row.session_id, orderInput(row.session_id, variant, amount, parseRecipient(row.recipient_json) || {}, Number(row.shipping_cents) || 0), env, fetchImpl || fetch, ctx);
   }
 }
 
-export async function handleThanks(request, env, fetchImpl) {
+export async function handleThanks(request, env, fetchImpl, ctx) {
   var sessionId = new URL(request.url).searchParams.get("session_id") || "";
   if (!secret(env, "STRIPE_SECRET_KEY")) return json({ ok: false }, 404);
   var doFetch = fetchImpl || fetch;
@@ -564,6 +582,11 @@ export async function handleThanks(request, env, fetchImpl) {
     });
     var intent = await intentRes.json().catch(function () { return {}; });
     if (!intentRes.ok || intent.status !== "succeeded") return json({ ok: false }, 404);
+    if (intent.metadata && intent.metadata.checkout === "express") {
+      var expressSession = sessionFromPaymentIntent(intent);
+      await placePaidOrder(expressSession, env, doFetch, ctx);
+      await sendCustomerConfirmation(expressSession, env, ctx);
+    }
     var intentName = (intent.shipping && intent.shipping.name) || "";
     return json({ ok: true, name: intentName, orderNumber: await shortOrderId(intent.id || sessionId) });
   }
@@ -941,7 +964,7 @@ async function submitPrintful(db, sessionId, input, env, doFetch, ctx) {
   var payload = await res.json().catch(function () { return {}; });
   var now = new Date().toISOString();
   if (!res.ok || !payload.result || !payload.result.id) {
-    await db.prepare("UPDATE orders SET status = 'failed', attempts = attempts + 1, error = ?, updated_at = ? WHERE session_id = ?").bind(
+    await db.prepare("UPDATE orders SET status = 'failed', attempts = attempts + 1, error = ?, updated_at = ? WHERE session_id = ? AND printful_order_id IS NULL").bind(
       "printful_" + res.status,
       now,
       sessionId

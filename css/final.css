@@ -186,9 +186,15 @@ h1.mk-show + .markets-group{margin-top:var(--s5)!important}
 .review-picker button{min-width:44px;min-height:44px;border:1px solid var(--line-strong);background:var(--ivory-card);color:var(--line-strong);font-size:22px}
 .review-picker button.is-on{color:var(--navy);border-color:var(--navy)}
 .review-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.express-checkout{margin:0 0 var(--s4);padding:var(--s4);background:var(--midnight);border:1px solid var(--line-on-dark)}
+.express-checkout{box-sizing:border-box;width:100%;max-width:100%;margin:0 0 var(--s4);padding:var(--s4);overflow:visible;background:var(--midnight);border:1px solid var(--line-on-dark)}
 .express-checkout-label{margin:0 0 var(--s3);font-size:var(--fs-label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+#express-checkout{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;overflow:visible}
+#express-checkout iframe{display:block;width:100%!important;max-width:100%}
 .express-or{margin:var(--s4) 0 0;font-size:var(--fs-small);color:var(--muted-on-navy)}
+#product-buy{width:100%;max-width:100%;overflow:visible}
+@media (max-width:400px){
+  .express-checkout{padding:var(--s3)}
+}
 
 /* ---------- 10. Markets (additive only) ---------- */
 .market-price,.market-change{font-variant-numeric:tabular-nums}

@@ -49,6 +49,7 @@
   function watchSelection() {
     root.addEventListener("click", function () { setTimeout(refreshAmount, 0); });
     document.getElementById("shop-qty").addEventListener("input", refreshAmount);
+    window.addEventListener("resize", function () { setTimeout(refreshAmount, 0); });
     refreshAmount();
   }
 
@@ -56,24 +57,32 @@
     var price = document.getElementById("shop-price");
     var qty = Number(document.getElementById("shop-qty").value) || 1;
     var unit = Math.round(Number(String(price.textContent || "").replace(/[^0-9.]/g, "")) * 100) || 0;
-    retailCents = unit * qty;
+    var next = unit * qty;
+    if (!next) return;
+    if (express && next === retailCents && mount.getBoundingClientRect().width > 0) return;
+    retailCents = next;
     shippingCents = 0;
     chosenRate = "";
+    if (express && elements) {
+      elements.update({ amount: retailCents });
+      return;
+    }
     mountExpress();
   }
 
   function waitForPrice() {
-    if (retailCents) return;
+    if (retailCents && express) return;
     var tries = 0;
     var timer = setInterval(function () {
       tries += 1;
       refreshAmount();
-      if (retailCents || tries > 40) clearInterval(timer);
+      if ((express && mount.getBoundingClientRect().height >= 44) || tries > 40) clearInterval(timer);
     }, 150);
   }
 
   function mountExpress() {
     if (!stripe || !retailCents) return;
+    if (root.hidden || mount.getBoundingClientRect().width < 160) return;
     if (express) express.unmount();
     elements = stripe.elements({
       mode: "payment",
@@ -181,12 +190,19 @@
           return stripe.confirmPayment({
             elements: elements,
             clientSecret: created.clientSecret,
+            redirect: "if_required",
             confirmParams: {
               return_url: "https://belushi.live/shop/thanks/?session_id=" + encodeURIComponent(created.paymentIntentId)
             }
+          }).then(function (confirmed) {
+            if (confirmed && confirmed.error) {
+              note.textContent = confirmed.error.message || "Checkout could not start.";
+              return;
+            }
+            if (confirmed && confirmed.paymentIntent && confirmed.paymentIntent.status === "succeeded") {
+              window.location = "/shop/thanks/?session_id=" + encodeURIComponent(created.paymentIntentId);
+            }
           });
-        }).then(function (confirmed) {
-          if (confirmed && confirmed.error) note.textContent = confirmed.error.message || "Checkout could not start.";
         });
       }).catch(function () {
         note.textContent = "Checkout could not start.";

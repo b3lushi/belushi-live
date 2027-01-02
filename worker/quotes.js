@@ -171,7 +171,7 @@ export default {
       return handleNotifyTest(request, env);
     }
     if (url.pathname === "/api/shop/thanks" && request.method === "GET") {
-      return handleThanks(request, env);
+      return handleThanks(request, env, undefined, ctx);
     }
     if (url.pathname === "/api/order-status" && request.method === "POST") {
       return handleOrderStatus(request, env);
