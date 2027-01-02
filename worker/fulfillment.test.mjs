@@ -11,6 +11,7 @@ import {
   handleShippingQuote,
   handleShopStatus,
   handleStripeWebhook,
+  handleThanks,
   presentRates,
   priceCents,
   printfulOrderBody,
@@ -48,6 +49,15 @@ function memoryDb() {
         attempts: 0
       });
       return {};
+    }
+    if (sql.indexOf("UPDATE orders SET status = 'placing'") === 0) {
+      var claim = rows.filter(function (item) { return item.session_id === args[1]; })[0];
+      if (!claim || claim.printful_order_id || claim.status === "placing") return { meta: { changes: 0 } };
+      claim.status = "placing";
+      return { meta: { changes: 1 } };
+    }
+    if (sql.indexOf("SELECT printful_order_id, status FROM orders WHERE session_id = ?") === 0) {
+      return { first: rows.filter(function (item) { return item.session_id === args[0]; })[0] || null };
     }
     if (sql.indexOf("UPDATE orders SET variant_id = ?") === 0) {
       var changed = rows.filter(function (item) { return item.session_id === args[1]; })[0];
@@ -773,4 +783,54 @@ assert.equal(failureNote.to, "belushi1@protonmail.com");
 assert.ok(failureNote.raw.includes("E_RECIPIENT_NOT_ALLOWED"));
 assert.equal(mail.filter(function (message) { return message.to === "buyer@example.com"; }).length, 0);
 assert.ok(buyerLogs.some(function (line) { return line.includes("E_RECIPIENT_NOT_ALLOWED"); }));
+var expressCalls = [];
+var expressFetch = route(function (url) {
+  expressCalls.push(String(url));
+  if (String(url).indexOf("payment_intents/pi_express_paid") !== -1) {
+    return {
+      status: 200,
+      body: {
+        id: "pi_express_paid",
+        status: "succeeded",
+        amount: 3494,
+        receipt_email: "wallet@example.com",
+        shipping: {
+          name: "Wallet Buyer",
+          phone: "",
+          address: { line1: "9 Wallet St", city: "Austin", state: "TX", postal_code: "78701", country: "US" }
+        },
+        metadata: { checkout: "express", product: "tee", color: "black", size: "M", quantity: "1", variant_id: "21323", shipping_cents: "495" }
+      }
+    };
+  }
+  return { status: 200, body: { result: { id: 6161, status: "draft" } } };
+});
+var thanks = await handleThanks(new Request("https://belushi.live/api/shop/thanks?session_id=pi_express_paid"), env, expressFetch);
+var thanksBody = await thanks.json();
+assert.equal(thanks.status, 200);
+assert.equal(thanksBody.ok, true);
+assert.equal(thanksBody.name, "Wallet Buyer");
+var expressRow = env.SUBSCRIBERS_DB.rows.filter(function (row) { return row.session_id === "pi_express_paid"; })[0];
+assert.equal(expressRow.printful_order_id, "6161");
+assert.equal(expressCalls.filter(function (url) { return url.indexOf("api.printful.com/orders") !== -1; }).length, 1);
+var thanksAgain = await handleThanks(new Request("https://belushi.live/api/shop/thanks?session_id=pi_express_paid"), env, expressFetch);
+assert.equal(thanksAgain.status, 200);
+assert.equal(expressCalls.filter(function (url) { return url.indexOf("api.printful.com/orders") !== -1; }).length, 1);
+var expressRaw = JSON.stringify({
+  type: "payment_intent.succeeded",
+  data: { object: {
+    id: "pi_express_paid",
+    status: "succeeded",
+    amount: 3494,
+    receipt_email: "wallet@example.com",
+    shipping: { name: "Wallet Buyer", address: { line1: "9 Wallet St", city: "Austin", state: "TX", postal_code: "78701", country: "US" } },
+    metadata: { checkout: "express", product: "tee", color: "black", size: "M", quantity: "1", variant_id: "21323", shipping_cents: "495" }
+  } }
+});
+var expressMac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(stamp + "." + expressRaw));
+var expressHex = Array.prototype.map.call(new Uint8Array(expressMac), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+var expressHook = await handleStripeWebhook(signed(expressRaw, "t=" + stamp + ",v1=" + expressHex), env, expressFetch, stamp * 1000);
+assert.equal(expressHook.status, 200);
+assert.equal(expressCalls.filter(function (url) { return url.indexOf("api.printful.com/orders") !== -1; }).length, 1);
+
 console.log("fulfillment tests passed");
