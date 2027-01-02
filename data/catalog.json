@@ -89,14 +89,21 @@
     {
       "id": "open-lines",
       "name": "Open Lines",
-      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/78/s8/1/m/X/S/p/mXSpB.qR4e.1-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
+      "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/c1/s8/1/m/x/f/v/mxfvB.qR4e-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
       "episodes": [
+        {
+          "title": "OPEN LINES LIVE! CALL-IN SHOW: w/ Dave, Rambo, Spaceshot76 & Belushi | 7PM EST",
+          "url": "https://rumble.com/v7kzhzg-open-lines-live-call-in-show-w-dave-rambo-spaceshot76-and-belushi-7pm-edt.html",
+          "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/c1/s8/1/m/x/f/v/mxfvB.qR4e-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
+          "meta": "Jan 1, 2027 \u00b7 3:37:31 \u00b7 Rumble",
+          "latest": true,
+          "seq": 56
+        },
         {
           "title": "OPEN LINES LIVE! CALL-IN SHOW: w/ Dave, Rambo, Spaceshot76 & Belushi | 7PM EDT",
           "url": "https://rumble.com/v7k58wc-open-lines-live-call-in-show-w-dave-rambo-and-belushi-7pm-edt.html",
           "thumbnail": "https://hugh.cdn.rumble.cloud/video/fwe2/78/s8/1/m/X/S/p/mXSpB.qR4e.1-small-OPEN-LINES-LIVE-CALL-IN-SHO..jpg",
           "meta": "Dec 18, 2026 \u00b7 3:39:36 \u00b7 Rumble",
-          "latest": true,
           "seq": 52
         },
         {
